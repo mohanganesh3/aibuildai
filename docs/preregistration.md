@@ -71,13 +71,15 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 ## Freeze fields completed immediately before real-data smoke
 
 - Pilot implementation commit (canonical server):
-  `24f04276270d3c4fef871718a138d10f8cabf0a8`.
+  `898bc76a970ab824b6a4fc27eb2c6aede9e02a6c`.
 - Pilot implementation commit (local mirror):
-  `399c34bf23cabd10cbeaa661d63d9d7e30328e7e`.
+  `432b169fb24e531043f8279f5782ab21024f57a9`.
 - Primary grid file SHA-256:
   `5319407e103370a71be66956fd9d1085b32455db5726abeedced9bb3445a0497`.
 - Primary scientific-spec SHA-256:
   `df50c27ef0cdbcd522e3e094757170ef30091dad37a16ba2a13412887254a6f4`.
+- Canonical grid runner SHA-256:
+  `fc16a1514b14939c0ff01c90f24fa0d89a17f9841fbae75a5c91bb2b4cae7a7f`.
 - Source train SHA-256:
   `8bdfe94b21975a5d3b345367eb302223b156b4b1907f8d6ce1ac4137c9d9c23e`.
 - Source test SHA-256:
