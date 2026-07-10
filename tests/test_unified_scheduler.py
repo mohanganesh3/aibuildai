@@ -144,6 +144,23 @@ def test_decisions_are_byte_exact_on_deterministic_replay():
     assert decision_bytes(first) == decision_bytes(second)
 
 
+def test_percentage_prior_is_converted_only_from_an_observed_baseline():
+    action_values = build_frozen_lattice_actions(
+        algorithms=ALGORITHMS,
+        data_states=DATA,
+        anchor_algorithm_id="anchor",
+        baseline_data_id="D0",
+        expected_costs=expected_costs(),
+        expected_gain_percentages={cell: 10.0 for cell in expected_costs()},
+    )
+    decisions, _ = run(action_values=action_values, max_steps=1)
+    selected_row = next(
+        row for row in decisions[0].candidates if row["selected"]
+    )
+    # The only observed reference at step zero is root loss 0.8.
+    assert selected_row["prior_gain"] == pytest.approx(0.08)
+
+
 def test_candidate_trace_records_selected_and_rejected_actions():
     decisions, _ = run(max_steps=2)
     second = decisions[1]

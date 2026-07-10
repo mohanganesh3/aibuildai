@@ -70,6 +70,12 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `8cbfc68c423f7b37be957ffe204a26612557d2e758dcd8332af56b5f6ab5e23e`.
 - Sarvam data-agent prompt-template SHA-256:
   `c9cdc2e996f41cc3ecb586a05431846540c6f878fb41f61003c23157f6ba884c`.
+- Real pre-outcome Sarvam prior cache SHA-256:
+  `af76c72032f57499bea59cf954d91450894ea0332628b23c05be3550e49c0e25`.
+- Real prior gateway ledger SHA-256:
+  `bfe032d9ad9d4a52de3b2c8843e6d3414f5ea1889a00e7c0f0fc5739af6b81c4`.
+- Frozen scheduler-input manifest SHA-256:
+  `5ba79e9fdb7309297096236abe45312a6eade79aac476a7adae59cc5f6f43843`.
 - Accepted AIBuildAI candidate SHA-256: `PENDING`.
 - Accepted DataMaster loader SHA-256: `PENDING`.
 - Gateway package freeze SHA-256:
@@ -83,6 +89,13 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, after frozen configuration-only priors but before any model cell: 30/30 real Sarvam
+  priors completed on their first attempt. Three nonbaseline records returned a schema-valid zero
+  expected cost; all five deterministic D0 records are also zero by definition. Froze one outcome-
+  independent admission rule for all eight cells: use the same algorithm row's median positive prior
+  cost, falling back to the global positive-prior median only if a row has none. The resulting
+  scheduler-input manifest is byte-exact on regeneration. No measured loss, model timing, or hidden
+  cell informed this operational correction.
 - 2026-07-10, before any real provider call: converted the documented INR 100 pilot cap into an
   executable pilot-wide lock and exact live-profile allowlist. The prior collector now accepts only
   its localhost profile and never receives the paid key. Exact two-hop mock rehearsal finalized all

@@ -63,8 +63,12 @@ legal source/reference cell, divided by 0.01 and by `actual_cost / m`. A failed 
 `-1`. Let `Q` be the parent mean, `n` its visits, and `N` all action visits. Exploitation is `C` for
 an unvisited parent and `(C + Q)/2` otherwise.
 
-Frozen prior mass `P` is a temperature-0.75 softmax of standardized
-`expected_gain / expected_cost` over currently eligible actions. The final score is
+Frozen Sarvam percentage gains are converted to absolute log-loss gain only from the already
+observed same-row D0 loss (or the already observed legal source/root while the cross is incomplete).
+No unobserved baseline is read. Non-positive predicted costs are replaced pre-outcome by the median
+positive prior cost in the same algorithm row; the global positive median is used only if that row
+has none. Frozen prior mass `P` is a temperature-0.75 softmax of standardized
+`converted_expected_gain / admitted_expected_cost` over currently eligible actions. The final score is
 
 `score = exploitation + 1.2 * P * sqrt(1 + N)/(1 + n)
          + 0.25 * uncertainty/(0.01 * c_hat * sqrt(1 + n))`.
@@ -119,4 +123,3 @@ worker validates and registers the published result without invoking the evaluat
 Passing synthetic no-oracle, resume, and matched-system tests establishes executable semantics and
 mechanical isolation. It does not establish that U improves quality or efficiency. Those are H3/H4
 outcomes and must come only from the frozen real matrices and bounded live demonstration.
-

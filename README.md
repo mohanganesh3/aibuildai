@@ -128,6 +128,15 @@ unset LLM_BASE_URL LLM_API_KEY LLM_MODEL LLM_BUDGET_PROFILE_ID
 
 Priors are collected before measured outcomes. The cache records a frozen prompt hash, status,
 sanitized responses, attempt ledger, token usage, and pricing metadata without credentials.
+Freeze strictly positive scheduler inputs from that cache before any model cell. Valid non-positive
+cost estimates use the predeclared same-row positive-prior median, never a measured cell cost:
+
+```bash
+.venv/bin/python -m src.freeze_scheduler_inputs \
+  --spec configs/grid_spec_spooky.yaml \
+  --priors out/spooky_priors.json \
+  --output out/spooky_scheduler_inputs.json
+```
 
 For AIBuildAI compatibility calls, use the separate two-hop gateway only after its run-specific
 profile has been frozen in the preregistration:

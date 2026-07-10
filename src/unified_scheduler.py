@@ -426,11 +426,34 @@ def _action_parent(action: SchedulerAction) -> str:
     return f"interaction:{action.target_cell[0]}"
 
 
-def _softmax_priors(actions: Sequence[SchedulerAction], temperature: float) -> dict[str, float]:
+def _action_prior_gain(view: SchedulerView, action: SchedulerAction) -> float:
+    percentage = action.metadata.get("expected_gain_pct")
+    if isinstance(percentage, (int, float)) and not isinstance(percentage, bool):
+        percentage = float(percentage)
+        if math.isfinite(percentage):
+            reference = view.observations.get(
+                (action.target_cell[0], view.baseline_data_id)
+            )
+            if not _complete(reference) and action.source_cell is not None:
+                reference = view.observations.get(action.source_cell)
+            if not _complete(reference):
+                reference = view.observations.get(view.root_cell)
+            if _complete(reference):
+                assert reference is not None
+                return float(reference.loss) * percentage / 100.0
+    return float(action.expected_gain)
+
+
+def _softmax_priors(
+    view: SchedulerView,
+    actions: Sequence[SchedulerAction],
+    temperature: float,
+) -> dict[str, float]:
     if not actions:
         return {}
     rates = np.asarray(
-        [action.expected_gain / action.expected_cost_s for action in actions], dtype=float
+        [_action_prior_gain(view, action) / action.expected_cost_s for action in actions],
+        dtype=float,
     )
     standard_deviation = float(rates.std())
     standardized = (
@@ -561,7 +584,7 @@ class UnifiedPUCTScheduler:
         if prediction is not None and reference is not None:
             predicted_gain = float(reference.loss - prediction)
         else:
-            predicted_gain = float(action.expected_gain)
+            predicted_gain = _action_prior_gain(view, action)
         return prediction, predicted_gain, uncertainty
 
     def _group_statistics(
@@ -645,7 +668,7 @@ class UnifiedPUCTScheduler:
         expected_costs = [action.expected_cost_s for action in view.actions]
         expected_cost_median = float(np.median(expected_costs)) if expected_costs else 1.0
         expected_cost_median = max(expected_cost_median, TIE_TOLERANCE)
-        priors = _softmax_priors(eligible, self.config.prior_temperature)
+        priors = _softmax_priors(view, eligible, self.config.prior_temperature)
         rewards, visits, total_visits = self._group_statistics(
             view, expected_cost_median
         )
@@ -661,6 +684,7 @@ class UnifiedPUCTScheduler:
                 "source_cell": _cell_list(action.source_cell),
                 "target_cell": _cell_list(action.target_cell),
                 "expected_gain": float(action.expected_gain),
+                "prior_gain": float(_action_prior_gain(view, action)),
                 "expected_cost_s": float(action.expected_cost_s),
                 "prior_probability": 0.0,
                 "parent_visits": 0,
@@ -939,6 +963,8 @@ def build_frozen_lattice_actions(
     baseline_data_id: str,
     expected_costs: Mapping[Cell, float],
     expected_gains: Mapping[Cell, float] | None = None,
+    expected_gain_percentages: Mapping[Cell, float] | None = None,
+    cost_sources: Mapping[Cell, str] | None = None,
     prior_sha256: str | None = None,
 ) -> tuple[SchedulerAction, ...]:
     """Build the unique model/data cross plus direct interaction confirmations."""
@@ -949,6 +975,17 @@ def build_frozen_lattice_actions(
         raise SchedulerError("anchor/baseline is absent from the lattice")
     root = (anchor_algorithm_id, baseline_data_id)
     gains = expected_gains or {}
+    gain_percentages = expected_gain_percentages or {}
+    sources = cost_sources or {}
+
+    def metadata(target: Cell) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        if target in gain_percentages:
+            result["expected_gain_pct"] = float(gain_percentages[target])
+        if target in sources:
+            result["expected_cost_source"] = str(sources[target])
+        return result
+
     actions: list[SchedulerAction] = []
     for algorithm_id in algorithm_order:
         if algorithm_id == anchor_algorithm_id:
@@ -964,6 +1001,7 @@ def build_frozen_lattice_actions(
                 expected_cost_s=float(expected_costs[target]),
                 prior_sha256=prior_sha256,
                 rationale="Acquire one frozen algorithm state on baseline data.",
+                metadata=metadata(target),
             )
         )
     for data_id in data_order:
@@ -980,6 +1018,7 @@ def build_frozen_lattice_actions(
                 expected_cost_s=float(expected_costs[target]),
                 prior_sha256=prior_sha256,
                 rationale="Acquire one frozen data state with the cheap anchor algorithm.",
+                metadata=metadata(target),
             )
         )
     for algorithm_id in algorithm_order:
@@ -999,6 +1038,7 @@ def build_frozen_lattice_actions(
                     expected_cost_s=float(expected_costs[target]),
                     prior_sha256=prior_sha256,
                     rationale="Directly confirm one algorithm/data interaction after the cross.",
+                    metadata=metadata(target),
                 )
             )
     for action in actions:
