@@ -214,7 +214,11 @@ class BudgetLedger:
                 total += int(entry["charged_nano_inr"])
         return total
 
-    def reserve(self, body_sha256: str) -> str:
+    def reserve(
+        self,
+        body_sha256: str,
+        policy_adjustments: dict[str, Any] | None = None,
+    ) -> str:
         with self._locked():
             state = self._read_unlocked()
             self._validate_state(state)
@@ -226,16 +230,17 @@ class BudgetLedger:
                 raise BudgetError("INR ceiling cannot admit another worst-case request")
             request_id = secrets.token_hex(16)
             state["attempts_started"] += 1
-            state["entries"].append(
-                {
-                    "request_id": request_id,
-                    "started_at": utc_timestamp(),
-                    "body_sha256": body_sha256,
-                    "status": "reserved",
-                    "reserved_nano_inr": reservation,
-                    "reserved_inr": rupees(reservation),
-                }
-            )
+            entry = {
+                "request_id": request_id,
+                "started_at": utc_timestamp(),
+                "body_sha256": body_sha256,
+                "status": "reserved",
+                "reserved_nano_inr": reservation,
+                "reserved_inr": rupees(reservation),
+            }
+            if policy_adjustments:
+                entry["policy_adjustments"] = policy_adjustments
+            state["entries"].append(entry)
             self._write_unlocked(state)
             return request_id
 
@@ -304,7 +309,9 @@ class BudgetLedger:
             }
 
 
-def sanitize_request(body: dict[str, Any], profile: BudgetProfile) -> dict[str, Any]:
+def sanitize_request(
+    body: dict[str, Any], profile: BudgetProfile
+) -> tuple[dict[str, Any], dict[str, Any]]:
     if not isinstance(body.get("messages"), list) or not body["messages"]:
         raise BudgetError("messages must be a non-empty list")
 
@@ -317,19 +324,25 @@ def sanitize_request(body: dict[str, Any], profile: BudgetProfile) -> dict[str, 
         raise BudgetError("only one completion per request is permitted")
     body["n"] = 1
 
+    adjustments: dict[str, Any] = {}
     requested_max = body.get("max_tokens", body.get("max_completion_tokens"))
     if requested_max is None:
         requested_max = profile.max_completion_tokens
     if isinstance(requested_max, bool) or not isinstance(requested_max, int) or requested_max <= 0:
         raise BudgetError("max_tokens must be a positive integer")
-    if requested_max > profile.max_completion_tokens:
-        raise BudgetError("completion-token ceiling exceeded")
-    body["max_tokens"] = requested_max
+    forwarded_max = min(requested_max, profile.max_completion_tokens)
+    if forwarded_max != requested_max:
+        adjustments["max_tokens"] = {
+            "requested": requested_max,
+            "forwarded": forwarded_max,
+            "reason": "frozen_profile_ceiling",
+        }
+    body["max_tokens"] = forwarded_max
     body.pop("max_completion_tokens", None)
 
     # Sarvam enables billable reasoning by default. The experiment freezes it off.
     body["reasoning_effort"] = None
-    return body
+    return body, adjustments
 
 
 def extract_usage(payload: bytes) -> dict[str, Any] | None:
@@ -431,14 +444,14 @@ class BudgetProxyHandler(BaseHTTPRequestHandler):
             self._json_response(400, "invalid_request", "request root must be an object")
             return
         try:
-            sanitized = sanitize_request(body, self.server.ledger.profile)
+            sanitized, adjustments = sanitize_request(body, self.server.ledger.profile)
         except BudgetError as exc:
             self._json_response(422, "budget_policy", str(exc))
             return
         forwarded = json.dumps(sanitized, ensure_ascii=False, separators=(",", ":")).encode()
         body_hash = hashlib.sha256(forwarded).hexdigest()
         try:
-            request_id = self.server.ledger.reserve(body_hash)
+            request_id = self.server.ledger.reserve(body_hash, adjustments)
         except BudgetError as exc:
             self._json_response(429, "budget_exhausted", str(exc))
             return

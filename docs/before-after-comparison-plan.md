@@ -39,19 +39,19 @@ names Anthropic/DeepSeek, not Sarvam or a custom base URL; an undocumented bypas
 - **Integrity:** `src/integration_contract.py` rejects algorithm-side I/O and loader-side model code,
   runs each loader twice, and records both hashes in every cell. The pinned DataMaster AST audit is in
   `docs/evidence/datamaster_reference_contract.json`.
-- **Generation budget:** AIBuildAI profile `aibuildai-v1-spooky-candidate-v1` permits at most 12
-  upstream attempts, 4,096 completion tokens per attempt, and INR 8 reserved worst case. The agent
+- **Generation budget:** AIBuildAI profile `aibuildai-v1-spooky-candidate-v1` permits at most 35
+  upstream attempts, 4,096 completion tokens per attempt, and INR 21 reserved worst case. The agent
   itself is limited to one candidate, three sub-agent calls, zero API retries, eight minutes per
   sub-agent, and twenty minutes for the pipeline.
 - **Data-edge budget:** profile `datamaster-spooky-loader-v1` permits exactly one upstream attempt,
   500 completion tokens, and INR 1 reserved worst case. Invalid output is not retried under the same
   profile.
 
-At current official prices, full-context/output reservation bounds are about INR 7.08 for the product
+At current official prices, full-context/output reservation bounds are about INR 20.64 for the product
 profile and INR 0.52 for the data-edge profile. These are safety bounds, not expected spend. The
-separate 35-attempt prior protocol remains below about INR 18.1 even under the deliberately impossible
-assumption that every prompt fills the entire 128K context. Aggregate worst case is therefore under
-INR 27, far below the INR 950 account ceiling.
+separate 35-attempt prior protocol remains below about INR 18.52 even under the deliberately
+impossible assumption that every prompt fills the entire 128K context. Aggregate worst case is under
+INR 40, far below the INR 950 account ceiling.
 
 ## Matched axes
 

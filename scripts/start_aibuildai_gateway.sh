@@ -66,10 +66,9 @@ import sys
 for raw in sys.argv[1:]:
     port = int(raw)
     with socket.socket() as sock:
-        try:
-            sock.bind(("127.0.0.1", port))
-        except OSError as exc:
-            raise SystemExit(f"localhost port {port} is unavailable: {exc}")
+        sock.settimeout(0.25)
+        if sock.connect_ex(("127.0.0.1", port)) == 0:
+            raise SystemExit(f"localhost port {port} is already accepting connections")
 PY
 
 GATEWAY_MASTER_KEY=${GATEWAY_MASTER_KEY:-"sk-local-$("$PYTHON" -c 'import secrets; print(secrets.token_urlsafe(32))')"}

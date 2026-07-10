@@ -232,16 +232,17 @@ def test_policy_rejections_and_count_probe_are_free(tmp_path: Path):
             )
         assert unauthenticated.value.code == 401
 
-        with pytest.raises(HTTPError) as too_many_tokens:
+        with pytest.raises(HTTPError) as multiple_completions:
             post(
                 base,
                 {
                     "model": "sarvam-105b",
                     "messages": [{"role": "user", "content": "x"}],
-                    "max_tokens": 129,
+                    "max_tokens": 16,
+                    "n": 2,
                 },
             )
-        assert too_many_tokens.value.code == 422
+        assert multiple_completions.value.code == 422
 
         with pytest.raises(HTTPError) as count_probe:
             post(
@@ -252,6 +253,28 @@ def test_policy_rejections_and_count_probe_are_free(tmp_path: Path):
         assert count_probe.value.code == 404
         assert ledger.summary()["attempts_started"] == 0
         assert mock.request_count == 0
+
+
+def test_completion_ceiling_is_clamped_and_audited(tmp_path: Path):
+    with running_stack(tmp_path, profile()) as (base, ledger, mock):
+        post(
+            base,
+            {
+                "model": "sarvam-105b",
+                "messages": [{"role": "user", "content": "bounded"}],
+                "max_tokens": 4096,
+            },
+        ).read()
+        assert mock.request_count == 1
+        assert mock.last_request_metadata["max_tokens"] == 128
+        assert mock.last_request_metadata["reasoning_effort"] is None
+        assert ledger.summary()["attempts_started"] == 1
+    entry = read_state(tmp_path)["entries"][0]
+    assert entry["policy_adjustments"]["max_tokens"] == {
+        "requested": 4096,
+        "forwarded": 128,
+        "reason": "frozen_profile_ceiling",
+    }
 
 
 def test_existing_ledger_refuses_profile_mutation(tmp_path: Path):

@@ -67,7 +67,7 @@ The tracked stack is:
 `AIBuildAI -> 127.0.0.1 LiteLLM /v1/messages -> 127.0.0.1 budget forwarder -> Sarvam /v1/chat/completions`.
 
 Mock contract tests now cover nonstreaming text, SSE text, nonstreaming tools, streaming tool input,
-authentication, output-token rejection, attempt exhaustion, INR exhaustion, final-stream usage, and
+authentication, audited output-token clamping, attempt exhaustion, INR exhaustion, final-stream usage, and
 ledger redaction. An exact launcher rehearsal on `iiitsgpu` returned a valid Anthropic message and
 recorded one mock attempt with provider usage; no paid API was contacted.
 

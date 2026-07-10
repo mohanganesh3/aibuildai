@@ -106,6 +106,11 @@ class Handler(BaseHTTPRequestHandler):
         with self.server.counter_lock:
             self.server.request_count += 1
             request_number = self.server.request_count
+            self.server.last_request_metadata = {
+                "max_tokens": body.get("max_tokens"),
+                "reasoning_effort": body.get("reasoning_effort"),
+                "model": body.get("model"),
+            }
         print(
             json.dumps(
                 {
@@ -115,6 +120,10 @@ class Handler(BaseHTTPRequestHandler):
                     "body_bytes": len(raw),
                     "stream": bool(body.get("stream")),
                     "tool_count": len(body.get("tools") or []),
+                    "tool_names": [
+                        str(tool.get("function", {}).get("name", ""))[:100]
+                        for tool in (body.get("tools") or [])[:100]
+                    ],
                 },
                 sort_keys=True,
             ),
@@ -241,6 +250,7 @@ def build_server(
     server.status_code = status_code
     server.response_text = response_text
     server.request_count = 0
+    server.last_request_metadata = None
     server.counter_lock = threading.Lock()
     return server
 

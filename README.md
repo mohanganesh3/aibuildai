@@ -103,9 +103,11 @@ profile has been frozen in the preregistration:
 read -rsp 'Rotated SARVAM_API_KEY: ' SARVAM_API_KEY
 export SARVAM_API_KEY
 export SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES
-scripts/start_aibuildai_gateway.sh PROFILE_ID MAX_ATTEMPTS MAX_INR MAX_COMPLETION_TOKENS
+scripts/start_aibuildai_gateway.sh aibuildai-v1-spooky-candidate-v1 35 21 4096
 source gateway/runtime/runtime.env
-# Launch the preregistered, bounded AIBuildAI command here.
+.venv/bin/python src/run_aibuildai_product.py \
+  --data-dir data/spooky \
+  --playground-dir out/aibuildai_v1_product
 scripts/stop_aibuildai_gateway.sh
 unset SARVAM_API_KEY SARVAM_KEY_ROTATED_AFTER_2026_07_10 ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
 ```
@@ -135,7 +137,7 @@ no raw HTTP body, and refuses to retry an incomplete/invalid attempt under the s
 
 The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
 unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat
-completions, forces `reasoning_effort: null`, caps output tokens, and durably reserves the full 128K
+completions, forces `reasoning_effort: null`, clamps output tokens to the frozen profile ceiling, and durably reserves the full 128K
 context plus output ceiling before network I/O. Failed or usage-less attempts retain that worst-case
 charge. Its ledger stores only hashes, status, token counts, and nano-rupee accounting—not prompts,
 responses, headers, tools, or credentials. The 104-package gateway freeze is

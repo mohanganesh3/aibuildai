@@ -36,8 +36,8 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Product artifact: AIBuildAI V1.0.2, one candidate, at most three sub-agent calls, zero API retries,
   eight minutes per sub-agent and twenty minutes total. Normalize only an accepted product artifact
   to the hash-pinned `build_model(seed, threads)` contract.
-- Product budget profile `aibuildai-v1-spooky-candidate-v1`: 12 upstream attempts, 4,096 output
-  tokens per attempt, INR 8 worst-case reservation.
+- Product budget profile `aibuildai-v1-spooky-candidate-v1`: 35 upstream attempts, 4,096 output
+  tokens per attempt, INR 21 worst-case reservation.
 - Data-agent profile `datamaster-spooky-loader-v1`: one upstream attempt, 500 output tokens, INR 1
   worst-case reservation. Sarvam sees task/configuration and candidate hash but no measured outcome;
   it selects one trusted training-only catalog operation. Invalid output is not retried.
@@ -78,3 +78,8 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   AIBuildAI/DataMaster artifact-adapter and Insults negative-control plan into executable hash-pinned
   contracts; froze separate product/data-agent budgets and the exact before/after definition. This
   changes no measured outcome because none exists.
+- 2026-07-10, before any real provider call: exact AIBuildAI V1 mock traffic showed two initial
+  streamed calls, a requested 32,000-token allowance, and 22 manager/workflow tools. Froze an audited
+  clamp to 4,096 tokens. Increased the product attempt guard from 12 to 35 and its mechanically
+  corresponding worst-case INR reserve from 8 to 21 so three bounded sub-agents can complete tool
+  turns. Aggregate study worst case remains below INR 40; no result informed this amendment.
