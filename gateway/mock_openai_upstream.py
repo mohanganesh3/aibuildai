@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Local OpenAI-format mock used to verify Anthropic gateway translation without API spend."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+
+def response_payload(body: dict[str, Any]) -> dict[str, Any]:
+    tools = body.get("tools") or []
+    if tools:
+        function = tools[0].get("function", {})
+        message = {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {
+                    "id": "call_mock_001",
+                    "type": "function",
+                    "function": {
+                        "name": function.get("name", "mock_tool"),
+                        "arguments": json.dumps({"path": "README.md"}),
+                    },
+                }
+            ],
+        }
+        finish_reason = "tool_calls"
+        completion_tokens = 12
+    else:
+        message = {"role": "assistant", "content": "mock gateway response"}
+        finish_reason = "stop"
+        completion_tokens = 4
+    return {
+        "id": "chatcmpl-mock-001",
+        "object": "chat.completion",
+        "created": int(time.time()),
+        "model": "sarvam-105b",
+        "choices": [
+            {
+                "index": 0,
+                "message": message,
+                "finish_reason": finish_reason,
+            }
+        ],
+        "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": completion_tokens,
+            "total_tokens": 20 + completion_tokens,
+        },
+    }
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "PilotMockOpenAI/1"
+
+    def log_message(self, _format: str, *_args: Any) -> None:
+        return
+
+    def do_GET(self) -> None:  # noqa: N802
+        if self.path == "/health":
+            payload = b'{"status":"ok"}\n'
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+        self.send_error(404)
+
+    def do_POST(self) -> None:  # noqa: N802
+        if self.path.rstrip("/") != "/v1/chat/completions":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("content-length", "0"))
+        body = json.loads(self.rfile.read(length) or b"{}")
+        payload = response_payload(body)
+        if body.get("stream"):
+            self.send_response(200)
+            self.send_header("content-type", "text/event-stream")
+            self.send_header("cache-control", "no-cache")
+            self.end_headers()
+            message = payload["choices"][0]["message"]
+            if message.get("tool_calls"):
+                chunks = [
+                    {
+                        "id": payload["id"],
+                        "object": "chat.completion.chunk",
+                        "created": payload["created"],
+                        "model": payload["model"],
+                        "choices": [
+                            {
+                                "index": 0,
+                                "delta": {
+                                    "role": "assistant",
+                                    "tool_calls": [
+                                        {
+                                            "index": 0,
+                                            "id": "call_mock_001",
+                                            "type": "function",
+                                            "function": {
+                                                "name": message["tool_calls"][0]["function"]["name"],
+                                                "arguments": message["tool_calls"][0]["function"]["arguments"],
+                                            },
+                                        }
+                                    ],
+                                },
+                                "finish_reason": None,
+                            }
+                        ],
+                    },
+                    {
+                        "id": payload["id"],
+                        "object": "chat.completion.chunk",
+                        "created": payload["created"],
+                        "model": payload["model"],
+                        "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls"}],
+                    },
+                ]
+            else:
+                chunks = [
+                    {
+                        "id": payload["id"],
+                        "object": "chat.completion.chunk",
+                        "created": payload["created"],
+                        "model": payload["model"],
+                        "choices": [
+                            {
+                                "index": 0,
+                                "delta": {"role": "assistant", "content": message["content"]},
+                                "finish_reason": None,
+                            }
+                        ],
+                    },
+                    {
+                        "id": payload["id"],
+                        "object": "chat.completion.chunk",
+                        "created": payload["created"],
+                        "model": payload["model"],
+                        "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                    },
+                ]
+            chunks.append(
+                {
+                    "id": payload["id"],
+                    "object": "chat.completion.chunk",
+                    "created": payload["created"],
+                    "model": payload["model"],
+                    "choices": [],
+                    "usage": payload["usage"],
+                }
+            )
+            for chunk in chunks:
+                self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+                self.wfile.flush()
+            self.wfile.write(b"data: [DONE]\n\n")
+            self.wfile.flush()
+            return
+
+        encoded = json.dumps(payload).encode()
+        self.send_response(200)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=18081)
+    args = parser.parse_args()
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    print(f"mock OpenAI upstream listening on {args.host}:{args.port}", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

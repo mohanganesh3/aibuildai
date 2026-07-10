@@ -5,6 +5,7 @@
 *.pem
 *.key
 .venv/
+.gateway-venv/
 venv/
 .pytest_cache/
 
@@ -15,6 +16,8 @@ out/
 *.egg-info/
 references/
 tmp/
+gateway/logs/
+gateway/ledger/
 notes/source-conversation-history.txt
 CLAUDE.pre-kickoff.md
 __pycache__/

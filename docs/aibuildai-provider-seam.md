@@ -47,3 +47,16 @@ backend expects Anthropic-compatible `/v1/messages` semantics, including streami
 Any result must state the exact AIBuildAI version, login/plan status, gateway, Sarvam model, budgets,
 and whether the run completed. A public product result is never inferred from the score-matrix
 prototype.
+
+## V1.0.2 fallback evidence
+
+The official free-release URL produced archive SHA-256
+`ea1c27e19dedeb85a65fe40749f3e51d5318ca0c45b2e4edcccf4429ad07bc79` and reports
+`aibuildai v1.0.2`. Its CLI requires no product login, accepts an Anthropic model ID, exposes
+`--max-agent-calls`, per-agent/pipeline minute budgets, allowed manager actions, and retry limits.
+This is the preferred bounded product baseline if the Anthropic-format gateway passes text,
+streaming, and tool-use contract tests. It will be labeled V1.0.2, not current V2.5 performance.
+
+The compatibility environment pins `litellm[proxy]==1.91.1`. The tracked configuration binds a
+local Anthropic-format endpoint to a separately budgeted OpenAI-format upstream; mock tests must pass
+before the upstream is changed to Sarvam.

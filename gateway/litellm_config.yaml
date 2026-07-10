@@ -1,0 +1,19 @@
+# Local Anthropic-format compatibility layer for AIBuildAI.
+# GATEWAY_UPSTREAM_BASE points to the separately budgeted OpenAI-format Sarvam forwarder.
+model_list:
+  - model_name: claude-sonnet-4-5-20250929
+    litellm_params: &sarvam_upstream
+      model: openai/sarvam-105b
+      api_base: os.environ/GATEWAY_UPSTREAM_BASE
+      api_key: os.environ/GATEWAY_UPSTREAM_KEY
+      reasoning_effort: null
+  - model_name: claude-haiku-4-5-20251001
+    litellm_params: *sarvam_upstream
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+
+general_settings:
+  master_key: os.environ/GATEWAY_MASTER_KEY
+  disable_spend_logs: true
