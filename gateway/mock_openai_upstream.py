@@ -10,8 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 
-def response_payload(body: dict[str, Any]) -> dict[str, Any]:
-    tools = body.get("tools") or []
+def response_payload(body: dict[str, Any], force_text: bool = False) -> dict[str, Any]:
+    tools = [] if force_text else (body.get("tools") or [])
     if tools:
         function = tools[0].get("function", {})
         message = {
@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         length = int(self.headers.get("content-length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
-        payload = response_payload(body)
+        payload = response_payload(body, force_text=bool(self.server.force_text))
         if body.get("stream"):
             self.send_response(200)
             self.send_header("content-type", "text/event-stream")
@@ -172,8 +172,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18081)
+    parser.add_argument(
+        "--force-text",
+        action="store_true",
+        help="ignore supplied tools so product wire tests cannot invoke an action",
+    )
     args = parser.parse_args()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server.force_text = args.force_text
     print(f"mock OpenAI upstream listening on {args.host}:{args.port}", flush=True)
     server.serve_forever()
 

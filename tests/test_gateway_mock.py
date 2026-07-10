@@ -24,3 +24,6 @@ def test_mock_upstream_text_and_tool_shapes():
     call = tool["choices"][0]["message"]["tool_calls"][0]
     assert tool["choices"][0]["finish_reason"] == "tool_calls"
     assert call["function"]["name"] == "read_file"
+
+    forced = response_payload({"tools": [{"type": "function"}]}, force_text=True)
+    assert forced["choices"][0]["finish_reason"] == "stop"
