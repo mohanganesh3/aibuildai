@@ -133,7 +133,7 @@ seeds define held-out utility.
 - Report prior gain/cost calibration, sign accuracy, rank correlation, token use and actual INR cost.
 - AIBuildAI/DataMaster calls are not charged against the 35-attempt prior ledger. Each product or
   adapter run instead requires a separately frozen profile (attempts, output tokens, INR), while all
-  profiles remain below the INR 850 account ceiling in aggregate.
+  profiles remain below the INR 953 account ceiling in aggregate.
 - Product calls use the localhost budget forwarder. It disables retries, reserves the official full
   context/output worst case before forwarding, counts every upstream attempt, and keeps the upper
   bound on any error or missing usage. Non-chat/token-count probes never reach Sarvam.

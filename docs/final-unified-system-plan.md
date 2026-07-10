@@ -479,8 +479,8 @@ Produce:
 
 ## 11. Sarvam budget and credential policy
 
-The available ₹850 credit is an upper account balance, not a spending target. The first complete
-two-task pilot receives a **global hard cap of ₹100**, preserving at least ₹750 for later work. Any
+The available ₹953 credit is an upper account balance, not a spending target. The first complete
+two-task pilot receives a **global hard cap of ₹100**, preserving at least ₹853 for later work. Any
 extension requires a new user-approved profile before a request.
 
 | Profile group | Maximum reservation |
