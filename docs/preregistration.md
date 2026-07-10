@@ -29,6 +29,21 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Epsilon-optimal replay target: within 0.002 multiclass log loss of the best measured mean cell.
 - Insults equivalence margin: 0.005 absolute binary log loss; official ROC AUC is co-primary context.
 - Sarvam: `sarvam-105b`; 30 intended calls; 35 total HTTP attempts maximum; no outcomes in prompts.
+- Insults control: rows `anchor`, `tfidf_lr`, `cnb`; substantive columns D0 unchanged, D1
+  normalize/deduplicate, D2 5–1,000-character filter, D3 full minority oversampling; P0 is a
+  deterministic row-reorder placebo. Primary control row is the three-seed `tfidf_lr` probability
+  ensemble. Equivalence requires the bootstrap upper 95% bound on D0–D3 log-loss spread below 0.005.
+- Product artifact: AIBuildAI V1.0.2, one candidate, at most three sub-agent calls, zero API retries,
+  eight minutes per sub-agent and twenty minutes total. Normalize only an accepted product artifact
+  to the hash-pinned `build_model(seed, threads)` contract.
+- Product budget profile `aibuildai-v1-spooky-candidate-v1`: 12 upstream attempts, 4,096 output
+  tokens per attempt, INR 8 worst-case reservation.
+- Data-agent profile `datamaster-spooky-loader-v1`: one upstream attempt, 500 output tokens, INR 1
+  worst-case reservation. Sarvam sees task/configuration and candidate hash but no measured outcome;
+  it selects one trusted training-only catalog operation. Invalid output is not retried.
+- Exact product comparison: before is the accepted AIBuildAI algorithm hash on D0; after keeps that
+  hash fixed and reports D1, D3, the pre-outcome Sarvam/DataMaster-style edge, and the predeclared
+  D0/D1/D3 probability ensemble. No empirical best-column relabeling is permitted.
 
 ## Interpretive constraints
 
@@ -46,8 +61,20 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Source train/test SHA-256: `PENDING`.
 - Fold manifest SHA-256: `PENDING`.
 - Python/package lock SHA-256: `PENDING`.
-- Sarvam prompt-template SHA-256: `PENDING`.
+- Sarvam prompt-template SHA-256:
+  `8cbfc68c423f7b37be957ffe204a26612557d2e758dcd8332af56b5f6ab5e23e`.
+- Sarvam data-agent prompt-template SHA-256:
+  `c9cdc2e996f41cc3ecb586a05431846540c6f878fb41f61003c23157f6ba884c`.
+- Accepted AIBuildAI candidate SHA-256: `PENDING`.
+- Accepted DataMaster loader SHA-256: `PENDING`.
+- Gateway package freeze SHA-256:
+  `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
+- DataMaster reference-contract evidence SHA-256:
+  `ccc56a08812c8d9fb806252c9a626f5b68b149777e6400912e829ebafdae3be0`.
 
 ## Amendments
 
-None.
+- 2026-07-10, before any real-data cell or real Sarvam call: expanded the already approved
+  AIBuildAI/DataMaster artifact-adapter and Insults negative-control plan into executable hash-pinned
+  contracts; froze separate product/data-agent budgets and the exact before/after definition. This
+  changes no measured outcome because none exists.

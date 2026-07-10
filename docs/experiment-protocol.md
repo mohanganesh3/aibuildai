@@ -167,6 +167,11 @@ nonzero or inconclusive. This does not reproduce DataMaster's external search se
 16. Mock API enforces attempt ceiling and redaction.
 17. Real launcher enforces thread pools/affinity.
 18. Synthetic tiny end-to-end smoke before Kaggle data.
+19. AIBuildAI plugin AST/hash audit rejects file/network access and loads a fresh estimator.
+20. DataMaster plugin rejects model operations, unknown ancestry, relabeling, excessive expansion,
+    and nondeterminism; separated-node audit proves the algorithm template is byte-identical.
+21. Anthropic product and direct OpenAI data-agent paths each traverse the same fail-closed rupee and
+    attempt ledger under distinct frozen profiles.
 
 Analysis refuses incomplete matrices, mismatched hashes or invalid artifacts. The professor-facing
 claim remains “mechanism-screening pilot,” never “completed AIBuildAI-DataMaster integration.”

@@ -12,7 +12,27 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 
-def response_payload(body: dict[str, Any], force_text: bool = False) -> dict[str, Any]:
+DATA_AGENT_PLAN = json.dumps(
+    {
+        "operation": "oversample_minority",
+        "min_chars": 10,
+        "max_chars": 800,
+        "strength": 0.75,
+        "pairs_frac": 0.25,
+        "expected_gain_pct": 1.0,
+        "expected_cost_s": 5.0,
+        "rationale": "Mock structured data-edge plan for contract testing.",
+        "primary_risk": "Mock rebalancing may overfit duplicated rows.",
+    },
+    sort_keys=True,
+)
+
+
+def response_payload(
+    body: dict[str, Any],
+    force_text: bool = False,
+    response_text: str | None = None,
+) -> dict[str, Any]:
     tools = [] if force_text else (body.get("tools") or [])
     if tools:
         function = tools[0].get("function", {})
@@ -33,7 +53,10 @@ def response_payload(body: dict[str, Any], force_text: bool = False) -> dict[str
         finish_reason = "tool_calls"
         completion_tokens = 12
     else:
-        message = {"role": "assistant", "content": "mock gateway response"}
+        message = {
+            "role": "assistant",
+            "content": response_text if response_text is not None else "mock gateway response",
+        }
         finish_reason = "stop"
         completion_tokens = 4
     return {
@@ -97,7 +120,11 @@ class Handler(BaseHTTPRequestHandler):
             ),
             flush=True,
         )
-        payload = response_payload(body, force_text=bool(self.server.force_text))
+        payload = response_payload(
+            body,
+            force_text=bool(self.server.force_text),
+            response_text=self.server.response_text,
+        )
         if self.server.omit_usage:
             payload.pop("usage", None)
         if self.server.status_code != 200:
@@ -206,11 +233,13 @@ def build_server(
     force_text: bool = False,
     omit_usage: bool = False,
     status_code: int = 200,
+    response_text: str | None = None,
 ) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer((host, port), Handler)
     server.force_text = force_text
     server.omit_usage = omit_usage
     server.status_code = status_code
+    server.response_text = response_text
     server.request_count = 0
     server.counter_lock = threading.Lock()
     return server
@@ -227,6 +256,11 @@ def main() -> None:
     )
     parser.add_argument("--omit-usage", action="store_true")
     parser.add_argument("--status-code", type=int, default=200)
+    parser.add_argument(
+        "--data-agent-plan",
+        action="store_true",
+        help="return a fixed valid structured data-agent plan",
+    )
     args = parser.parse_args()
     server = build_server(
         args.host,
@@ -234,6 +268,7 @@ def main() -> None:
         force_text=args.force_text,
         omit_usage=args.omit_usage,
         status_code=args.status_code,
+        response_text=DATA_AGENT_PLAN if args.data_agent_plan else None,
     )
     print(f"mock OpenAI upstream listening on {args.host}:{args.port}", flush=True)
     server.serve_forever()

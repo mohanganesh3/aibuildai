@@ -47,6 +47,6 @@ stop_one "LiteLLM" "$RUNTIME_DIR/litellm.pid" ".gateway-venv/bin/litellm"
 stop_one "budget forwarder" "$RUNTIME_DIR/budget-forwarder.pid" "gateway/budget_forwarder.py"
 
 if [[ $had_error -eq 0 ]]; then
-  rm -f "$RUNTIME_DIR/runtime.env"
+  rm -f "$RUNTIME_DIR/runtime.env" "$RUNTIME_DIR/data-agent.env"
 fi
 exit "$had_error"

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from gateway.mock_openai_upstream import response_payload
+import json
+
+from gateway.mock_openai_upstream import DATA_AGENT_PLAN, response_payload
 
 
 def test_mock_upstream_text_and_tool_shapes():
@@ -27,3 +29,8 @@ def test_mock_upstream_text_and_tool_shapes():
 
     forced = response_payload({"tools": [{"type": "function"}]}, force_text=True)
     assert forced["choices"][0]["finish_reason"] == "stop"
+
+    planned = response_payload({}, response_text=DATA_AGENT_PLAN)
+    assert json.loads(planned["choices"][0]["message"]["content"])["operation"] == (
+        "oversample_minority"
+    )

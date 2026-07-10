@@ -327,3 +327,109 @@ def test_probability_normalization_removes_float32_row_sum_drift():
     assert normalized.dtype == np.float64
     assert np.allclose(normalized.sum(axis=1), 1.0, rtol=0.0, atol=1e-15)
     run_grid.validate_oof(normalized, 2, 3)
+
+
+def test_fold_local_oversampling_and_row_placebo_are_deterministic():
+    frame = pd.DataFrame(
+        {
+            "original_id": ["a0", "a1", "a2", "b0"],
+            "text": ["alpha zero", "alpha one", "alpha two", "beta zero"],
+            "label": ["A", "A", "A", "B"],
+            "source": ["original"] * 4,
+            "parent_ids": ["a0", "a1", "a2", "b0"],
+        }
+    )
+    first = run_grid.oversample_training_rows(
+        frame, 1.0, np.random.default_rng(123)
+    )
+    second = run_grid.oversample_training_rows(
+        frame, 1.0, np.random.default_rng(123)
+    )
+    pd.testing.assert_frame_equal(first, second)
+    assert first["label"].value_counts().to_dict() == {"A": 3, "B": 3}
+    synthetic = first[first["source"] == "synthetic"]
+    assert len(synthetic) == 2
+    assert set(synthetic["parent_ids"]) == {"b0"}
+    run_grid.validate_training_ancestry(first, {"a0", "a1", "a2", "b0"}, {"v0"})
+
+    order = np.random.default_rng(77).permutation(len(frame))
+    placebo = frame.iloc[order].reset_index(drop=True)
+    assert sorted(placebo["original_id"]) == sorted(frame["original_id"])
+    assert placebo["original_id"].tolist() != frame["original_id"].tolist()
+
+
+def test_binary_cell_records_logloss_and_roc_auc(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    data_dir = tmp_path / "binary_data"
+    data_dir.mkdir()
+    train = pd.DataFrame(
+        {
+            "id": [f"row-{index}" for index in range(20)],
+            "comment": [f"binary class text sample {index}" for index in range(20)],
+            "insult": [index % 2 for index in range(20)],
+        }
+    )
+    test = pd.DataFrame({"comment": ["unlabeled test text"]})
+    train.to_csv(data_dir / "train.csv", index=False)
+    test.to_csv(data_dir / "test.csv", index=False)
+    spec = {
+        "task": "binary_tiny",
+        "data_dir": str(data_dir),
+        "metric": "binary_logloss_roc_auc",
+        "n_folds": 5,
+        "seeds": [0],
+        "fold_seed": 42,
+        "data_seed": 20260710,
+        "text_column": "comment",
+        "label_column": "insult",
+        "id_column": "id",
+        "class_order": ["0", "1"],
+        "val_hash_file": str(tmp_path / "out" / "binary_val.sha256"),
+        "rows": {"anchor": {"kind": "fake", "params": {}}},
+        "columns": {"D0_baseline": {"op": "none"}},
+    }
+    canonical, _, hashes = run_grid.load_sources(spec)
+    manifest, classes, fold_hash = run_grid.build_fold_manifest(
+        canonical, spec, hashes["train"]
+    )
+
+    class UniformBinaryModel:
+        classes_ = np.asarray([0, 1])
+
+        def fit(self, _texts, _labels):
+            return self
+
+        def predict_proba(self, texts):
+            return np.full((len(texts), 2), 0.5)
+
+    monkeypatch.setattr(
+        run_grid, "build_model", lambda *_args, **_kwargs: UniformBinaryModel()
+    )
+    spec_hash = run_grid.stable_json_hash(spec)
+    result = run_grid.run_cell(
+        canonical,
+        manifest,
+        classes,
+        fold_hash,
+        hashes,
+        spec,
+        spec_hash,
+        "anchor",
+        "D0_baseline",
+        0,
+        1,
+        None,
+    )
+    assert result["cv_logloss"] == pytest.approx(np.log(2.0))
+    assert result["cv_roc_auc"] == pytest.approx(0.5)
+
+    y = canonical["label"].map({"0": 0, "1": 1}).to_numpy()
+    run_grid.validate_saved_cell(
+        run_grid.cell_paths("binary_tiny", "anchor", "D0_baseline", 0),
+        len(canonical),
+        classes,
+        run_grid.stable_json_hash(canonical["original_id"].tolist()),
+        fold_hash,
+        spec_hash,
+        y,
+    )

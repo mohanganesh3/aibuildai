@@ -25,7 +25,8 @@ CLI/artifact adapter; a production in-engine hook requires access from the AIBui
 
 The authoritative design and limitations are in [docs/experiment-protocol.md](docs/experiment-protocol.md),
 [docs/preregistration.md](docs/preregistration.md), and
-[docs/research-claim-ledger.md](docs/research-claim-ledger.md).
+[docs/research-claim-ledger.md](docs/research-claim-ledger.md). The executable fixed-algorithm/
+fixed-loader boundary is documented in [docs/integration-contract.md](docs/integration-contract.md).
 
 ## Server layout
 
@@ -108,6 +109,29 @@ source gateway/runtime/runtime.env
 scripts/stop_aibuildai_gateway.sh
 unset SARVAM_API_KEY SARVAM_KEY_ROTATED_AFTER_2026_07_10 ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
 ```
+
+The direct OpenAI-format data-agent route uses the same budget forwarder without giving LiteLLM the
+paid key:
+
+```bash
+read -rsp 'Rotated SARVAM_API_KEY: ' SARVAM_API_KEY
+export SARVAM_API_KEY
+export SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES
+scripts/start_aibuildai_gateway.sh datamaster-spooky-loader-v1 1 1 500
+source gateway/runtime/data-agent.env
+.venv/bin/python src/data_agent_sarvam.py \
+  --spec configs/grid_spec_spooky.yaml \
+  --algorithm-sha256 ACCEPTED_CANDIDATE_SHA256 \
+  --profile-id datamaster-spooky-loader-v1 \
+  --cache out/integration/datamaster-spooky-loader-v1.cache.json \
+  --plugin-out artifacts/frozen/datamaster_spooky_loader.py \
+  --manifest-out artifacts/frozen/datamaster_spooky_loader.manifest.json
+scripts/stop_aibuildai_gateway.sh
+unset SARVAM_API_KEY SARVAM_KEY_ROTATED_AFTER_2026_07_10 DATA_AGENT_API_KEY DATA_AGENT_BASE_URL
+```
+
+This is run under its own one-attempt/INR-1 profile. It selects from a trusted loader catalog, writes
+no raw HTTP body, and refuses to retry an incomplete/invalid attempt under the same profile.
 
 The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
 unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat

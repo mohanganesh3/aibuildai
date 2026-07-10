@@ -15,8 +15,9 @@ acquisition policy.
 
 ## Comparison tiers
 
-1. **Product evidence:** pinned AIBuildAI papers, current public artifacts, and a current product run
-   only if a legitimate installed plan/provider seam is available.
+1. **Product evidence:** pinned AIBuildAI papers/current artifacts plus one bounded AIBuildAI V1.0.2
+   run through the mock-verified Sarvam gateway. V2.5.5 remains documentation/static-seam evidence
+   because no active Max login is available; V1 is never mislabeled as V2.5.
 2. **Runnable baseline:** frozen algorithm rows evaluated on D0 under the same folds and accounting.
 3. **Data-agent matrix:** the same rows across executable in-place data states, with external states
    only in a separately approved sensitivity analysis.
@@ -27,6 +28,30 @@ acquisition policy.
 
 Product, baseline, and prototype results are never conflated. The public AIBuildAI V2.5 documentation
 names Anthropic/DeepSeek, not Sarvam or a custom base URL; an undocumented bypass will not be invented.
+
+## Exact product before/after
+
+- **Before:** freeze the accepted `aibuildai_candidate.py` SHA-256 from the bounded V1.0.2 run, then
+  evaluate that exact algorithm plugin on D0 with the immutable OOF folds.
+- **After (predeclared):** evaluate the same algorithm SHA on D1 and D3 and on the one Sarvam
+  data-agent edge frozen before outcomes. Report every component and the predeclared D0/D1/D3
+  probability ensemble; do not select the best displayed column and call it the integration result.
+- **Integrity:** `src/integration_contract.py` rejects algorithm-side I/O and loader-side model code,
+  runs each loader twice, and records both hashes in every cell. The pinned DataMaster AST audit is in
+  `docs/evidence/datamaster_reference_contract.json`.
+- **Generation budget:** AIBuildAI profile `aibuildai-v1-spooky-candidate-v1` permits at most 12
+  upstream attempts, 4,096 completion tokens per attempt, and INR 8 reserved worst case. The agent
+  itself is limited to one candidate, three sub-agent calls, zero API retries, eight minutes per
+  sub-agent, and twenty minutes for the pipeline.
+- **Data-edge budget:** profile `datamaster-spooky-loader-v1` permits exactly one upstream attempt,
+  500 completion tokens, and INR 1 reserved worst case. Invalid output is not retried under the same
+  profile.
+
+At current official prices, full-context/output reservation bounds are about INR 7.08 for the product
+profile and INR 0.52 for the data-edge profile. These are safety bounds, not expected spend. The
+separate 35-attempt prior protocol remains below about INR 18.1 even under the deliberately impossible
+assumption that every prompt fills the entire 128K context. Aggregate worst case is therefore under
+INR 27, far below the INR 950 account ceiling.
 
 ## Matched axes
 

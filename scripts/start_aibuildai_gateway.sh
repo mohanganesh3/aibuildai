@@ -77,7 +77,8 @@ BUDGET_PROXY_LOCAL_KEY=${BUDGET_PROXY_LOCAL_KEY:-"sk-budget-$("$PYTHON" -c 'impo
 export GATEWAY_MASTER_KEY BUDGET_PROXY_LOCAL_KEY
 
 RUNTIME_ENV="$RUNTIME_DIR/runtime.env"
-export RUNTIME_ENV LITELLM_PORT
+DATA_AGENT_RUNTIME_ENV="$RUNTIME_DIR/data-agent.env"
+export RUNTIME_ENV DATA_AGENT_RUNTIME_ENV LITELLM_PORT BUDGET_PORT
 "$PYTHON" - <<'PY'
 import os
 import shlex
@@ -90,6 +91,19 @@ values = {
 }
 path.write_text("".join(f"export {key}={shlex.quote(value)}\n" for key, value in values.items()))
 path.chmod(0o600)
+
+data_path = Path(os.environ["DATA_AGENT_RUNTIME_ENV"])
+data_values = {
+    "DATA_AGENT_BASE_URL": f"http://127.0.0.1:{os.environ['BUDGET_PORT']}/v1",
+    "DATA_AGENT_API_KEY": os.environ["BUDGET_PROXY_LOCAL_KEY"],
+    "LLM_BASE_URL": f"http://127.0.0.1:{os.environ['BUDGET_PORT']}/v1",
+    "LLM_API_KEY": os.environ["BUDGET_PROXY_LOCAL_KEY"],
+    "LLM_MODEL": "sarvam-105b",
+}
+data_path.write_text(
+    "".join(f"export {key}={shlex.quote(value)}\n" for key, value in data_values.items())
+)
+data_path.chmod(0o600)
 PY
 
 BUDGET_LOG="$LOG_DIR/budget-forwarder-$PROFILE_ID.log"
@@ -103,7 +117,7 @@ litellm_pid=""
 cleanup_failed_start() {
   if [[ -n "$litellm_pid" ]]; then kill "$litellm_pid" 2>/dev/null || true; fi
   if [[ -n "$budget_pid" ]]; then kill "$budget_pid" 2>/dev/null || true; fi
-  rm -f "$BUDGET_PID_FILE" "$LITELLM_PID_FILE" "$RUNTIME_ENV"
+  rm -f "$BUDGET_PID_FILE" "$LITELLM_PID_FILE" "$RUNTIME_ENV" "$DATA_AGENT_RUNTIME_ENV"
 }
 trap cleanup_failed_start ERR INT TERM
 
@@ -172,3 +186,4 @@ trap - ERR INT TERM
 echo "gateway ready on 127.0.0.1:$LITELLM_PORT"
 echo "profile: $PROFILE_ID; ledger: $LEDGER"
 echo "source $RUNTIME_ENV before launching AIBuildAI"
+echo "source $DATA_AGENT_RUNTIME_ENV before launching the direct OpenAI-format data agent"

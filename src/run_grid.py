@@ -29,17 +29,22 @@ import yaml
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import HashingVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import log_loss
+from sklearn.metrics import log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import make_pipeline, make_union
 from threadpoolctl import threadpool_limits
 
+try:
+    from .integration_contract import apply_loader_plugin, build_candidate_model
+except ImportError:
+    from integration_contract import apply_loader_plugin, build_candidate_model
+
 
 TOKENIZER_VERSION = "nfkc-casefold-word-v1"
 _TORCH_RUNTIME_THREADS: int | None = None
 RESULT_FIELDS = [
-    "row", "col", "seed", "cv_logloss", "wall_s", "cpu_s", "cpu_user_s",
+    "row", "col", "seed", "cv_logloss", "cv_roc_auc", "wall_s", "cpu_s", "cpu_user_s",
     "cpu_system_s", "prep_wall_s", "prep_cpu_s", "model_wall_s", "model_cpu_s",
     "peak_rss_mb", "fold_hash", "spec_hash", "source_train_sha256",
 ]
@@ -153,6 +158,8 @@ def load_spec(path: Path) -> tuple[dict[str, Any], str]:
     spec.setdefault("text_column", "text")
     spec.setdefault("label_column", "author")
     spec.setdefault("id_column", "id")
+    if spec.get("metric", "logloss") not in {"logloss", "binary_logloss_roc_auc"}:
+        raise ValueError("metric must be logloss or binary_logloss_roc_auc")
     # The manual gate may change from false to true after approval; it is operational authority,
     # not a scientific treatment change, so it is excluded from the scientific spec hash.
     return spec, stable_json_hash(
@@ -217,6 +224,8 @@ def build_fold_manifest(
     classes = list(spec.get("class_order") or sorted(canonical["label"].unique()))
     if sorted(classes) != sorted(canonical["label"].unique()):
         raise ValueError("declared class_order does not match source labels")
+    if spec.get("metric") == "binary_logloss_roc_auc" and len(classes) != 2:
+        raise ValueError("binary_logloss_roc_auc requires exactly two classes")
     fold_ids = np.full(len(canonical), -1, dtype=int)
     splitter = StratifiedKFold(
         n_splits=int(spec["n_folds"]),
@@ -332,6 +341,40 @@ def concat_training_rows(
         if rows:
             parts.append(pd.DataFrame(rows))
     return pd.concat(parts, ignore_index=True)
+
+
+def oversample_training_rows(
+    df: pd.DataFrame,
+    strength: float,
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Move each class toward the largest class using training-only duplicates."""
+
+    if not 0.0 <= strength <= 1.0:
+        raise ValueError("oversample strength must be in [0, 1]")
+    counts = df["label"].value_counts()
+    target = int(counts.max())
+    additions: list[pd.DataFrame] = []
+    serial = 0
+    for label in sorted(counts.index.astype(str)):
+        group = df[df["label"].astype(str) == label]
+        needed = int(round((target - len(group)) * strength))
+        if needed <= 0:
+            continue
+        sampled = group.iloc[rng.choice(len(group), size=needed, replace=True)].copy()
+        original_ids = sampled["original_id"].astype(str).tolist()
+        sampled["source"] = "synthetic"
+        sampled["parent_ids"] = original_ids
+        generated_ids = []
+        for parent in original_ids:
+            identity = f"oversample|{label}|{parent}|{serial}"
+            generated_ids.append(f"synthetic:{sha256_bytes(identity.encode())[:20]}")
+            serial += 1
+        sampled["original_id"] = generated_ids
+        additions.append(sampled)
+    if not additions:
+        return df.reset_index(drop=True)
+    return pd.concat([df, *additions], ignore_index=True)
 
 
 def _external_op(col_cfg: dict[str, Any]) -> bool:
@@ -620,6 +663,18 @@ def build_training_state(
         ].reset_index(drop=True)
     elif op == "within_author_concat":
         df = concat_training_rows(df, float(col_cfg["pairs_frac"]), rng)
+    elif op == "oversample_minority":
+        df = oversample_training_rows(df, float(col_cfg.get("strength", 1.0)), rng)
+    elif op == "row_reorder_placebo":
+        df = df.iloc[rng.permutation(len(df))].reset_index(drop=True)
+    elif op == "datamaster_loader_plugin":
+        df = apply_loader_plugin(
+            df,
+            Path(col_cfg["path"]),
+            str(col_cfg["sha256"]),
+            data_seed=data_seed,
+            max_output_multiplier=float(col_cfg.get("max_output_multiplier", 3.0)),
+        )
     elif op == "gutenberg_external":
         if external_pool is None:
             raise RuntimeError("external pool required for external column")
@@ -666,6 +721,7 @@ def build_training_state(
         "column": col_name,
         "fold": fold,
         "data_seed": data_seed,
+        "column_config_hash": stable_json_hash(col_cfg),
         "state_hash": state_hash,
         "row_count": len(df),
         "source_counts": df["source"].value_counts().sort_index().to_dict(),
@@ -714,6 +770,14 @@ def validate_training_ancestry(
 
 
 def build_model(kind: str, params: dict[str, Any], seed: int, threads: int):
+    if kind == "aibuildai_plugin":
+        return build_candidate_model(
+            Path(params["path"]),
+            str(params["sha256"]),
+            seed=seed,
+            threads=threads,
+            factory=str(params.get("factory", "build_model")),
+        )
     if kind == "logreg_hash":
         return make_pipeline(
             HashingVectorizer(
@@ -942,6 +1006,8 @@ def validate_saved_cell(
         "data_state_hash"
     ) != stable_json_hash(fold_state_hashes):
         raise RuntimeError(f"saved cell {paths['key']} data-state hash mismatch")
+    if meta.get("component_hashes", {}) != result.get("component_hashes", {}):
+        raise RuntimeError(f"saved cell {paths['key']} component hash mismatch")
     measured = result.get("cv_logloss")
     if isinstance(measured, bool) or not isinstance(measured, (int, float)) or not np.isfinite(measured):
         raise RuntimeError(f"saved cell {paths['key']} has invalid score")
@@ -951,6 +1017,15 @@ def validate_saved_cell(
             raise RuntimeError(
                 f"saved cell {paths['key']} score/OOF mismatch: {measured} != {recomputed}"
             )
+        if len(classes) == 2 and "cv_roc_auc" in result:
+            recomputed_auc = float(roc_auc_score(y, oof[:, 1]))
+            if not np.isclose(
+                float(result["cv_roc_auc"]), recomputed_auc, rtol=0.0, atol=1e-12
+            ):
+                raise RuntimeError(
+                    f"saved cell {paths['key']} ROC AUC/OOF mismatch: "
+                    f"{result['cv_roc_auc']} != {recomputed_auc}"
+                )
 
 
 def aggregate_results(spec: dict[str, Any], spec_hash: str) -> pd.DataFrame:
@@ -1008,6 +1083,11 @@ def run_cell(
     user_start, system_start, _ = _rusage()
     row_cfg = spec["rows"][row]
     col_cfg = spec["columns"][col]
+    component_hashes: dict[str, str] = {}
+    if row_cfg["kind"] == "aibuildai_plugin":
+        component_hashes["aibuildai_algorithm"] = str(row_cfg["params"]["sha256"])
+    if col_cfg["op"] == "datamaster_loader_plugin":
+        component_hashes["datamaster_loader"] = str(col_cfg["sha256"])
 
     for fold in range(int(spec["n_folds"])):
         val_pos = manifest.loc[manifest["fold_id"] == fold, "position"].to_numpy(dtype=int)
@@ -1069,6 +1149,7 @@ def run_cell(
 
     validate_oof(oof, len(canonical), len(classes))
     score = float(log_loss(y_all, oof, labels=list(range(len(classes)))))
+    roc_auc = float(roc_auc_score(y_all, oof[:, 1])) if len(classes) == 2 else None
     user_end, system_end, peak_mb = _rusage()
     wall_s = time.perf_counter() - wall_start
     cpu_user_s = user_end - user_start
@@ -1087,6 +1168,7 @@ def run_cell(
         "spec_hash": spec_hash,
         "source_train_sha256": source_hashes["train"],
         "fold_state_hashes": fold_state_hashes,
+        "component_hashes": component_hashes,
     }
     result = {
         "row": row,
@@ -1110,7 +1192,10 @@ def run_cell(
         "data_state_hash": stable_json_hash(fold_state_hashes),
         "threads": threads,
         "cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [],
+        "component_hashes": component_hashes,
     }
+    if roc_auc is not None:
+        result["cv_roc_auc"] = roc_auc
     paths = cell_paths(spec["task"], row, col, seed)
     atomic_save_npy(paths["oof"], oof)
     meta["oof_sha256"] = sha256_file(paths["oof"])
@@ -1235,7 +1320,12 @@ def main() -> None:
                 print(
                     f"[done] {row} x {col} seed={seed} "
                     f"logloss={result['cv_logloss']:.6f} "
-                    f"cpu={result['cpu_s']:.1f}s wall={result['wall_s']:.1f}s",
+                    + (
+                        f"roc_auc={result['cv_roc_auc']:.6f} "
+                        if "cv_roc_auc" in result
+                        else ""
+                    )
+                    + f"cpu={result['cpu_s']:.1f}s wall={result['wall_s']:.1f}s",
                     flush=True,
                 )
         except BlockingIOError:

@@ -21,3 +21,9 @@
   before every upstream attempt, counts errors/retries, treats missing usage as fully charged, and
   persists only redacted hashes and accounting metadata. Provider token-count probes are rejected
   locally and never forwarded as paid calls.
+- AIBuildAI receives only the mode-600 Anthropic compatibility credential. The direct data agent
+  receives only a different localhost budget-forwarder credential. Process-environment tests prove
+  LiteLLM lacks `SARVAM_API_KEY`; both runtime files are ignored and removed on clean shutdown.
+- The pre-outcome data-agent profile admits exactly one call. It persists a reservation before HTTP,
+  stores only the validated structured selection/usage, and refuses automatic replay after a crash,
+  gateway error, or invalid response.

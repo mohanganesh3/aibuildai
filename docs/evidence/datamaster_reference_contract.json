@@ -1,0 +1,23 @@
+{
+  "artifact_role": "datamaster_reference_audit",
+  "assembly_path": "playground/search_dataset_tools/operate_submission/_submission_utils.py",
+  "assembly_sha256": "6d2adaab09ecc5ea17ab4a578b5ce262666371ad98c028599b955ba1ff653996",
+  "datamaster_commit": "bdecba346277bdad43c63e5003d4f9fe13689803",
+  "finding": "write_code and fix_code write only dataloader_path; template remains read-only",
+  "for_datanode_path": "playground/search_dataset_tools/operate_submission/for_datanode.py",
+  "for_datanode_sha256": "5c96b379318225084792516aaaca6001b1a7f5ea550fdf5352130571105710d3",
+  "policy_version": "aibuildai-datamaster-plugin-v1",
+  "schema_version": 1,
+  "write_tools": {
+    "fix_code": {
+      "write_receivers": [
+        "dataloader_path"
+      ]
+    },
+    "write_code": {
+      "write_receivers": [
+        "dataloader_path"
+      ]
+    }
+  }
+}
