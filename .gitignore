@@ -1,0 +1,30 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+venv/
+
+# Data, caches, model artifacts, and generated outputs
+data/
+out/
+references/
+tmp/
+notes/source-conversation-history.txt
+CLAUDE.pre-kickoff.md
+__pycache__/
+*.py[cod]
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.zip
+
+# Editor/OS files
+.DS_Store
+.idea/
+.vscode/
