@@ -1,0 +1,16 @@
+# Python 3.10 CPU environment for the frozen score-matrix pilot.
+# Install torch from the explicit CPU wheel index; never substitute a CUDA build mid-experiment.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==1.12.1+cpu
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.14.1
+scikit-learn==1.5.2
+lightgbm==4.5.0
+matplotlib==3.9.2
+PyYAML==6.0.2
+requests==2.32.3
+threadpoolctl==3.5.0
+kaggle==1.6.17
+pytest==8.3.3

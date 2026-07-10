@@ -25,6 +25,8 @@ an immutable measured artifact produced by the pilot.
 3. Both systems use a hierarchical manager and seven parallel candidate repositories. AIBuildAI-2
    adds an evolving hierarchical knowledge system; current product documentation advertises
    cross-run memory and replay.
+   The current public V2.5 product is a compiled, subscription-gated Linux binary and documents
+   Anthropic or DeepSeek as model providers; it does not document a Sarvam/custom-base-URL seam.
 4. Public AIBuildAI artifacts contain substantial feature engineering and a prose
    `data_pipeline` field. That field is evidence of data-related planning but has no public schema or
    executable actuator contract.
@@ -77,4 +79,3 @@ This is a mechanism-screening pilot on small text tasks. It can support or rejec
 hypotheses and demonstrate a reproducible external adapter prototype. It cannot establish production
 AIBuildAI integration, high-tier rescue, healthcare transfer, checkpoint inheritance, or general
 benchmark superiority.
-

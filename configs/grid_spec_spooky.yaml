@@ -6,7 +6,17 @@ data_dir: data/spooky            # train.csv, test.csv from Kaggle API
 metric: logloss                  # lower is better
 n_folds: 5
 seeds: [0, 1, 2]
+fold_seed: 42
+data_seed: 20260710             # fixed data-state realization; independent of model seeds
+text_column: text
+label_column: author
+id_column: id
+class_order: [EAP, HPL, MWS]
+torch_device: cpu              # do not mix CPU/GPU mlp_svd cells within this experiment
 val_hash_file: out/spooky_val.sha256   # frozen split, hash-checked every run
+baseline_column: D0_baseline
+anchor_row: anchor
+bootstrap_resamples: 2000
 
 rows:
   anchor:                        # the cheap distillate every exchange-rate claim is measured against
@@ -43,7 +53,11 @@ external:
   max_books_per_author: 4
   sent_min_chars: 30
   sent_max_chars: 500
-  dedup_ngram: 8                 # any external sentence sharing an 8-gram with test.csv is dropped
+  dedup_ngram: 8                 # whole books/sentences overlapping original train or test are excluded
+
+# The external arm is a separately labeled, noncanonical sensitivity analysis. The runner also
+# requires a signed approval artifact and excludes whole source books overlapping train or test.
+external_approval_file: configs/external_approval_spooky.yaml
 
 # RULES GATE (do this by hand once, before running external columns):
 # open the competition rules page and confirm public external data is permitted.

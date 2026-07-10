@@ -1,0 +1,284 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src import run_grid
+
+
+def write_tiny_sources(tmp_path: Path) -> tuple[dict, Path]:
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True)
+    labels = ["A", "B", "C"]
+    train = pd.DataFrame(
+        [
+            {
+                "id": f"id-{index:03d}",
+                "text": (
+                    f"class {labels[index % 3]} unique training sentence number {index} "
+                    f"with stable lexical material token{index}"
+                ),
+                "author": labels[index % 3],
+            }
+            for index in range(30)
+        ]
+    )
+    test = pd.DataFrame(
+        {
+            "id": ["test-0", "test-1"],
+            "text": [
+                "held out public test sentence alpha beta gamma delta",
+                "another held out public test sentence epsilon zeta eta theta",
+            ],
+        }
+    )
+    train.to_csv(data_dir / "train.csv", index=False)
+    test.to_csv(data_dir / "test.csv", index=False)
+    spec = {
+        "task": "tiny",
+        "data_dir": str(data_dir),
+        "metric": "logloss",
+        "n_folds": 5,
+        "seeds": [0, 1, 2],
+        "fold_seed": 42,
+        "data_seed": 20260710,
+        "text_column": "text",
+        "label_column": "author",
+        "id_column": "id",
+        "val_hash_file": str(tmp_path / "out" / "tiny_val.sha256"),
+        "rows": {"anchor": {"kind": "fake", "params": {}}},
+        "columns": {
+            "D0_baseline": {"op": "none"},
+            "D1_clean": {"op": "clean_dedup"},
+            "D2_lenfilter": {"op": "length_filter", "min_chars": 1, "max_chars": 500},
+            "D3_concat": {"op": "within_author_concat", "pairs_frac": 0.5},
+            "D4_external": {"op": "gutenberg_external", "ratio": 0.5},
+        },
+        "external": {"dedup_ngram": 8},
+        "external_data_confirmed_legal": False,
+    }
+    spec_path = tmp_path / "grid.yaml"
+    spec_path.write_text("task: placeholder\n", encoding="utf-8")
+    return spec, spec_path
+
+
+def test_source_schema_ids_and_folds_are_immutable(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    canonical, test, hashes = run_grid.load_sources(spec)
+    manifest, classes, fold_hash = run_grid.build_fold_manifest(
+        canonical, spec, hashes["train"]
+    )
+    assert classes == ["A", "B", "C"]
+    assert manifest["position"].tolist() == list(range(30))
+    assert manifest["fold_id"].value_counts().sort_index().tolist() == [6] * 5
+    assert manifest["original_id"].is_unique
+    second, _, second_hash = run_grid.build_fold_manifest(
+        canonical, spec, hashes["train"]
+    )
+    pd.testing.assert_frame_equal(manifest, second)
+    assert fold_hash == second_hash
+
+    with pytest.raises(RuntimeError, match="VALIDATION HASH MISMATCH"):
+        run_grid.build_fold_manifest(canonical, spec, "0" * 64)
+
+    assert len(test) == 2
+
+
+def test_partial_null_id_and_null_test_text_are_rejected(tmp_path):
+    spec, _ = write_tiny_sources(tmp_path)
+    train_path = Path(spec["data_dir"]) / "train.csv"
+    train = pd.read_csv(train_path)
+    train.loc[0, "id"] = np.nan
+    train.to_csv(train_path, index=False)
+    with pytest.raises(ValueError, match="ID column.*nulls"):
+        run_grid.load_sources(spec)
+
+    spec, _ = write_tiny_sources(tmp_path / "fresh")
+    test_path = Path(spec["data_dir"]) / "test.csv"
+    test = pd.read_csv(test_path)
+    test.loc[0, "text"] = np.nan
+    test.to_csv(test_path, index=False)
+    with pytest.raises(ValueError, match="test text"):
+        run_grid.load_sources(spec)
+
+
+def test_all_in_place_states_are_fold_local_and_deterministic(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    canonical, _, hashes = run_grid.load_sources(spec)
+    manifest, _, _ = run_grid.build_fold_manifest(canonical, spec, hashes["train"])
+    val_positions = manifest.loc[manifest["fold_id"] == 0, "position"].to_numpy()
+    train_positions = manifest.loc[manifest["fold_id"] != 0, "position"].to_numpy()
+    train_fold, val_fold = canonical.iloc[train_positions], canonical.iloc[val_positions]
+    train_ids = set(train_fold["original_id"])
+    val_ids = set(val_fold["original_id"])
+
+    hashes_by_column = {}
+    for column in ("D0_baseline", "D1_clean", "D2_lenfilter", "D3_concat"):
+        state, state_hash = run_grid.build_training_state(
+            train_fold, column, spec["columns"][column], spec, 0, None
+        )
+        run_grid.validate_training_ancestry(state, train_ids, val_ids)
+        assert not set(state["original_id"]) & val_ids
+        assert not any(set(str(value).split("|")) & val_ids for value in state["parent_ids"])
+        repeated, repeated_hash = run_grid.build_training_state(
+            train_fold, column, spec["columns"][column], spec, 0, None
+        )
+        pd.testing.assert_frame_equal(state, repeated)
+        assert state_hash == repeated_hash
+        hashes_by_column[column] = state_hash
+    assert len(set(hashes_by_column.values())) == 2  # D0/D1/D2 are identity here; D3 augments.
+
+
+def test_external_gate_precedes_any_network_or_cache_work(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    canonical, test, hashes = run_grid.load_sources(spec)
+    with pytest.raises(RuntimeError, match="EXTERNAL RULES GATE CLOSED"):
+        run_grid.load_external_pool(spec, canonical, test, hashes)
+    assert not Path("out/tiny_cache").exists()
+
+
+def external_row(text: str, external_id: str = "gutenberg:1:x") -> dict:
+    return {
+        "external_id": external_id,
+        "original_id": external_id,
+        "text": text,
+        "label": "A",
+        "source": "external",
+        "parent_ids": external_id,
+        "book_id": 1,
+        "book_title": "Book",
+        "download_url": "https://example.invalid/book.txt",
+        "text_sha256": run_grid.sha256_bytes(text.encode("utf-8")),
+    }
+
+
+def test_external_validation_rejects_exact_short_and_eight_word_overlap():
+    reference_texts = {"brief exact phrase"}
+    reference_grams = {
+        ("one", "two", "three", "four", "five", "six", "seven", "eight")
+    }
+    with pytest.raises(RuntimeError, match="exact-text contamination"):
+        run_grid._validate_external_rows(
+            [external_row("Brief exact phrase")], reference_grams, reference_texts, 8
+        )
+    with pytest.raises(RuntimeError, match="external contamination"):
+        run_grid._validate_external_rows(
+            [external_row("zero one two three four five six seven eight nine")],
+            reference_grams,
+            reference_texts,
+            8,
+        )
+    safe = external_row("a safely different sentence with enough unrelated lexical material")
+    run_grid._validate_external_rows([safe], reference_grams, reference_texts, 8)
+
+
+def test_nonblocking_cell_claim_rejects_second_process(tmp_path):
+    lock_path = tmp_path / "claim.lock"
+    project_root = Path(run_grid.__file__).resolve().parents[1]
+    script = (
+        "from pathlib import Path\n"
+        "from src.run_grid import file_lock\n"
+        "try:\n"
+        f"    with file_lock(Path({str(lock_path)!r}), blocking=False): pass\n"
+        "except BlockingIOError:\n"
+        "    raise SystemExit(73)\n"
+    )
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(project_root)
+    with run_grid.file_lock(lock_path):
+        blocked = subprocess.run([sys.executable, "-c", script], env=env, check=False)
+    assert blocked.returncode == 73
+    acquired = subprocess.run([sys.executable, "-c", script], env=env, check=False)
+    assert acquired.returncode == 0
+
+
+def test_primary_shards_are_disjoint_and_complete(tmp_path):
+    spec, _ = write_tiny_sources(tmp_path)
+    shards = [
+        set(run_grid.select_cells(spec, f"{index}/5", None, None, None, "primary"))
+        for index in range(5)
+    ]
+    assert sum(len(values) for values in shards) == 12
+    assert len(set().union(*shards)) == 12
+    assert all(shards[left].isdisjoint(shards[right]) for left in range(5) for right in range(left))
+
+
+def test_tiny_end_to_end_oof_resume_validation_and_filtered_merge(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    spec["columns"] = {"D0_baseline": spec["columns"]["D0_baseline"]}
+    canonical, _, source_hashes = run_grid.load_sources(spec)
+    manifest, classes, fold_hash = run_grid.build_fold_manifest(
+        canonical, spec, source_hashes["train"]
+    )
+    spec_hash = run_grid.stable_json_hash(spec)
+    fitted_text_sets = []
+
+    class FakeModel:
+        classes_ = np.asarray([0, 1, 2])
+
+        def fit(self, texts, labels):
+            fitted_text_sets.append(set(map(str, texts)))
+            return self
+
+        def predict_proba(self, texts):
+            return np.full((len(texts), 3), 1.0 / 3.0)
+
+    monkeypatch.setattr(run_grid, "build_model", lambda *_args, **_kwargs: FakeModel())
+    result = run_grid.run_cell(
+        canonical,
+        manifest,
+        classes,
+        fold_hash,
+        source_hashes,
+        spec,
+        spec_hash,
+        "anchor",
+        "D0_baseline",
+        0,
+        1,
+        None,
+    )
+    assert result["cv_logloss"] == pytest.approx(np.log(3.0))
+    assert len(fitted_text_sets) == 5
+    for fold, fitted in enumerate(fitted_text_sets):
+        validation = set(
+            canonical.iloc[
+                manifest.loc[manifest["fold_id"] == fold, "position"].to_numpy()
+            ]["text"]
+        )
+        assert fitted.isdisjoint(validation)
+
+    class_to_int = {label: index for index, label in enumerate(classes)}
+    y = canonical["label"].map(class_to_int).to_numpy()
+    ids_hash = run_grid.stable_json_hash(canonical["original_id"].tolist())
+    paths = run_grid.cell_paths("tiny", "anchor", "D0_baseline", 0)
+    run_grid.validate_saved_cell(
+        paths, len(canonical), classes, ids_hash, fold_hash, spec_hash, y
+    )
+
+    stale = dict(result)
+    stale.update(row="stale", spec_hash="wrong")
+    Path("out/tiny_cells/stale__D0_baseline__0.json").write_text(json.dumps(stale))
+    merged = run_grid.aggregate_results(spec, spec_hash)
+    assert list(merged[["row", "col", "seed"]].itertuples(index=False, name=None)) == [
+        ("anchor", "D0_baseline", 0)
+    ]
+
+    oof = np.load(paths["oof"])
+    oof[0] = [0.5, 0.25, 0.25]
+    np.save(paths["oof"], oof, allow_pickle=False)
+    with pytest.raises(RuntimeError, match="OOF content hash mismatch"):
+        run_grid.validate_saved_cell(
+            paths, len(canonical), classes, ids_hash, fold_hash, spec_hash, y
+        )

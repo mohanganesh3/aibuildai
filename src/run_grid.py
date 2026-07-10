@@ -1,212 +1,1204 @@
 #!/usr/bin/env python3
-"""run_grid.py: train every (row, column, seed) cell of the score matrix. Resumable.
+"""Leakage-safe, resumable score-matrix runner.
 
-Usage (college box, one worker per K80 die):
-  CUDA_VISIBLE_DEVICES=0 python src/run_grid.py --spec configs/grid_spec_spooky.yaml --shard 0/4
-  CUDA_VISIBLE_DEVICES=1 python src/run_grid.py --spec configs/grid_spec_spooky.yaml --shard 1/4
-  ... (a cell is claimed atomically; reruns skip finished cells)
-
-Outputs: out/<task>_results.csv  (row, col, seed, cv_logloss, wall_s)
-         out/<task>_oof/<row>__<col>__<seed>.npy  (out-of-fold predictions, for the ensemble panel)
+The immutable evaluation universe is created from the original training rows before any
+data-state operation. Row-changing operations receive training folds only. Every OOF array
+uses canonical original-row order.
 """
-import argparse, hashlib, json, os, re, sys, time, unicodedata
-import numpy as np, pandas as pd, yaml
+from __future__ import annotations
+
+import argparse
+import contextlib
+import fcntl
+import gzip
+import hashlib
+import json
+import os
+import re
+import resource
+import sys
+import tempfile
+import time
+import unicodedata
 from pathlib import Path
-from sklearn.model_selection import StratifiedKFold
-from sklearn.feature_extraction.text import TfidfVectorizer, HashingVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.naive_bayes import ComplementNB
+from typing import Any, Iterator
+
+import numpy as np
+import pandas as pd
+import yaml
 from sklearn.decomposition import TruncatedSVD
-from sklearn.pipeline import make_pipeline, make_union
+from sklearn.feature_extraction.text import HashingVectorizer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
+from sklearn.model_selection import StratifiedKFold
+from sklearn.naive_bayes import ComplementNB
+from sklearn.pipeline import make_pipeline, make_union
+from threadpoolctl import threadpool_limits
 
-# ---------------- data states (columns) ----------------
-def norm_text(s):
-    s = unicodedata.normalize("NFKC", str(s))
-    return re.sub(r"\s+", " ", s).strip()
 
-def op_clean_dedup(df):
-    df = df.copy(); df["text"] = df["text"].map(norm_text)
-    return df.drop_duplicates(subset=["text", "author"]).reset_index(drop=True)
+TOKENIZER_VERSION = "nfkc-casefold-word-v1"
+RESULT_FIELDS = [
+    "row", "col", "seed", "cv_logloss", "wall_s", "cpu_s", "cpu_user_s",
+    "cpu_system_s", "prep_wall_s", "prep_cpu_s", "model_wall_s", "model_cpu_s",
+    "peak_rss_mb", "fold_hash", "spec_hash", "source_train_sha256",
+]
 
-def op_length_filter(df, min_chars, max_chars):
-    n = df["text"].str.len()
-    return df[(n >= min_chars) & (n <= max_chars)].reset_index(drop=True)
 
-def op_within_author_concat(df, pairs_frac, rng):
-    parts = [df]
-    for a, g in df.groupby("author"):
-        idx = rng.permutation(len(g)); k = int(len(g) * pairs_frac / 2) * 2
-        t = g["text"].values[idx[:k]]
-        joined = [t[i] + " " + t[i + 1] for i in range(0, k, 2)]
-        parts.append(pd.DataFrame({"text": joined, "author": a}))
-    return pd.concat(parts, ignore_index=True)
+def norm_text(value: Any) -> str:
+    text = unicodedata.normalize("NFKC", str(value))
+    return re.sub(r"\s+", " ", text).strip()
 
-def gutenberg_sentences(spec, test_texts, cache_dir):
-    """Fetch author texts via gutendex once, split to sentences, drop anything overlapping test."""
-    import requests
-    cache = Path(cache_dir) / "gutenberg_sents.json"
-    if cache.exists():
-        return json.loads(cache.read_text())
-    ext_cfg = spec["external"]; ngram = ext_cfg["dedup_ngram"]
-    test_grams = set()
-    for t in test_texts:
-        w = norm_text(t).lower().split()
-        test_grams.update(tuple(w[i:i + ngram]) for i in range(max(0, len(w) - ngram + 1)))
-    out = {}
-    for label, q in ext_cfg["authors"].items():
-        sents, r = [], requests.get("https://gutendex.com/books", params={"search": q}, timeout=30).json()
-        for book in r.get("results", [])[: ext_cfg["max_books_per_author"]]:
-            url = next((u for k, u in book["formats"].items() if "text/plain" in k), None)
-            if not url: continue
-            try: txt = requests.get(url, timeout=60).text
-            except Exception: continue
-            body = txt.split("*** START", 1)[-1].split("*** END", 1)[0]
-            for s in re.split(r"(?<=[.!?])\s+", body):
-                s = norm_text(s)
-                if not (ext_cfg["sent_min_chars"] <= len(s) <= ext_cfg["sent_max_chars"]): continue
-                w = s.lower().split()
-                grams = {tuple(w[i:i + ngram]) for i in range(max(0, len(w) - ngram + 1))}
-                if grams and grams.isdisjoint(test_grams):
-                    sents.append(s)
-        out[label] = sents
-        print(f"[external] {label}: {len(sents)} clean sentences", flush=True)
-    cache.parent.mkdir(parents=True, exist_ok=True); cache.write_text(json.dumps(out))
+
+def tokenize(value: Any) -> list[str]:
+    return re.findall(r"\w+", norm_text(value).casefold(), flags=re.UNICODE)
+
+
+def contiguous_ngrams(value: Any, n: int) -> set[tuple[str, ...]]:
+    words = tokenize(value)
+    return {tuple(words[i : i + n]) for i in range(max(0, len(words) - n + 1))}
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def stable_json_hash(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256_bytes(payload.encode("utf-8"))
+
+
+def stable_seed(*parts: Any) -> int:
+    return int(stable_json_hash(list(parts))[:8], 16)
+
+
+@contextlib.contextmanager
+def file_lock(path: Path, blocking: bool = True) -> Iterator[Any]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = path.open("a+")
+    flags = fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB)
+    try:
+        fcntl.flock(handle.fileno(), flags)
+        yield handle
+    finally:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        handle.close()
+
+
+def atomic_write_bytes(path: Path, payload: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    finally:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    atomic_write_bytes(path, text.encode("utf-8"))
+
+
+def atomic_write_json(path: Path, value: Any) -> None:
+    atomic_write_text(
+        path,
+        json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+    )
+
+
+def atomic_save_npy(path: Path, array: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".npy", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            np.save(handle, array, allow_pickle=False)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    finally:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+
+
+def load_spec(path: Path) -> tuple[dict[str, Any], str]:
+    spec = yaml.safe_load(path.read_bytes())
+    required = {"task", "data_dir", "n_folds", "seeds", "rows", "columns", "val_hash_file"}
+    missing = required - set(spec)
+    if missing:
+        raise ValueError(f"spec missing keys: {sorted(missing)}")
+    spec.setdefault("fold_seed", 42)
+    spec.setdefault("data_seed", 20260710)
+    spec.setdefault("text_column", "text")
+    spec.setdefault("label_column", "author")
+    spec.setdefault("id_column", "id")
+    # The manual gate may change from false to true after approval; it is operational authority,
+    # not a scientific treatment change, so it is excluded from the scientific spec hash.
+    scientific_spec = dict(spec)
+    scientific_spec.pop("external_data_confirmed_legal", None)
+    return spec, stable_json_hash(scientific_spec)
+
+
+def load_sources(spec: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, str]]:
+    data_dir = Path(spec["data_dir"])
+    train_path, test_path = data_dir / "train.csv", data_dir / "test.csv"
+    if not train_path.exists() or not test_path.exists():
+        raise FileNotFoundError(f"expected {train_path} and {test_path}")
+    train = pd.read_csv(train_path).rename(columns=str.lower)
+    test = pd.read_csv(test_path).rename(columns=str.lower)
+    text_col = spec["text_column"].lower()
+    label_col = spec["label_column"].lower()
+    id_col = spec["id_column"].lower()
+    if text_col not in train or label_col not in train or text_col not in test:
+        raise ValueError(
+            f"source columns missing; need train[{text_col},{label_col}] and test[{text_col}]"
+        )
+    if train[text_col].isna().any() or train[label_col].isna().any():
+        raise ValueError("training text/labels contain nulls")
+    if test[text_col].isna().any():
+        raise ValueError("test text contains nulls")
+    if id_col in train:
+        if train[id_col].isna().any():
+            raise ValueError(f"source ID column {id_col!r} contains nulls")
+        original_ids = train[id_col].astype(str)
+    else:
+        original_ids = pd.Series([f"row_{i}" for i in range(len(train))])
+    if original_ids.duplicated().any():
+        raise ValueError("canonical original IDs are not unique")
+    canonical = pd.DataFrame(
+        {
+            "position": np.arange(len(train), dtype=int),
+            "original_id": original_ids.values,
+            "text": train[text_col].astype(str).values,
+            "label": train[label_col].astype(str).values,
+        }
+    )
+    canonical["text_sha256"] = canonical["text"].map(
+        lambda value: sha256_bytes(value.encode("utf-8"))
+    )
+    test_out = pd.DataFrame({"text": test[text_col].astype(str).values})
+    hashes = {
+        "train": sha256_file(train_path),
+        "test": sha256_file(test_path),
+    }
+    return canonical, test_out, hashes
+
+
+def build_fold_manifest(
+    canonical: pd.DataFrame,
+    spec: dict[str, Any],
+    source_train_sha256: str,
+) -> tuple[pd.DataFrame, list[str], str]:
+    classes = list(spec.get("class_order") or sorted(canonical["label"].unique()))
+    if sorted(classes) != sorted(canonical["label"].unique()):
+        raise ValueError("declared class_order does not match source labels")
+    fold_ids = np.full(len(canonical), -1, dtype=int)
+    splitter = StratifiedKFold(
+        n_splits=int(spec["n_folds"]),
+        shuffle=True,
+        random_state=int(spec["fold_seed"]),
+    )
+    for fold, (_, val_idx) in enumerate(
+        splitter.split(canonical["position"], canonical["label"])
+    ):
+        fold_ids[val_idx] = fold
+    if (fold_ids < 0).any():
+        raise RuntimeError("fold assignment incomplete")
+    manifest = canonical[
+        ["position", "original_id", "label", "text_sha256"]
+    ].copy()
+    manifest["fold_id"] = fold_ids
+    csv_bytes = manifest.to_csv(index=False, lineterminator="\n").encode("utf-8")
+    fold_hash = sha256_bytes(
+        source_train_sha256.encode("ascii")
+        + b"\n"
+        + json.dumps(classes, separators=(",", ":")).encode("utf-8")
+        + b"\n"
+        + csv_bytes
+    )
+    hash_path = Path(spec["val_hash_file"])
+    manifest_path = hash_path.with_name(hash_path.stem + "_manifest.csv")
+    with file_lock(hash_path.with_suffix(hash_path.suffix + ".lock")):
+        have_hash, have_manifest = hash_path.exists(), manifest_path.exists()
+        if have_hash != have_manifest:
+            raise RuntimeError("fold pin is incomplete; one of hash/manifest is missing")
+        if have_hash:
+            pinned = hash_path.read_text().strip()
+            if pinned != fold_hash:
+                raise RuntimeError(
+                    f"VALIDATION HASH MISMATCH: pinned={pinned} computed={fold_hash}"
+                )
+            if manifest_path.read_bytes() != csv_bytes:
+                raise RuntimeError("validation manifest bytes differ despite pinned hash")
+        else:
+            atomic_write_bytes(manifest_path, csv_bytes)
+            atomic_write_text(hash_path, fold_hash + "\n")
+    return manifest, classes, fold_hash
+
+
+def audit_cross_fold_duplicates(
+    canonical: pd.DataFrame, manifest: pd.DataFrame, spec: dict[str, Any]
+) -> dict[str, Any]:
+    audit = canonical[["position", "text"]].merge(
+        manifest[["position", "fold_id"]], on="position", validate="one_to_one"
+    )
+    audit["normalized_hash"] = audit["text"].map(
+        lambda value: sha256_bytes(norm_text(value).casefold().encode("utf-8"))
+    )
+    grouped = audit.groupby("normalized_hash")["fold_id"].nunique()
+    cross = grouped[grouped > 1]
+    report = {
+        "normalized_duplicate_groups": int((audit["normalized_hash"].value_counts() > 1).sum()),
+        "cross_fold_duplicate_groups": int(len(cross)),
+        "cross_fold_hashes": list(cross.index[:100]),
+    }
+    path = Path(f"out/{spec['task']}_duplicate_audit.json")
+    atomic_write_json(path, report)
+    if report["cross_fold_duplicate_groups"] and not spec.get(
+        "allow_cross_fold_duplicates", False
+    ):
+        raise RuntimeError(
+            f"{report['cross_fold_duplicate_groups']} normalized duplicate groups span folds; "
+            "record approval before setting allow_cross_fold_duplicates: true"
+        )
+    return report
+
+
+def _base_training_rows(df: pd.DataFrame) -> pd.DataFrame:
+    out = df[["original_id", "text", "label"]].copy()
+    out["source"] = "original"
+    out["parent_ids"] = out["original_id"]
     return out
 
-def build_column(df_base, col_cfg, spec, test_texts, rng, cache_dir):
-    op = col_cfg["op"]
-    if op == "none": df = df_base.copy()
-    elif op == "clean_dedup": df = op_clean_dedup(df_base)
-    elif op == "length_filter": df = op_length_filter(df_base, col_cfg["min_chars"], col_cfg["max_chars"])
-    elif op == "within_author_concat": df = op_within_author_concat(df_base, col_cfg["pairs_frac"], rng)
-    elif op == "gutenberg_external":
-        assert spec.get("external_data_confirmed_legal"), \
-            "Set external_data_confirmed_legal: true in the spec AFTER reading the competition rules."
-        pool = gutenberg_sentences(spec, test_texts, cache_dir)
-        parts = [df_base]
-        for a, g in df_base.groupby("author"):
-            take = min(int(len(g) * col_cfg["ratio"]), len(pool.get(a, [])))
-            sel = rng.choice(len(pool[a]), size=take, replace=False) if take else []
-            parts.append(pd.DataFrame({"text": [pool[a][i] for i in sel], "author": a, "is_ext": 1}))
-        df = pd.concat(parts, ignore_index=True)
-        if col_cfg.get("then") == "clean_dedup": df = op_clean_dedup(df)
-    else: raise ValueError(op)
-    df["is_ext"] = df.get("is_ext", 0); return df
 
-# ---------------- algorithm states (rows) ----------------
-def build_row(kind, p, seed):
+def clean_training_rows(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    out["text"] = out["text"].map(norm_text)
+    conflicting = out.groupby("text", sort=False)["label"].nunique()
+    if (conflicting > 1).any():
+        raise RuntimeError(
+            "normalized duplicate text has conflicting labels; refusing arbitrary deduplication"
+        )
+    return out.drop_duplicates(subset=["text"]).reset_index(drop=True)
+
+
+def concat_training_rows(
+    df: pd.DataFrame, pairs_frac: float, rng: np.random.Generator
+) -> pd.DataFrame:
+    parts = [df.copy()]
+    for label, group in df.groupby("label", sort=True):
+        idx = rng.permutation(len(group))
+        pair_count = int(len(group) * float(pairs_frac) / 2)
+        chosen = group.iloc[idx[: 2 * pair_count]].reset_index(drop=True)
+        rows = []
+        for i in range(0, len(chosen), 2):
+            left, right = chosen.iloc[i], chosen.iloc[i + 1]
+            parent_ids = f"{left.original_id}|{right.original_id}"
+            text = f"{left.text} {right.text}"
+            rows.append(
+                {
+                    "original_id": f"synthetic:{sha256_bytes(parent_ids.encode())[:20]}",
+                    "text": text,
+                    "label": label,
+                    "source": "synthetic",
+                    "parent_ids": parent_ids,
+                }
+            )
+        if rows:
+            parts.append(pd.DataFrame(rows))
+    return pd.concat(parts, ignore_index=True)
+
+
+def _external_op(col_cfg: dict[str, Any]) -> bool:
+    return col_cfg.get("op") == "gutenberg_external"
+
+
+def require_external_approval(spec: dict[str, Any]) -> dict[str, Any]:
+    if not spec.get("external_data_confirmed_legal", False):
+        raise RuntimeError(
+            "EXTERNAL RULES GATE CLOSED: Mohan must set the config flag after personal review"
+        )
+    approval_path = Path(
+        spec.get(
+            "external_approval_file",
+            f"configs/external_approval_{spec['task']}.yaml",
+        )
+    )
+    if not approval_path.exists():
+        raise RuntimeError(f"external approval artifact missing: {approval_path}")
+    approval = yaml.safe_load(approval_path.read_text()) or {}
+    required = {"approved", "approver", "approved_at", "rules_url", "interpretation"}
+    if not approval.get("approved") or required - set(approval):
+        raise RuntimeError("external approval artifact is incomplete or not approved")
+    return approval
+
+
+def _strip_gutenberg(text: str) -> str:
+    start = re.search(r"\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG", text, re.I)
+    end = re.search(r"\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG", text, re.I)
+    begin = start.end() if start else 0
+    finish = end.start() if end and end.start() > begin else len(text)
+    return text[begin:finish]
+
+
+def _book_author_matches(query: str, authors: list[dict[str, Any]]) -> bool:
+    names = " | ".join(str(item.get("name", "")) for item in authors).casefold()
+    query_tokens = [token for token in tokenize(query) if len(token) > 2]
+    return bool(query_tokens) and all(token in names for token in query_tokens)
+
+
+def _reference_grams(
+    canonical: pd.DataFrame, test: pd.DataFrame, ngram: int
+) -> set[tuple[str, ...]]:
+    grams: set[tuple[str, ...]] = set()
+    for text in pd.concat([canonical["text"], test["text"]], ignore_index=True):
+        grams.update(contiguous_ngrams(text, ngram))
+    return grams
+
+
+def _reference_texts(canonical: pd.DataFrame, test: pd.DataFrame) -> set[str]:
+    return {
+        norm_text(text).casefold()
+        for text in pd.concat([canonical["text"], test["text"]], ignore_index=True)
+        if norm_text(text)
+    }
+
+
+def _validate_external_rows(
+    rows: list[dict[str, Any]],
+    reference_grams: set[tuple[str, ...]],
+    reference_texts: set[str],
+    ngram: int,
+) -> None:
+    seen_texts: set[str] = set()
+    for row in rows:
+        required = {
+            "external_id",
+            "original_id",
+            "text",
+            "label",
+            "source",
+            "parent_ids",
+            "book_id",
+            "book_title",
+            "download_url",
+            "text_sha256",
+        }
+        if not isinstance(row, dict) or required - set(row):
+            raise RuntimeError("external cache contains a malformed row")
+        normalized = norm_text(row["text"]).casefold()
+        if not normalized or normalized in reference_texts:
+            raise RuntimeError(
+                f"external exact-text contamination survived validation: {row['external_id']}"
+            )
+        if normalized in seen_texts:
+            raise RuntimeError(f"external cache contains duplicate text: {row['external_id']}")
+        seen_texts.add(normalized)
+        if sha256_bytes(str(row["text"]).encode("utf-8")) != row["text_sha256"]:
+            raise RuntimeError(f"external row hash mismatch: {row['external_id']}")
+        grams = contiguous_ngrams(row["text"], ngram)
+        if grams and not grams.isdisjoint(reference_grams):
+            raise RuntimeError(
+                f"external contamination survived cache validation: {row['external_id']}"
+            )
+
+
+def load_external_pool(
+    spec: dict[str, Any],
+    canonical: pd.DataFrame,
+    test: pd.DataFrame,
+    source_hashes: dict[str, str],
+) -> pd.DataFrame:
+    require_external_approval(spec)  # must precede requests import or network access
+    import requests
+
+    cfg = spec["external"]
+    ngram = int(cfg["dedup_ngram"])
+    reference_grams = _reference_grams(canonical, test, ngram)
+    reference_texts = _reference_texts(canonical, test)
+    short_reference_texts = {
+        text for text in reference_texts if len(tokenize(text)) < ngram
+    }
+    cache_dir = Path(f"out/{spec['task']}_cache")
+    cache_path = cache_dir / "gutenberg_pool.json"
+    meta_path = cache_dir / "gutenberg_pool.meta.json"
+    config_hash = stable_json_hash(cfg)
+    expected_meta = {
+        "train_sha256": source_hashes["train"],
+        "test_sha256": source_hashes["test"],
+        "external_config_hash": config_hash,
+        "tokenizer_version": TOKENIZER_VERSION,
+    }
+    with file_lock(cache_dir / "gutenberg_pool.lock"):
+        if cache_path.exists() or meta_path.exists():
+            if not (cache_path.exists() and meta_path.exists()):
+                raise RuntimeError("external cache is incomplete")
+            meta = json.loads(meta_path.read_text())
+            for key, value in expected_meta.items():
+                if meta.get(key) != value:
+                    raise RuntimeError(f"external cache invalid for {key}")
+            rows = json.loads(cache_path.read_text())
+            if meta.get("pool_sha256") != stable_json_hash(rows):
+                raise RuntimeError("external cache content hash mismatch")
+            if meta.get("row_count") != len(rows):
+                raise RuntimeError("external cache row count mismatch")
+            _validate_external_rows(rows, reference_grams, reference_texts, ngram)
+            if not rows:
+                raise RuntimeError("external cache contains no usable sentences")
+            return pd.DataFrame(rows)
+
+        rows: list[dict[str, Any]] = []
+        audit: dict[str, Any] = {"authors": {}, "retrieved_at": time.time()}
+        for label, query in cfg["authors"].items():
+            response = requests.get(
+                "https://gutendex.com/books",
+                params={"search": query},
+                timeout=30,
+            )
+            response.raise_for_status()
+            accepted_books = 0
+            author_audit = {"query": query, "accepted": [], "rejected": []}
+            for book in response.json().get("results", []):
+                if accepted_books >= int(cfg["max_books_per_author"]):
+                    break
+                reason = None
+                if not _book_author_matches(query, book.get("authors", [])):
+                    reason = "ambiguous_authorship"
+                elif book.get("languages") != ["en"]:
+                    reason = "non_english"
+                elif book.get("copyright") is True:
+                    reason = "copyright_flag"
+                formats = book.get("formats", {})
+                url = next(
+                    (
+                        url
+                        for mime, url in formats.items()
+                        if mime.startswith("text/plain") and url
+                    ),
+                    None,
+                )
+                if not url:
+                    reason = reason or "no_plain_text"
+                if reason:
+                    author_audit["rejected"].append({"book_id": book.get("id"), "reason": reason})
+                    continue
+                text_response = requests.get(url, timeout=90)
+                text_response.raise_for_status()
+                raw = text_response.content
+                body = _strip_gutenberg(raw.decode("utf-8", errors="replace"))
+                normalized_body = norm_text(body).casefold()
+                book_grams = contiguous_ngrams(body, ngram)
+                exact_source_overlap = any(
+                    reference in normalized_body for reference in short_reference_texts
+                )
+                if exact_source_overlap or (
+                    book_grams and not book_grams.isdisjoint(reference_grams)
+                ):
+                    author_audit["rejected"].append(
+                        {"book_id": book.get("id"), "reason": "source_book_overlap"}
+                    )
+                    continue
+                sentence_count = 0
+                for sentence in re.split(r"(?<=[.!?])\s+", body):
+                    sentence = norm_text(sentence)
+                    if not (
+                        int(cfg["sent_min_chars"])
+                        <= len(sentence)
+                        <= int(cfg["sent_max_chars"])
+                    ):
+                        continue
+                    normalized_sentence = sentence.casefold()
+                    grams = contiguous_ngrams(sentence, ngram)
+                    if normalized_sentence in reference_texts or (
+                        grams and not grams.isdisjoint(reference_grams)
+                    ):
+                        continue
+                    external_id = (
+                        f"gutenberg:{book['id']}:{sha256_bytes(sentence.encode())[:20]}"
+                    )
+                    rows.append(
+                        {
+                            "external_id": external_id,
+                            "original_id": external_id,
+                            "text": sentence,
+                            "label": str(label),
+                            "source": "external",
+                            "parent_ids": external_id,
+                            "book_id": int(book["id"]),
+                            "book_title": book.get("title", ""),
+                            "download_url": url,
+                            "text_sha256": sha256_bytes(sentence.encode("utf-8")),
+                        }
+                    )
+                    sentence_count += 1
+                accepted_books += 1
+                author_audit["accepted"].append(
+                    {
+                        "book_id": int(book["id"]),
+                        "title": book.get("title", ""),
+                        "url": url,
+                        "raw_sha256": sha256_bytes(raw),
+                        "authors": book.get("authors", []),
+                        "languages": book.get("languages", []),
+                        "copyright": book.get("copyright"),
+                        "retrieved_at": time.time(),
+                        "sentence_count": sentence_count,
+                    }
+                )
+            audit["authors"][label] = author_audit
+        # The same normalized sentence can occur in multiple accepted books. Keep the first
+        # provenance-bearing occurrence deterministically and reject all later duplicates.
+        unique_rows: list[dict[str, Any]] = []
+        seen_normalized: set[str] = set()
+        for row in rows:
+            normalized = norm_text(row["text"]).casefold()
+            if normalized in seen_normalized:
+                continue
+            seen_normalized.add(normalized)
+            unique_rows.append(row)
+        rows = unique_rows
+        _validate_external_rows(rows, reference_grams, reference_texts, ngram)
+        if not rows:
+            raise RuntimeError("no external sentences survived authorship/copyright/overlap gates")
+        meta = {
+            **expected_meta,
+            **audit,
+            "row_count": len(rows),
+            "pool_sha256": stable_json_hash(rows),
+        }
+        atomic_write_json(cache_path, rows)
+        atomic_write_json(meta_path, meta)
+        return pd.DataFrame(rows)
+
+
+def build_training_state(
+    train_fold: pd.DataFrame,
+    col_name: str,
+    col_cfg: dict[str, Any],
+    spec: dict[str, Any],
+    fold: int,
+    external_pool: pd.DataFrame | None,
+) -> tuple[pd.DataFrame, str]:
+    data_seed = stable_seed(spec["data_seed"], spec["task"], col_name, fold)
+    rng = np.random.default_rng(data_seed)
+    df = _base_training_rows(train_fold)
+    op = col_cfg["op"]
+    if op == "none":
+        pass
+    elif op == "clean_dedup":
+        df = clean_training_rows(df)
+    elif op == "length_filter":
+        length = df["text"].str.len()
+        df = df[
+            (length >= int(col_cfg["min_chars"]))
+            & (length <= int(col_cfg["max_chars"]))
+        ].reset_index(drop=True)
+    elif op == "within_author_concat":
+        df = concat_training_rows(df, float(col_cfg["pairs_frac"]), rng)
+    elif op == "gutenberg_external":
+        if external_pool is None:
+            raise RuntimeError("external pool required for external column")
+        additions = []
+        for label, group in df.groupby("label", sort=True):
+            pool = external_pool[external_pool["label"] == str(label)]
+            take = min(int(len(group) * float(col_cfg["ratio"])), len(pool))
+            if take:
+                chosen = pool.iloc[rng.choice(len(pool), size=take, replace=False)]
+                additions.append(
+                    chosen[
+                        ["original_id", "text", "label", "source", "parent_ids"]
+                    ].copy()
+                )
+        if additions:
+            df = pd.concat([df, *additions], ignore_index=True)
+        if col_cfg.get("then") == "clean_dedup":
+            df = clean_training_rows(df)
+    else:
+        raise ValueError(f"unsupported column op: {op}")
+    if df.empty:
+        raise RuntimeError(f"{col_name} produced an empty training fold")
+    records = [
+        {
+            "id": str(row.original_id),
+            "text_sha256": sha256_bytes(str(row.text).encode("utf-8")),
+            "label": str(row.label),
+            "source": str(row.source),
+            "parents": str(row.parent_ids),
+        }
+        for row in df.itertuples(index=False)
+    ]
+    state_hash = stable_json_hash(records)
+    state_path = Path(
+        f"out/{spec['task']}_data_states/{col_name}__fold{fold}.json"
+    )
+    manifest_path = state_path.with_suffix(".jsonl.gz")
+    manifest_bytes = "".join(
+        json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n"
+        for record in records
+    ).encode("utf-8")
+    payload = {
+        "task": spec["task"],
+        "column": col_name,
+        "fold": fold,
+        "data_seed": data_seed,
+        "state_hash": state_hash,
+        "row_count": len(df),
+        "source_counts": df["source"].value_counts().sort_index().to_dict(),
+        "manifest_sha256": sha256_bytes(manifest_bytes),
+        "manifest_file": str(manifest_path),
+    }
+    with file_lock(state_path.with_suffix(".lock")):
+        if state_path.exists() or manifest_path.exists():
+            if not (state_path.exists() and manifest_path.exists()):
+                raise RuntimeError(f"incomplete data-state artifacts for {col_name} fold {fold}")
+            previous = json.loads(state_path.read_text())
+            if previous != payload:
+                raise RuntimeError(
+                    f"data-state mismatch for {col_name} fold {fold}: "
+                    f"{previous.get('state_hash')} != {state_hash}"
+                )
+            if gzip.decompress(manifest_path.read_bytes()) != manifest_bytes:
+                raise RuntimeError(f"data-state manifest mismatch for {col_name} fold {fold}")
+        else:
+            atomic_write_bytes(manifest_path, gzip.compress(manifest_bytes, mtime=0))
+            atomic_write_json(state_path, payload)
+    return df, state_hash
+
+
+def validate_training_ancestry(
+    state: pd.DataFrame,
+    train_ids: set[str],
+    validation_ids: set[str],
+) -> None:
+    """Prove that no validation original can reach a fold's transformed training state."""
+
+    if train_ids & validation_ids:
+        raise RuntimeError("fold train and validation IDs overlap")
+    for record in state.itertuples(index=False):
+        source = str(record.source)
+        record_id = str(record.original_id)
+        parents = set(str(record.parent_ids).split("|"))
+        if record_id in validation_ids or parents & validation_ids:
+            raise RuntimeError(f"validation ancestry entered training state: {record_id}")
+        if source == "original" and record_id not in train_ids:
+            raise RuntimeError(f"unknown original entered training state: {record_id}")
+        if source == "synthetic" and not parents <= train_ids:
+            raise RuntimeError(f"synthetic row has non-training parent: {record_id}")
+        if source not in {"original", "synthetic", "external"}:
+            raise RuntimeError(f"unknown training source {source!r}")
+
+
+def build_model(kind: str, params: dict[str, Any], seed: int, threads: int):
     if kind == "logreg_hash":
-        return make_pipeline(HashingVectorizer(analyzer="char_wb", ngram_range=(2, 3),
-                             n_features=p["n_features"], alternate_sign=False),
-                             LogisticRegression(C=p["C"], max_iter=1000))
+        return make_pipeline(
+            HashingVectorizer(
+                analyzer="char_wb",
+                ngram_range=(2, 3),
+                n_features=int(params["n_features"]),
+                alternate_sign=False,
+            ),
+            LogisticRegression(
+                C=float(params["C"]), max_iter=1000, random_state=seed
+            ),
+        )
     if kind == "logreg_tfidf":
-        feats = make_union(
-            TfidfVectorizer(ngram_range=tuple(p["word_ngrams"]), max_features=p["max_feat_word"], sublinear_tf=True),
-            TfidfVectorizer(analyzer="char_wb", ngram_range=tuple(p["char_ngrams"]),
-                            max_features=p["max_feat_char"], sublinear_tf=True))
-        return make_pipeline(feats, LogisticRegression(C=p["C"], max_iter=2000))
+        features = make_union(
+            TfidfVectorizer(
+                ngram_range=tuple(params["word_ngrams"]),
+                max_features=int(params["max_feat_word"]),
+                sublinear_tf=True,
+            ),
+            TfidfVectorizer(
+                analyzer="char_wb",
+                ngram_range=tuple(params["char_ngrams"]),
+                max_features=int(params["max_feat_char"]),
+                sublinear_tf=True,
+            ),
+        )
+        return make_pipeline(
+            features,
+            LogisticRegression(
+                C=float(params["C"]), max_iter=2000, random_state=seed
+            ),
+        )
     if kind == "complement_nb":
-        return make_pipeline(TfidfVectorizer(ngram_range=tuple(p["word_ngrams"]),
-                             max_features=p["max_feat_word"]), ComplementNB(alpha=p["alpha"]))
+        return make_pipeline(
+            TfidfVectorizer(
+                ngram_range=tuple(params["word_ngrams"]),
+                max_features=int(params["max_feat_word"]),
+            ),
+            ComplementNB(alpha=float(params["alpha"])),
+        )
     if kind == "lgbm_svd":
         from lightgbm import LGBMClassifier
-        return make_pipeline(TfidfVectorizer(max_features=40000, sublinear_tf=True),
-                             TruncatedSVD(p["svd_dim"], random_state=seed),
-                             LGBMClassifier(n_estimators=p["n_estimators"], learning_rate=p["learning_rate"],
-                                            num_leaves=p["num_leaves"], random_state=seed, n_jobs=8, verbose=-1))
+
+        return make_pipeline(
+            TfidfVectorizer(max_features=40000, sublinear_tf=True),
+            TruncatedSVD(int(params["svd_dim"]), random_state=seed),
+            LGBMClassifier(
+                n_estimators=int(params["n_estimators"]),
+                learning_rate=float(params["learning_rate"]),
+                num_leaves=int(params["num_leaves"]),
+                random_state=seed,
+                deterministic=True,
+                force_col_wise=True,
+                feature_fraction_seed=seed,
+                bagging_seed=seed,
+                data_random_seed=seed,
+                n_jobs=threads,
+                verbose=-1,
+            ),
+        )
     if kind == "mlp_svd":
-        return ("torch_mlp", p)  # handled in fit_predict
-    raise ValueError(kind)
+        return None
+    raise ValueError(f"unsupported row kind: {kind}")
 
-def torch_mlp_cv(texts, y, folds, p, seed):
-    import torch, torch.nn as nn
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+
+def fit_predict_mlp(
+    train_text: list[str],
+    y_train: np.ndarray,
+    val_text: list[str],
+    params: dict[str, Any],
+    seed: int,
+    n_classes: int,
+    threads: int,
+    device_policy: str,
+) -> np.ndarray:
+    import torch
+    import torch.nn as nn
+
+    torch.set_num_threads(threads)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        pass
+    np.random.seed(seed)
     torch.manual_seed(seed)
-    vec = TfidfVectorizer(max_features=40000, sublinear_tf=True).fit(texts)
-    X = TruncatedSVD(p["svd_dim"], random_state=seed).fit_transform(vec.transform(texts)).astype("float32")
-    oof = np.zeros((len(y), len(np.unique(y))), dtype="float32")
-    for tr, va in folds:
-        net = nn.Sequential(nn.Linear(p["svd_dim"], p["hidden"]), nn.ReLU(), nn.Dropout(0.3),
-                            nn.Linear(p["hidden"], oof.shape[1])).to(dev)
-        opt = torch.optim.Adam(net.parameters(), lr=p["lr"]); lo = nn.CrossEntropyLoss()
-        Xt, yt = torch.tensor(X[tr]).to(dev), torch.tensor(y[tr]).to(dev)
-        for _ in range(p["epochs"]):
-            perm = torch.randperm(len(tr), device=dev)
-            for i in range(0, len(tr), p["batch"]):
-                b = perm[i:i + p["batch"]]; opt.zero_grad()
-                loss = lo(net(Xt[b]), yt[b]); loss.backward(); opt.step()
-        with torch.no_grad():
-            oof[va] = torch.softmax(net(torch.tensor(X[va]).to(dev)), 1).cpu().numpy()
-    return oof
+    torch.use_deterministic_algorithms(True)
+    vectorizer = TfidfVectorizer(max_features=40000, sublinear_tf=True)
+    x_train_sparse = vectorizer.fit_transform(train_text)
+    x_val_sparse = vectorizer.transform(val_text)
+    max_dim = min(x_train_sparse.shape[0] - 1, x_train_sparse.shape[1] - 1)
+    if max_dim < 1:
+        raise RuntimeError("MLP/SVD training fold has insufficient rows or features")
+    dim = min(int(params["svd_dim"]), max_dim)
+    svd = TruncatedSVD(dim, random_state=seed)
+    x_train = svd.fit_transform(x_train_sparse).astype("float32")
+    x_val = svd.transform(x_val_sparse).astype("float32")
+    if device_policy not in {"cpu", "cuda"}:
+        raise ValueError(f"unsupported torch_device: {device_policy}")
+    if device_policy == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("torch_device=cuda requested but CUDA is unavailable")
+    device = device_policy
+    net = nn.Sequential(
+        nn.Linear(dim, int(params["hidden"])),
+        nn.ReLU(),
+        nn.Dropout(0.3),
+        nn.Linear(int(params["hidden"]), n_classes),
+    ).to(device)
+    optimizer = torch.optim.Adam(net.parameters(), lr=float(params["lr"]))
+    criterion = nn.CrossEntropyLoss()
+    xt = torch.from_numpy(x_train).to(device)
+    yt = torch.from_numpy(y_train.astype("int64")).to(device)
+    net.train()
+    generator = torch.Generator(device=device)
+    generator.manual_seed(seed)
+    for _ in range(int(params["epochs"])):
+        order = torch.randperm(len(yt), generator=generator, device=device)
+        for start in range(0, len(yt), int(params["batch"])):
+            batch = order[start : start + int(params["batch"])]
+            optimizer.zero_grad(set_to_none=True)
+            loss = criterion(net(xt[batch]), yt[batch])
+            loss.backward()
+            optimizer.step()
+    net.eval()
+    with torch.no_grad():
+        logits = net(torch.from_numpy(x_val).to(device))
+        return torch.softmax(logits, dim=1).cpu().numpy()
 
-# ---------------- frozen folds + integrity ----------------
-def frozen_folds(df_col, base_ids, spec, seed):
-    """Folds are defined ONLY over original rows (is_ext==0), split fixed across all columns/seeds.
-    External rows join training folds only. Validation therefore never contains external data."""
-    skf = StratifiedKFold(spec["n_folds"], shuffle=True, random_state=42)  # 42 fixed: the frozen split
-    base = df_col[df_col.is_ext == 0].reset_index()
-    assign = np.zeros(len(base), dtype=int)
-    for f, (_, va) in enumerate(skf.split(base["text"], base["author"])): assign[va] = f
-    h = hashlib.sha256(pd.util.hash_pandas_object(base["id"]).values.tobytes()
-                       + assign.tobytes()).hexdigest()
-    hf = Path(spec["val_hash_file"])
-    if hf.exists():
-        ok = hf.read_text().strip() == h if len(df_col) == len(base) else True
-        # hash is asserted on the baseline column; ext columns share the same base assignment by id merge
-    else:
-        hf.parent.mkdir(parents=True, exist_ok=True); hf.write_text(h)
-    fold_of = dict(zip(base["index"], assign))
-    ext_idx = df_col.index[df_col.is_ext == 1].tolist()
-    folds = []
-    for f in range(spec["n_folds"]):
-        va = [i for i, ff in fold_of.items() if ff == f]
-        tr = [i for i, ff in fold_of.items() if ff != f] + ext_idx
-        folds.append((np.array(tr), np.array(va)))
-    return folds
 
-# ---------------- main ----------------
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--spec", required=True); ap.add_argument("--shard", default="0/1")
-    a = ap.parse_args()
-    spec = yaml.safe_load(open(a.spec)); task = spec["task"]
-    sid, ntot = map(int, a.shard.split("/"))
-    dd = Path(spec["data_dir"])
-    train = pd.read_csv(dd / "train.csv"); test = pd.read_csv(dd / "test.csv")
-    train = train.rename(columns=str.lower); train["id"] = train.get("id", train.index)
-    classes = sorted(train["author"].unique()); y_map = {c: i for i, c in enumerate(classes)}
-    res_path = Path(f"out/{task}_results.csv"); oof_dir = Path(f"out/{task}_oof"); oof_dir.mkdir(parents=True, exist_ok=True)
-    done = set()
-    if res_path.exists():
-        done = {tuple(r) for r in pd.read_csv(res_path)[["row", "col", "seed"]].itertuples(index=False)}
-    cells = [(r, c, s) for r in spec["rows"] for c in spec["columns"] for s in spec["seeds"]]
-    cells = [x for i, x in enumerate(cells) if i % ntot == sid and x not in done]
-    print(f"shard {sid}/{ntot}: {len(cells)} cells to run", flush=True)
-    for row, col, seed in cells:
-        rng = np.random.default_rng(seed)
-        dfc = build_column(train, spec["columns"][col], spec, test["text"].tolist(), rng, f"out/{task}_cache")
-        yv = dfc["author"].map(y_map).values
-        folds = frozen_folds(dfc, train["id"], spec, seed)
-        t0 = time.time()
-        rk, rp = spec["rows"][row]["kind"], spec["rows"][row]["params"]
-        model = build_row(rk, rp, seed)
-        oof = np.zeros((len(dfc), len(classes)), dtype="float32")
-        if isinstance(model, tuple):  # torch mlp
-            oof = torch_mlp_cv(dfc["text"].tolist(), yv, folds, rp, seed)
+def _rusage() -> tuple[float, float, float]:
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    divisor = 1024.0 if sys.platform.startswith("linux") else 1024.0**2
+    peak_mb = float(usage.ru_maxrss) / divisor
+    return float(usage.ru_utime), float(usage.ru_stime), peak_mb
+
+
+def validate_oof(oof: np.ndarray, n_rows: int, n_classes: int) -> None:
+    if oof.shape != (n_rows, n_classes):
+        raise RuntimeError(f"OOF shape {oof.shape}, expected {(n_rows, n_classes)}")
+    if not np.isfinite(oof).all():
+        raise RuntimeError("OOF contains NaN/Inf")
+    if (oof < -1e-7).any() or (oof > 1 + 1e-7).any():
+        raise RuntimeError("OOF probabilities out of range")
+    if not np.allclose(oof.sum(axis=1), 1.0, atol=1e-5):
+        raise RuntimeError("OOF probability rows do not sum to one")
+
+
+def cell_paths(task: str, row: str, col: str, seed: int) -> dict[str, Path]:
+    key = f"{row}__{col}__{seed}"
+    return {
+        "key": Path(key),
+        "lock": Path(f"out/{task}_claims/{key}.lock"),
+        "result": Path(f"out/{task}_cells/{key}.json"),
+        "oof": Path(f"out/{task}_oof/{key}.npy"),
+        "meta": Path(f"out/{task}_oof/{key}.meta.json"),
+    }
+
+
+def cell_complete(paths: dict[str, Path]) -> bool:
+    return paths["result"].exists() and paths["oof"].exists() and paths["meta"].exists()
+
+
+def validate_saved_cell(
+    paths: dict[str, Path],
+    n_rows: int,
+    classes: list[str],
+    ids_hash: str,
+    fold_hash: str,
+    spec_hash: str,
+    y: np.ndarray | None = None,
+) -> None:
+    if not cell_complete(paths):
+        raise RuntimeError(f"incomplete cell artifacts for {paths['key']}")
+    meta = json.loads(paths["meta"].read_text())
+    result = json.loads(paths["result"].read_text())
+    oof = np.load(paths["oof"], allow_pickle=False)
+    validate_oof(oof, n_rows, len(classes))
+    checks = {
+        "ids_hash": ids_hash,
+        "fold_hash": fold_hash,
+        "spec_hash": spec_hash,
+    }
+    for field, expected in checks.items():
+        if meta.get(field) != expected or result.get(field) != expected:
+            raise RuntimeError(
+                f"saved cell {paths['key']} has incompatible {field}: "
+                f"meta={meta.get(field)} result={result.get(field)} expected={expected}"
+            )
+    if meta.get("class_order") != classes:
+        raise RuntimeError(f"saved cell {paths['key']} class order mismatch")
+    identity = (meta.get("row"), meta.get("col"), meta.get("seed"))
+    result_identity = (result.get("row"), result.get("col"), result.get("seed"))
+    if identity != result_identity:
+        raise RuntimeError(f"saved cell {paths['key']} identity mismatch")
+    if meta.get("shape") != list(oof.shape) or meta.get("dtype") != str(oof.dtype):
+        raise RuntimeError(f"saved cell {paths['key']} OOF metadata mismatch")
+    if meta.get("oof_sha256") != sha256_file(paths["oof"]):
+        raise RuntimeError(f"saved cell {paths['key']} OOF content hash mismatch")
+    fold_state_hashes = meta.get("fold_state_hashes")
+    if not isinstance(fold_state_hashes, list) or result.get(
+        "data_state_hash"
+    ) != stable_json_hash(fold_state_hashes):
+        raise RuntimeError(f"saved cell {paths['key']} data-state hash mismatch")
+    measured = result.get("cv_logloss")
+    if isinstance(measured, bool) or not isinstance(measured, (int, float)) or not np.isfinite(measured):
+        raise RuntimeError(f"saved cell {paths['key']} has invalid score")
+    if y is not None:
+        recomputed = float(log_loss(y, oof, labels=list(range(len(classes)))))
+        if not np.isclose(float(measured), recomputed, rtol=0.0, atol=1e-12):
+            raise RuntimeError(
+                f"saved cell {paths['key']} score/OOF mismatch: {measured} != {recomputed}"
+            )
+
+
+def aggregate_results(spec: dict[str, Any], spec_hash: str) -> pd.DataFrame:
+    task = str(spec["task"])
+    cells_dir = Path(f"out/{task}_cells")
+    allowed = {
+        (str(row), str(col), int(seed))
+        for row in spec["rows"]
+        for col in spec["columns"]
+        for seed in spec["seeds"]
+    }
+    output = Path(f"out/{task}_results.csv")
+    with file_lock(output.with_suffix(".lock")):
+        records = [
+            record
+            for path in sorted(cells_dir.glob("*.json"))
+            for record in [json.loads(path.read_text())]
+            if record.get("spec_hash") == spec_hash
+            and (str(record.get("row")), str(record.get("col")), int(record.get("seed")))
+            in allowed
+        ]
+        frame = pd.DataFrame(records)
+        if not frame.empty:
+            if frame.duplicated(["row", "col", "seed"]).any():
+                raise RuntimeError("duplicate completed cell keys")
+            frame = frame.sort_values(["row", "col", "seed"]).reset_index(drop=True)
+            ordered = [field for field in RESULT_FIELDS if field in frame] + [
+                field for field in frame.columns if field not in RESULT_FIELDS
+            ]
+            frame = frame[ordered]
+        atomic_write_text(output, frame.to_csv(index=False, lineterminator="\n"))
+    return frame
+
+
+def run_cell(
+    canonical: pd.DataFrame,
+    manifest: pd.DataFrame,
+    classes: list[str],
+    fold_hash: str,
+    source_hashes: dict[str, str],
+    spec: dict[str, Any],
+    spec_hash: str,
+    row: str,
+    col: str,
+    seed: int,
+    threads: int,
+    external_pool: pd.DataFrame | None,
+) -> dict[str, Any]:
+    class_to_int = {label: idx for idx, label in enumerate(classes)}
+    y_all = canonical["label"].map(class_to_int).to_numpy(dtype=int)
+    oof = np.full((len(canonical), len(classes)), np.nan, dtype=np.float64)
+    fold_state_hashes: list[str] = []
+    prep_wall_s = prep_cpu_s = model_wall_s = model_cpu_s = 0.0
+    wall_start = time.perf_counter()
+    user_start, system_start, _ = _rusage()
+    row_cfg = spec["rows"][row]
+    col_cfg = spec["columns"][col]
+
+    for fold in range(int(spec["n_folds"])):
+        val_pos = manifest.loc[manifest["fold_id"] == fold, "position"].to_numpy(dtype=int)
+        train_pos = manifest.loc[manifest["fold_id"] != fold, "position"].to_numpy(dtype=int)
+        train_fold = canonical.iloc[train_pos]
+        val_fold = canonical.iloc[val_pos]
+
+        prep_wall_start = time.perf_counter()
+        prep_user_start, prep_system_start, _ = _rusage()
+        state, state_hash = build_training_state(
+            train_fold, col, col_cfg, spec, fold, external_pool
+        )
+        validate_training_ancestry(
+            state,
+            set(train_fold["original_id"].astype(str)),
+            set(val_fold["original_id"].astype(str)),
+        )
+        prep_user_end, prep_system_end, _ = _rusage()
+        prep_wall_s += time.perf_counter() - prep_wall_start
+        prep_cpu_s += (prep_user_end - prep_user_start) + (
+            prep_system_end - prep_system_start
+        )
+        fold_state_hashes.append(state_hash)
+        y_train = state["label"].map(class_to_int)
+        if y_train.isna().any() or set(y_train.unique()) != set(range(len(classes))):
+            raise RuntimeError(f"{row}/{col}/fold{fold} lost one or more classes")
+
+        fold_seed = stable_seed("model", seed, fold, row)
+        model_wall_start = time.perf_counter()
+        model_user_start, model_system_start, _ = _rusage()
+        if row_cfg["kind"] == "mlp_svd":
+            pred = fit_predict_mlp(
+                state["text"].astype(str).tolist(),
+                y_train.to_numpy(dtype=int),
+                val_fold["text"].astype(str).tolist(),
+                row_cfg["params"],
+                fold_seed,
+                len(classes),
+                threads,
+                str(spec.get("torch_device", "cpu")),
+            )
         else:
-            for tr, va in folds:
-                np.random.seed(seed)
-                model.fit(dfc["text"].iloc[tr], yv[tr])
-                oof[va] = model.predict_proba(dfc["text"].iloc[va])
-        base_mask = (dfc.is_ext == 0).values
-        score = log_loss(yv[base_mask], oof[base_mask], labels=list(range(len(classes))))
-        wall = time.time() - t0
-        np.save(oof_dir / f"{row}__{col}__{seed}.npy", oof[base_mask])
-        hdr = not res_path.exists()
-        pd.DataFrame([{"row": row, "col": col, "seed": seed, "cv_logloss": round(score, 5),
-                       "wall_s": round(wall, 1)}]).to_csv(res_path, mode="a", header=hdr, index=False)
-        print(f"[{row} x {col} seed{seed}] logloss={score:.5f} wall={wall:.0f}s", flush=True)
+            model = build_model(row_cfg["kind"], row_cfg["params"], fold_seed, threads)
+            model.fit(state["text"].astype(str), y_train.to_numpy(dtype=int))
+            pred = model.predict_proba(val_fold["text"].astype(str))
+            model_classes = list(getattr(model, "classes_", range(len(classes))))
+            if model_classes != list(range(len(classes))):
+                remapped = np.zeros((len(pred), len(classes)), dtype=float)
+                for idx, label_idx in enumerate(model_classes):
+                    remapped[:, int(label_idx)] = pred[:, idx]
+                pred = remapped
+        model_user_end, model_system_end, _ = _rusage()
+        model_wall_s += time.perf_counter() - model_wall_start
+        model_cpu_s += (model_user_end - model_user_start) + (
+            model_system_end - model_system_start
+        )
+        oof[val_pos] = pred
+
+    validate_oof(oof, len(canonical), len(classes))
+    score = float(log_loss(y_all, oof, labels=list(range(len(classes)))))
+    user_end, system_end, peak_mb = _rusage()
+    wall_s = time.perf_counter() - wall_start
+    cpu_user_s = user_end - user_start
+    cpu_system_s = system_end - system_start
+    cpu_s = cpu_user_s + cpu_system_s
+    ids_hash = stable_json_hash(canonical["original_id"].astype(str).tolist())
+    meta = {
+        "row": row,
+        "col": col,
+        "seed": seed,
+        "shape": list(oof.shape),
+        "dtype": str(oof.dtype),
+        "ids_hash": ids_hash,
+        "class_order": classes,
+        "fold_hash": fold_hash,
+        "spec_hash": spec_hash,
+        "source_train_sha256": source_hashes["train"],
+        "fold_state_hashes": fold_state_hashes,
+    }
+    result = {
+        "row": row,
+        "col": col,
+        "seed": int(seed),
+        "cv_logloss": score,
+        "wall_s": wall_s,
+        "cpu_s": cpu_s,
+        "cpu_user_s": cpu_user_s,
+        "cpu_system_s": cpu_system_s,
+        "prep_wall_s": prep_wall_s,
+        "prep_cpu_s": prep_cpu_s,
+        "model_wall_s": model_wall_s,
+        "model_cpu_s": model_cpu_s,
+        "peak_rss_mb": peak_mb,
+        "fold_hash": fold_hash,
+        "spec_hash": spec_hash,
+        "source_train_sha256": source_hashes["train"],
+        "source_test_sha256": source_hashes["test"],
+        "ids_hash": ids_hash,
+        "data_state_hash": stable_json_hash(fold_state_hashes),
+        "threads": threads,
+        "cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [],
+    }
+    paths = cell_paths(spec["task"], row, col, seed)
+    atomic_save_npy(paths["oof"], oof)
+    meta["oof_sha256"] = sha256_file(paths["oof"])
+    atomic_write_json(paths["meta"], meta)
+    atomic_write_json(paths["result"], result)
+    return result
+
+
+def select_cells(
+    spec: dict[str, Any],
+    shard: str,
+    only_row: str | None,
+    only_col: str | None,
+    only_seed: int | None,
+    column_scope: str,
+) -> list[tuple[str, str, int]]:
+    sid, total = map(int, shard.split("/"))
+    if total <= 0 or sid < 0 or sid >= total:
+        raise ValueError(f"invalid shard {shard}")
+    all_cells = [
+        (row, col, int(seed))
+        for row in spec["rows"]
+        for col in spec["columns"]
+        for seed in spec["seeds"]
+    ]
+    filtered = []
+    for index, cell in enumerate(all_cells):
+        row, col, seed = cell
+        is_external = _external_op(spec["columns"][col])
+        if index % total != sid:
+            continue
+        if only_row is not None and row != only_row:
+            continue
+        if only_col is not None and col != only_col:
+            continue
+        if only_seed is not None and seed != only_seed:
+            continue
+        if column_scope == "primary" and is_external:
+            continue
+        if column_scope == "external" and not is_external:
+            continue
+        filtered.append(cell)
+    return filtered
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--spec", required=True, type=Path)
+    parser.add_argument("--shard", default="0/1")
+    parser.add_argument("--threads", type=int, default=int(os.environ.get("PILOT_THREADS", "8")))
+    parser.add_argument("--only-row")
+    parser.add_argument("--only-col")
+    parser.add_argument("--only-seed", type=int)
+    parser.add_argument(
+        "--column-scope", choices=["all", "primary", "external"], default="primary"
+    )
+    parser.add_argument("--list-cells", action="store_true")
+    args = parser.parse_args()
+    if args.threads < 1:
+        raise ValueError("--threads must be positive")
+
+    spec, spec_hash = load_spec(args.spec)
+    canonical, test, source_hashes = load_sources(spec)
+    manifest, classes, fold_hash = build_fold_manifest(
+        canonical, spec, source_hashes["train"]
+    )
+    audit_cross_fold_duplicates(canonical, manifest, spec)
+    ids_hash = stable_json_hash(canonical["original_id"].astype(str).tolist())
+    y_all = canonical["label"].map({label: idx for idx, label in enumerate(classes)}).to_numpy()
+    cells = select_cells(
+        spec,
+        args.shard,
+        args.only_row,
+        args.only_col,
+        args.only_seed,
+        args.column_scope,
+    )
+    if args.list_cells:
+        for row, col, seed in cells:
+            print(f"{row}\t{col}\t{seed}")
+        return
+
+    needs_external = any(_external_op(spec["columns"][col]) for _, col, _ in cells)
+    external_pool = (
+        load_external_pool(spec, canonical, test, source_hashes)
+        if needs_external
+        else None
+    )
+    print(f"shard {args.shard}: {len(cells)} selected cells", flush=True)
+    for row, col, seed in cells:
+        paths = cell_paths(spec["task"], row, col, seed)
+        if cell_complete(paths):
+            validate_saved_cell(
+                paths, len(canonical), classes, ids_hash, fold_hash, spec_hash, y_all
+            )
+            print(f"[skip] {row} x {col} seed={seed}", flush=True)
+            continue
+        try:
+            lock_context = file_lock(paths["lock"], blocking=False)
+            with lock_context:
+                if cell_complete(paths):
+                    validate_saved_cell(
+                        paths, len(canonical), classes, ids_hash, fold_hash, spec_hash, y_all
+                    )
+                    continue
+                with threadpool_limits(limits=args.threads):
+                    result = run_cell(
+                        canonical,
+                        manifest,
+                        classes,
+                        fold_hash,
+                        source_hashes,
+                        spec,
+                        spec_hash,
+                        row,
+                        col,
+                        seed,
+                        args.threads,
+                        external_pool,
+                    )
+                aggregate_results(spec, spec_hash)
+                print(
+                    f"[done] {row} x {col} seed={seed} "
+                    f"logloss={result['cv_logloss']:.6f} "
+                    f"cpu={result['cpu_s']:.1f}s wall={result['wall_s']:.1f}s",
+                    flush=True,
+                )
+        except BlockingIOError:
+            print(f"[claimed] {row} x {col} seed={seed}", flush=True)
+
 
 if __name__ == "__main__":
     main()
