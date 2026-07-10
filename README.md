@@ -189,6 +189,9 @@ unset DATA_AGENT_API_KEY DATA_AGENT_BASE_URL
 
 This is run under its own one-attempt/INR-1 profile. It selects from a trusted loader catalog, writes
 no raw HTTP body, and refuses to retry an incomplete/invalid attempt under the same profile.
+That profile has now been consumed by an invalid structured response and must not be rerun; the
+failure cache and ledger are retained. The bounded released-tree compatibility run uses its separate
+predeclared profile and does not overwrite this result.
 
 The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
 unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat

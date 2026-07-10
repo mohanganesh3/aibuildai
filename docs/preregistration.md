@@ -86,7 +86,8 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591`.
 - Controlled bridge manifest SHA-256:
   `63509299150d3cfd03a88c892e7925a942c719e19761123cce72ecbf8528a6d9`.
-- Accepted DataMaster loader SHA-256: `PENDING`.
+- One-shot DataMaster/Sarvam loader SHA-256: `NONE` (invalid structured response; no retry).
+- Bounded released-tree compatibility loader SHA-256: `PENDING`.
 - Gateway package freeze SHA-256:
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
 - Initial pilot-wide budget-profile registry SHA-256:
@@ -110,6 +111,12 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, after the one-shot DataMaster/Sarvam planner but before any canonical model cell: the
+  only allowed call exhausted its 500-token completion ceiling and returned invalid JSON. The
+  collector created no loader and its profile is permanently exhausted. This failure is retained in
+  DataMaster task-success/cost reporting and is not manually repaired. The separately preregistered
+  released-tree compatibility profile remains available for the bounded red/black structural run;
+  deterministic D1/D2/D3 states remain the no-LLM data baselines.
 - 2026-07-10, after the separately labeled rescue failed but before any canonical model cell or real
   DataMaster call: froze both AIBuildAI product attempts as failed/censored; no more product profile
   will be added. To execute the data-edge and scheduler mechanism tests without inventing product
