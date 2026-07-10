@@ -37,6 +37,7 @@ from threadpoolctl import threadpool_limits
 
 
 TOKENIZER_VERSION = "nfkc-casefold-word-v1"
+_TORCH_RUNTIME_THREADS: int | None = None
 RESULT_FIELDS = [
     "row", "col", "seed", "cv_logloss", "wall_s", "cpu_s", "cpu_user_s",
     "cpu_system_s", "prep_wall_s", "prep_cpu_s", "model_wall_s", "model_cpu_s",
@@ -77,6 +78,16 @@ def stable_json_hash(value: Any) -> str:
 
 def stable_seed(*parts: Any) -> int:
     return int(stable_json_hash(list(parts))[:8], 16)
+
+
+def scientific_spec_hash(spec: dict[str, Any]) -> str:
+    scientific = dict(spec)
+    scientific.pop("external_data_confirmed_legal", None)
+    return stable_json_hash(scientific)
+
+
+def runner_implementation_hash() -> str:
+    return sha256_file(Path(__file__).resolve())
 
 
 @contextlib.contextmanager
@@ -144,9 +155,13 @@ def load_spec(path: Path) -> tuple[dict[str, Any], str]:
     spec.setdefault("id_column", "id")
     # The manual gate may change from false to true after approval; it is operational authority,
     # not a scientific treatment change, so it is excluded from the scientific spec hash.
-    scientific_spec = dict(spec)
-    scientific_spec.pop("external_data_confirmed_legal", None)
-    return spec, stable_json_hash(scientific_spec)
+    return spec, stable_json_hash(
+        {
+            "scientific_spec_sha256": scientific_spec_hash(spec),
+            "runner_sha256": runner_implementation_hash(),
+            "tokenizer_version": TOKENIZER_VERSION,
+        }
+    )
 
 
 def load_sources(spec: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, str]]:
@@ -777,14 +792,19 @@ def fit_predict_mlp(
     import torch
     import torch.nn as nn
 
-    torch.set_num_threads(threads)
-    try:
+    global _TORCH_RUNTIME_THREADS
+    if _TORCH_RUNTIME_THREADS is None:
+        torch.set_num_threads(threads)
         torch.set_num_interop_threads(1)
-    except RuntimeError:
-        pass
+        torch.use_deterministic_algorithms(True)
+        _TORCH_RUNTIME_THREADS = threads
+    elif _TORCH_RUNTIME_THREADS != threads:
+        raise RuntimeError(
+            "Torch thread count cannot change inside one worker process: "
+            f"configured={_TORCH_RUNTIME_THREADS}, requested={threads}"
+        )
     np.random.seed(seed)
     torch.manual_seed(seed)
-    torch.use_deterministic_algorithms(True)
     vectorizer = TfidfVectorizer(max_features=40000, sublinear_tf=True)
     x_train_sparse = vectorizer.fit_transform(train_text)
     x_val_sparse = vectorizer.transform(val_text)

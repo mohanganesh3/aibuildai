@@ -24,6 +24,7 @@ try:  # package import during tests
         cell_paths,
         load_sources,
         load_spec,
+        scientific_spec_hash,
         stable_json_hash,
         validate_saved_cell,
     )
@@ -34,6 +35,7 @@ except ImportError:  # direct execution: python src/analyze.py
         cell_paths,
         load_sources,
         load_spec,
+        scientific_spec_hash,
         stable_json_hash,
         validate_saved_cell,
     )
@@ -822,7 +824,7 @@ def main() -> None:
     ensemble = ensemble_analysis(spec, columns, arrays, y, results)
     priors_path = Path(f"out/{task}_priors.json")
     priors = json.loads(priors_path.read_text()) if priors_path.exists() else {}
-    if priors and priors.get("_meta", {}).get("spec_sha256") != load_spec(args.spec)[1]:
+    if priors and priors.get("_meta", {}).get("spec_sha256") != scientific_spec_hash(spec):
         raise RuntimeError("Sarvam prior cache does not match the frozen scientific spec")
     prior_calibration = sarvam_prior_calibration(
         priors, matrix, results, rows, columns, baseline

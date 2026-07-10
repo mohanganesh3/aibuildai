@@ -92,6 +92,16 @@ def test_source_schema_ids_and_folds_are_immutable(tmp_path, monkeypatch):
     assert len(test) == 2
 
 
+def test_scientific_hash_excludes_only_manual_gate_and_runner_hash_is_pinned(tmp_path):
+    spec, _ = write_tiny_sources(tmp_path)
+    original = run_grid.scientific_spec_hash(spec)
+    spec["external_data_confirmed_legal"] = True
+    assert run_grid.scientific_spec_hash(spec) == original
+    spec["columns"]["D1_clean"]["new_parameter"] = 1
+    assert run_grid.scientific_spec_hash(spec) != original
+    assert len(run_grid.runner_implementation_hash()) == 64
+
+
 def test_partial_null_id_and_null_test_text_are_rejected(tmp_path):
     spec, _ = write_tiny_sources(tmp_path)
     train_path = Path(spec["data_dir"]) / "train.csv"
@@ -282,3 +292,27 @@ def test_tiny_end_to_end_oof_resume_validation_and_filtered_merge(tmp_path, monk
         run_grid.validate_saved_cell(
             paths, len(canonical), classes, ids_hash, fold_hash, spec_hash, y
         )
+
+
+def test_torch_runtime_configuration_is_idempotent_across_fold_calls():
+    torch = pytest.importorskip("torch")
+    previous = run_grid._TORCH_RUNTIME_THREADS
+    if previous not in {None, 1}:
+        pytest.skip(f"Torch runtime already configured with {previous} threads")
+    texts = [
+        f"class alpha token common sample {index}" if index % 2 == 0
+        else f"class beta word shared example {index}"
+        for index in range(16)
+    ]
+    labels = np.asarray([index % 2 for index in range(16)])
+    params = {"svd_dim": 2, "hidden": 4, "epochs": 1, "lr": 0.001, "batch": 8}
+    first = run_grid.fit_predict_mlp(
+        texts, labels, texts[:4], params, 10, 2, 1, "cpu"
+    )
+    second = run_grid.fit_predict_mlp(
+        texts, labels, texts[4:8], params, 11, 2, 1, "cpu"
+    )
+    assert first.shape == second.shape == (4, 2)
+    assert torch.get_num_threads() == 1
+    assert np.allclose(first.sum(axis=1), 1.0)
+    assert np.allclose(second.sum(axis=1), 1.0)
