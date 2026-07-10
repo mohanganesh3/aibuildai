@@ -70,7 +70,10 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Freeze fields completed immediately before real-data smoke
 
-- Pilot Git commit: `PENDING` (set immediately after artifact/spec commit, before smoke).
+- Pilot implementation commit (canonical server):
+  `24f04276270d3c4fef871718a138d10f8cabf0a8`.
+- Pilot implementation commit (local mirror):
+  `399c34bf23cabd10cbeaa661d63d9d7e30328e7e`.
 - Primary grid file SHA-256:
   `5319407e103370a71be66956fd9d1085b32455db5726abeedced9bb3445a0497`.
 - Primary scientific-spec SHA-256:
