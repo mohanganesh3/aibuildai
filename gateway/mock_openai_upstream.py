@@ -27,6 +27,15 @@ DATA_AGENT_PLAN = json.dumps(
     sort_keys=True,
 )
 
+PRIOR_PLAN = json.dumps(
+    {
+        "expected_gain_pct": 1.0,
+        "expected_cost_s": 5.0,
+        "rationale": "Mock pre-outcome score-matrix prior.",
+    },
+    sort_keys=True,
+)
+
 
 def response_payload(
     body: dict[str, Any],
@@ -271,6 +280,11 @@ def main() -> None:
         action="store_true",
         help="return a fixed valid structured data-agent plan",
     )
+    parser.add_argument(
+        "--prior-plan",
+        action="store_true",
+        help="return a fixed valid structured score-matrix prior",
+    )
     args = parser.parse_args()
     server = build_server(
         args.host,
@@ -278,7 +292,11 @@ def main() -> None:
         force_text=args.force_text,
         omit_usage=args.omit_usage,
         status_code=args.status_code,
-        response_text=DATA_AGENT_PLAN if args.data_agent_plan else None,
+        response_text=(
+            DATA_AGENT_PLAN
+            if args.data_agent_plan
+            else PRIOR_PLAN if args.prior_plan else None
+        ),
     )
     print(f"mock OpenAI upstream listening on {args.host}:{args.port}", flush=True)
     server.serve_forever()

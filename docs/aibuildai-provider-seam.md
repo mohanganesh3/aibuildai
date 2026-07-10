@@ -85,3 +85,8 @@ stream usage chunk were rechecked against the official documentation on 2026-07-
 The launcher permits only that official HTTPS origin or an explicitly enabled localhost mock. A live
 start requires a rotated key in process memory and the separate rotation acknowledgement. Runtime
 local credentials are mode-600, ignored, and removed at shutdown; the Sarvam key is never written.
+For official traffic, `configs/sarvam_budget_profiles.json` is mandatory. A shared pilot lock scans
+all exact-profile ledgers before every reservation and enforces the group allocations plus the INR
+100 global cap. An unlisted profile, a changed attempt/token/INR limit, or an incompatible ledger is
+rejected before upstream network I/O. The prior and DataMaster collectors receive only the local
+forwarder credential and verify the active profile ID.

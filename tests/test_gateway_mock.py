@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from gateway.mock_openai_upstream import DATA_AGENT_PLAN, response_payload
+from gateway.mock_openai_upstream import DATA_AGENT_PLAN, PRIOR_PLAN, response_payload
 
 
 def test_mock_upstream_text_and_tool_shapes():
@@ -34,3 +34,7 @@ def test_mock_upstream_text_and_tool_shapes():
     assert json.loads(planned["choices"][0]["message"]["content"])["operation"] == (
         "oversample_minority"
     )
+    prior = response_payload({}, response_text=PRIOR_PLAN)
+    assert json.loads(prior["choices"][0]["message"]["content"])[
+        "expected_cost_s"
+    ] == 5.0

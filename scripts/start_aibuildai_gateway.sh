@@ -15,10 +15,12 @@ PYTHON="$PROJECT_DIR/.gateway-venv/bin/python"
 LITELLM="$PROJECT_DIR/.gateway-venv/bin/litellm"
 RUNTIME_DIR=${AIBUILDAI_GATEWAY_RUNTIME_DIR:-"$PROJECT_DIR/gateway/runtime"}
 LOG_DIR="$PROJECT_DIR/gateway/logs"
-LEDGER_DIR="$PROJECT_DIR/gateway/ledger"
+LEDGER_DIR=${AIBUILDAI_GATEWAY_LEDGER_DIR:-"$PROJECT_DIR/gateway/ledger"}
 BUDGET_PORT=${BUDGET_PROXY_PORT:-18081}
 LITELLM_PORT=${AIBUILDAI_GATEWAY_PORT:-18080}
 UPSTREAM_BASE=${SARVAM_UPSTREAM_BASE:-https://api.sarvam.ai/v1}
+PILOT_BUDGET_CONFIG="$PROJECT_DIR/configs/sarvam_budget_profiles.json"
+PILOT_BUDGET_ARGS=()
 
 if [[ ! -x "$PYTHON" || ! -x "$LITELLM" ]]; then
   echo "missing .gateway-venv; install gateway/requirements.txt first" >&2
@@ -35,6 +37,10 @@ case "$UPSTREAM_BASE" in
       echo "refusing live start: rotate the exposed key, then set SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES" >&2
       exit 1
     fi
+    PILOT_BUDGET_ARGS=(
+      --pilot-budget-config "$PILOT_BUDGET_CONFIG"
+      --pilot-ledger-dir "$LEDGER_DIR"
+    )
     ;;
   http://127.0.0.1:*|http://localhost:*)
     if [[ ${GATEWAY_ALLOW_MOCK:-} != YES ]]; then
@@ -77,7 +83,7 @@ export GATEWAY_MASTER_KEY BUDGET_PROXY_LOCAL_KEY
 
 RUNTIME_ENV="$RUNTIME_DIR/runtime.env"
 DATA_AGENT_RUNTIME_ENV="$RUNTIME_DIR/data-agent.env"
-export RUNTIME_ENV DATA_AGENT_RUNTIME_ENV LITELLM_PORT BUDGET_PORT
+export RUNTIME_ENV DATA_AGENT_RUNTIME_ENV LITELLM_PORT BUDGET_PORT PROFILE_ID
 "$PYTHON" - <<'PY'
 import os
 import shlex
@@ -98,6 +104,8 @@ data_values = {
     "LLM_BASE_URL": f"http://127.0.0.1:{os.environ['BUDGET_PORT']}/v1",
     "LLM_API_KEY": os.environ["BUDGET_PROXY_LOCAL_KEY"],
     "LLM_MODEL": "sarvam-105b",
+    "LLM_BUDGET_PROFILE_ID": os.environ["PROFILE_ID"],
+    "DATA_AGENT_BUDGET_PROFILE_ID": os.environ["PROFILE_ID"],
 }
 data_path.write_text(
     "".join(f"export {key}={shlex.quote(value)}\n" for key, value in data_values.items())
@@ -129,6 +137,7 @@ nohup "$PYTHON" "$PROJECT_DIR/gateway/budget_forwarder.py" \
   --max-completion-tokens "$MAX_COMPLETION_TOKENS" \
   --ledger "$LEDGER" \
   --upstream-base "$UPSTREAM_BASE" \
+  "${PILOT_BUDGET_ARGS[@]}" \
   >"$BUDGET_LOG" 2>&1 </dev/null &
 budget_pid=$!
 printf '%s\n' "$budget_pid" >"$BUDGET_PID_FILE"

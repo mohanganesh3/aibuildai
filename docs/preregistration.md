@@ -30,6 +30,10 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Epsilon-optimal replay target: within 0.002 multiclass log loss of the best measured mean cell.
 - Insults equivalence margin: 0.005 absolute binary log loss; official ROC AUC is co-primary context.
 - Sarvam: `sarvam-105b`; 30 intended calls; 35 total HTTP attempts maximum; no outcomes in prompts.
+- Prior profile `sarvam-spooky-priors-v1`: 35 attempts, 300 output tokens per attempt, INR 19
+  worst-case reservation. The collector accepts only its matching localhost budget profile.
+- Pilot-wide profile registry: exact named profiles reserve at most INR 95 across groups, INR 5 stays
+  unallocated, and a shared locked guard hard-stops total committed reservation above INR 100.
 - Insults control: rows `anchor`, `tfidf_lr`, `cnb`; substantive columns D0 unchanged, D1
   normalize/deduplicate, D2 5–1,000-character filter, D3 full minority oversampling; P0 is a
   deterministic row-reorder placebo. Primary control row is the three-seed `tfidf_lr` probability
@@ -70,11 +74,20 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Accepted DataMaster loader SHA-256: `PENDING`.
 - Gateway package freeze SHA-256:
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
+- Pilot-wide budget-profile registry SHA-256:
+  `5bf27b2fa2dd8485bc1456b7de9189f6f00c35456c5f30698f9a9bb426641212`.
+- Unified scheduler default configuration SHA-256:
+  `b0785cf6388cee50a89160a17c434d7c6f9af5827773ad7322fa00af74dcc3da`.
 - DataMaster reference-contract evidence SHA-256:
   `ccc56a08812c8d9fb806252c9a626f5b68b149777e6400912e829ebafdae3be0`.
 
 ## Amendments
 
+- 2026-07-10, before any real provider call: converted the documented INR 100 pilot cap into an
+  executable pilot-wide lock and exact live-profile allowlist. The prior collector now accepts only
+  its localhost profile and never receives the paid key. Exact two-hop mock rehearsal finalized all
+  30 priors through 30 budgeted attempts; changing hidden provider traffic or any profile ceiling is
+  rejected. This security amendment changes no scientific outcome or prompt content.
 - 2026-07-10, after canonical acquisition but before any model cell or real Sarvam call: the first
   ordinary stratified fold manifest triggered the preregistered duplicate gate because one same-label
   normalized duplicate pair (two EAP rows) landed in folds 0 and 4. Rejected the option to waive the

@@ -6,12 +6,10 @@ uses the API only for the 30 nonbaseline cells.  HTTP attempts, including retrie
 are reserved durably before each request so a kill/restart cannot exceed the
 global budget of 35.
 
-Usage:
-    SARVAM_API_KEY=... python src/priors_sarvam.py \
-        --spec configs/grid_spec_spooky.yaml
-
-Only ``api-subscription-key`` is sent to Sarvam.  The key is never accepted as a
-command-line argument and is never included in the cache or progress output.
+Production traffic is accepted only through the localhost pilot-budget
+forwarder. The collector receives a local dummy key, never ``SARVAM_API_KEY``.
+The upstream credential is never accepted as a command-line argument and is
+never included in the cache or progress output.
 """
 
 from __future__ import annotations
@@ -29,13 +27,15 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any, Callable, Mapping
+from urllib.parse import urlparse
 
 import requests
 import yaml
 
 
-ENDPOINT = "https://api.sarvam.ai/v1/chat/completions"
+UPSTREAM_ENDPOINT = "https://api.sarvam.ai/v1/chat/completions"
 MODEL = "sarvam-105b"
+BUDGET_PROFILE_ID = "sarvam-spooky-priors-v1"
 CACHE_SCHEMA_VERSION = 1
 EXPECTED_TOTAL_CELLS = 35
 EXPECTED_NONBASELINE_PRIORS = 30
@@ -388,9 +388,75 @@ def _safe_usage(payload: Any, secret: str) -> dict[str, Any] | None:
     return _sanitize_value(payload["usage"], secret)
 
 
+def _budget_transport(
+    environ: Mapping[str, str], expected_profile_id: str
+) -> tuple[str, str]:
+    base_url = environ.get("LLM_BASE_URL", "").rstrip("/")
+    local_key = environ.get("LLM_API_KEY", "")
+    active_profile = environ.get("LLM_BUDGET_PROFILE_ID", "")
+    if not base_url or not local_key or active_profile != expected_profile_id:
+        raise SarvamAuthenticationError(
+            "matching localhost budget-forwarder environment is required for priors"
+        )
+    parsed = urlparse(base_url)
+    if parsed.scheme not in {"http", "https"} or parsed.hostname not in {
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    }:
+        raise SarvamAuthenticationError(
+            "prior collector may call only the localhost budget forwarder"
+        )
+    suffix = (
+        "/chat/completions"
+        if parsed.path.rstrip("/").endswith("/v1")
+        else "/v1/chat/completions"
+    )
+    return base_url + suffix, local_key
+
+
+def _budget_health(
+    endpoint: str,
+    expected_profile_id: str,
+    get: Callable[..., Any],
+) -> str | None:
+    parsed = urlparse(endpoint)
+    health_url = f"{parsed.scheme}://{parsed.netloc}/health"
+    try:
+        response = get(health_url, timeout=2)
+        status = int(getattr(response, "status_code", 0))
+        payload = response.json()
+    except (requests.RequestException, TypeError, ValueError) as exc:
+        raise SarvamAuthenticationError(
+            "localhost budget-forwarder health check failed"
+        ) from exc
+    if (
+        status != 200
+        or not isinstance(payload, dict)
+        or payload.get("profile_id") != expected_profile_id
+    ):
+        raise SarvamAuthenticationError(
+            "localhost budget-forwarder profile does not match priors"
+        )
+    pilot = payload.get("pilot_budget")
+    if pilot is None:
+        return None
+    config_sha = pilot.get("config_sha256") if isinstance(pilot, dict) else None
+    if (
+        not isinstance(config_sha, str)
+        or len(config_sha) != 64
+        or any(character not in "0123456789abcdef" for character in config_sha)
+    ):
+        raise SarvamAuthenticationError(
+            "localhost pilot-budget health metadata is invalid"
+        )
+    return config_sha
+
+
 def _perform_attempt(
     body: dict[str, Any],
-    secret: str,
+    endpoint: str,
+    local_key: str,
     post: Callable[..., Any],
     clock: Callable[[], float],
 ) -> dict[str, Any]:
@@ -398,9 +464,9 @@ def _perform_attempt(
     started = clock()
     try:
         response = post(
-            ENDPOINT,
+            endpoint,
             headers={
-                "api-subscription-key": secret,
+                "Authorization": f"Bearer {local_key}",
                 "Content-Type": "application/json",
             },
             json=body,
@@ -411,7 +477,7 @@ def _perform_attempt(
             "status": {
                 "state": "network_error",
                 "http_status": None,
-                "exception_type": _sanitize_text(type(exc).__name__, secret, 200),
+                "exception_type": _sanitize_text(type(exc).__name__, local_key, 200),
                 "retryable": True,
             },
             "latency_s": max(0.0, float(clock() - started)),
@@ -437,7 +503,7 @@ def _perform_attempt(
             },
             "latency_s": latency,
             "usage": None,
-            "response": _safe_error_response(response, secret),
+            "response": _safe_error_response(response, local_key),
         }
 
     try:
@@ -453,11 +519,11 @@ def _perform_attempt(
             "latency_s": latency,
             "usage": None,
             "response": {
-                "content": _sanitize_text(getattr(response, "text", ""), secret)
+                "content": _sanitize_text(getattr(response, "text", ""), local_key)
             },
         }
 
-    usage = _safe_usage(payload, secret)
+    usage = _safe_usage(payload, local_key)
     try:
         choice = payload["choices"][0]
         message_content = choice["message"]["content"]
@@ -472,22 +538,22 @@ def _perform_attempt(
             "status": {
                 "state": "invalid_response",
                 "http_status": 200,
-                "reason": _sanitize_text(type(exc).__name__, secret, 200),
+                "reason": _sanitize_text(type(exc).__name__, local_key, 200),
                 "retryable": True,
             },
             "latency_s": latency,
             "usage": usage,
             "response": {
-                "model": _sanitize_text(payload.get("model", ""), secret, 200),
-                "content": _sanitize_text(content, secret),
+                "model": _sanitize_text(payload.get("model", ""), local_key, 200),
+                "content": _sanitize_text(content, local_key),
             },
         }
 
-    parsed = _sanitize_value(parsed, secret)
+    parsed = _sanitize_value(parsed, local_key)
     response_summary = {
-        "model": _sanitize_text(payload.get("model", ""), secret, 200),
-        "finish_reason": _sanitize_text(choice.get("finish_reason", ""), secret, 200),
-        "content": _sanitize_text(message_content, secret),
+        "model": _sanitize_text(payload.get("model", ""), local_key, 200),
+        "finish_reason": _sanitize_text(choice.get("finish_reason", ""), local_key, 200),
+        "content": _sanitize_text(message_content, local_key),
     }
     return {
         "status": {"state": "ok", "http_status": 200, "retryable": False},
@@ -560,12 +626,20 @@ def _edge_keys(
 
 
 def _new_cache(
-    spec: Mapping[str, Any], baseline_name: str, spec_sha256: str
+    spec: Mapping[str, Any],
+    baseline_name: str,
+    spec_sha256: str,
+    endpoint: str,
+    budget_profile_id: str,
+    pilot_budget_config_sha256: str | None,
 ) -> dict[str, Any]:
     return {
         "_meta": {
             "schema_version": CACHE_SCHEMA_VERSION,
-            "endpoint": ENDPOINT,
+            "endpoint": endpoint,
+            "upstream_endpoint": UPSTREAM_ENDPOINT,
+            "budget_profile_id": budget_profile_id,
+            "pilot_budget_config_sha256": pilot_budget_config_sha256,
             "model": MODEL,
             "prompt_template_sha256": PROMPT_TEMPLATE_SHA256,
             "spec_sha256": spec_sha256,
@@ -621,11 +695,17 @@ def _validate_cache(
     spec_sha256: str,
     baseline_keys: list[str],
     nonbaseline_keys: list[str],
+    endpoint: str,
+    budget_profile_id: str,
+    pilot_budget_config_sha256: str | None,
 ) -> None:
     meta = cache.get("_meta")
     expected_meta = {
         "schema_version": CACHE_SCHEMA_VERSION,
-        "endpoint": ENDPOINT,
+        "endpoint": endpoint,
+        "upstream_endpoint": UPSTREAM_ENDPOINT,
+        "budget_profile_id": budget_profile_id,
+        "pilot_budget_config_sha256": pilot_budget_config_sha256,
         "model": MODEL,
         "prompt_template_sha256": PROMPT_TEMPLATE_SHA256,
         "spec_sha256": spec_sha256,
@@ -724,6 +804,8 @@ def collect_priors(
     clock: Callable[[], float] = time.monotonic,
     environ: Mapping[str, str] | None = None,
     progress: Callable[[str], None] | None = None,
+    profile_id: str = BUDGET_PROFILE_ID,
+    get: Callable[..., Any] | None = None,
 ) -> dict[str, Any]:
     """Collect or resume the frozen set of priors and return the cache object.
 
@@ -739,11 +821,49 @@ def collect_priors(
     baseline_keys, nonbaseline_keys = _edge_keys(spec, baseline_name)
     path = Path(cache_path) if cache_path is not None else Path("out") / f"{spec['task']}_priors.json"
     post = post or requests.post
+    get = get or requests.get
     environ = os.environ if environ is None else environ
+    transport_present = any(
+        environ.get(name)
+        for name in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_BUDGET_PROFILE_ID")
+    )
+    if transport_present:
+        endpoint, local_key = _budget_transport(environ, profile_id)
+        pilot_budget_config_sha256 = _budget_health(endpoint, profile_id, get)
+    elif path.exists():
+        endpoint, local_key = "", ""
+        pilot_budget_config_sha256 = None
+    else:
+        raise SarvamAuthenticationError(
+            "localhost budget-forwarder environment is required for a new prior cache"
+        )
 
     with _exclusive_cache_lock(path):
         if path.exists():
             cache = _load_cache(path)
+            if not endpoint:
+                meta = cache.get("_meta")
+                if (
+                    not isinstance(meta, dict)
+                    or meta.get("budget_profile_id") != profile_id
+                    or not isinstance(meta.get("endpoint"), str)
+                ):
+                    raise CacheCompatibilityError(
+                        "completed cache lacks the frozen budget transport identity"
+                    )
+                endpoint = meta["endpoint"]
+                pilot_budget_config_sha256 = meta.get(
+                    "pilot_budget_config_sha256"
+                )
+                parsed_endpoint = urlparse(endpoint)
+                if parsed_endpoint.hostname not in {
+                    "127.0.0.1",
+                    "localhost",
+                    "::1",
+                }:
+                    raise CacheCompatibilityError(
+                        "cached prior transport is not a localhost budget endpoint"
+                    )
             _validate_cache(
                 cache,
                 spec,
@@ -751,9 +871,19 @@ def collect_priors(
                 spec_sha256,
                 baseline_keys,
                 nonbaseline_keys,
+                endpoint,
+                profile_id,
+                pilot_budget_config_sha256,
             )
         else:
-            cache = _new_cache(spec, baseline_name, spec_sha256)
+            cache = _new_cache(
+                spec,
+                baseline_name,
+                spec_sha256,
+                endpoint,
+                profile_id,
+                pilot_budget_config_sha256,
+            )
 
         changed = False
         for row_name in spec["rows"]:
@@ -807,10 +937,9 @@ def collect_priors(
                         )
                     continue
 
-                secret = environ.get("SARVAM_API_KEY", "")
-                if not secret:
+                if not local_key:
                     raise SarvamAuthenticationError(
-                        "SARVAM_API_KEY is required for uncached nonbaseline priors."
+                        "localhost budget-forwarder environment is required to continue priors"
                     )
 
                 # Authentication failures stop the current invocation.  A later run with a
@@ -821,9 +950,15 @@ def collect_priors(
                         raise AttemptBudgetExceeded(
                             f"Global Sarvam HTTP-attempt budget exhausted ({MAX_HTTP_ATTEMPTS}/{MAX_HTTP_ATTEMPTS})."
                         )
-                    entry = _reserve_attempt(cache, key, request_hash, path, secret)
+                    entry = _reserve_attempt(cache, key, request_hash, path, local_key)
                     attempts_this_invocation += 1
-                    outcome = _perform_attempt(body, secret, post, clock)
+                    outcome = _perform_attempt(
+                        body,
+                        endpoint,
+                        local_key,
+                        post,
+                        clock,
+                    )
                     entry["attempt_history"][-1] = {
                         "global_attempt": entry["attempt_history"][-1]["global_attempt"],
                         **outcome,
@@ -833,7 +968,7 @@ def collect_priors(
                     if outcome_state == "ok":
                         _finalize_entry(entry, outcome["parsed"], "ok")
                         _refresh_counts(cache, nonbaseline_keys)
-                        _atomic_write_json(path, cache, secret)
+                        _atomic_write_json(path, cache, local_key)
                         if progress:
                             progress(f"{key}: cached")
                         break
@@ -843,7 +978,7 @@ def collect_priors(
                             "state": "authentication_error",
                             "http_status": outcome["status"]["http_status"],
                         }
-                        _atomic_write_json(path, cache, secret)
+                        _atomic_write_json(path, cache, local_key)
                         raise SarvamAuthenticationError(
                             "Sarvam authentication failed; stop and verify the rotated key."
                         )
@@ -852,7 +987,7 @@ def collect_priors(
                             "state": "billing_error",
                             "http_status": outcome["status"]["http_status"],
                         }
-                        _atomic_write_json(path, cache, secret)
+                        _atomic_write_json(path, cache, local_key)
                         raise SarvamBillingError(
                             "Sarvam returned a payment/billing response; stop for account review."
                         )
@@ -865,13 +1000,13 @@ def collect_priors(
                             "state": "pending",
                             "http_status": outcome["status"].get("http_status"),
                         }
-                        _atomic_write_json(path, cache, secret)
+                        _atomic_write_json(path, cache, local_key)
                         sleep(RETRY_BACKOFF_S * attempts_this_invocation)
                         continue
 
                     _finalize_entry(entry, _neutral_prior(), "failed")
                     _refresh_counts(cache, nonbaseline_keys)
-                    _atomic_write_json(path, cache, secret)
+                    _atomic_write_json(path, cache, local_key)
                     if progress:
                         progress(f"{key}: neutral fallback")
                     if _failure_limit_exceeded(cache):
@@ -894,6 +1029,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", help="Frozen grid specification YAML")
     parser.add_argument("--out", help="Cache path (default: out/<task>_priors.json)")
+    parser.add_argument("--profile-id", default=BUDGET_PROFILE_ID)
     parser.add_argument(
         "--print-prompt-hash",
         action="store_true",
@@ -907,7 +1043,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.spec:
         parser.error("--spec is required unless only --print-prompt-hash is used")
 
-    cache = collect_priors(args.spec, args.out, progress=print)
+    cache = collect_priors(
+        args.spec,
+        args.out,
+        progress=print,
+        profile_id=args.profile_id,
+    )
     meta = cache["_meta"]
     destination = args.out or f"out/{meta['task']}_priors.json"
     print(

@@ -46,6 +46,17 @@ class LedgerError(RuntimeError):
     """The durable ledger is absent, incompatible, or corrupt."""
 
 
+def decimal_rupees_to_nano(value: Any, label: str) -> int:
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise LedgerError(f"{label} must be a decimal INR amount") from exc
+    nano = amount * NANO_RUPEES_PER_RUPEE
+    if not amount.is_finite() or amount <= 0 or nano != nano.to_integral_value():
+        raise LedgerError(f"{label} must be positive to nano-rupee precision")
+    return int(nano)
+
+
 def utc_timestamp() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -108,6 +119,10 @@ def usage_cost_nano(usage: dict[str, Any], profile: BudgetProfile) -> tuple[int,
 
     prompt = token_int("prompt_tokens", usage.get("prompt_tokens"))
     completion = token_int("completion_tokens", usage.get("completion_tokens"))
+    if prompt > profile.context_window_tokens:
+        raise LedgerError("reported prompt tokens exceed the frozen context ceiling")
+    if completion > profile.max_completion_tokens:
+        raise LedgerError("reported completion tokens exceed the frozen completion ceiling")
     details = usage.get("prompt_tokens_details") or {}
     if not isinstance(details, dict):
         raise LedgerError("invalid prompt_tokens_details in provider usage")
@@ -309,6 +324,222 @@ class BudgetLedger:
             }
 
 
+class PilotBudgetGuard:
+    """Pilot-wide cap and exact live-profile allowlist.
+
+    Every live forwarder shares one lock. Under that lock the guard scans all
+    configured per-profile ledgers, then performs the normal profile reserve.
+    A crash after reserve is conservative because the durable profile entry is
+    included in every later scan.
+    """
+
+    ROOT_KEYS = {
+        "schema_version",
+        "pilot_id",
+        "global_max_inr",
+        "unallocated_contingency_inr",
+        "groups",
+        "profiles",
+    }
+    PROFILE_KEYS = {
+        "group",
+        "max_attempts",
+        "max_inr",
+        "max_completion_tokens",
+        "context_window_tokens",
+    }
+
+    def __init__(
+        self,
+        config_path: Path,
+        ledger_dir: Path,
+        profile: BudgetProfile,
+    ):
+        self.config_path = Path(config_path).resolve(strict=True)
+        self.ledger_dir = Path(ledger_dir).resolve()
+        self.ledger_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(self.ledger_dir, 0o700)
+        self.lock_path = self.ledger_dir / ".pilot-budget.lock"
+        try:
+            config = json.loads(self.config_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise LedgerError("pilot budget config is unreadable or invalid JSON") from exc
+        if not isinstance(config, dict) or set(config) != self.ROOT_KEYS:
+            raise LedgerError("pilot budget config has an invalid root schema")
+        if config.get("schema_version") != 1:
+            raise LedgerError("unsupported pilot budget config schema")
+        if not isinstance(config.get("pilot_id"), str) or not config["pilot_id"]:
+            raise LedgerError("pilot budget config lacks a pilot ID")
+        groups = config.get("groups")
+        profiles = config.get("profiles")
+        if not isinstance(groups, dict) or not groups:
+            raise LedgerError("pilot budget groups must be a nonempty mapping")
+        if not isinstance(profiles, dict) or not profiles:
+            raise LedgerError("pilot budget profiles must be a nonempty mapping")
+        self.global_max_nano = decimal_rupees_to_nano(
+            config["global_max_inr"], "global_max_inr"
+        )
+        self.contingency_nano = decimal_rupees_to_nano(
+            config["unallocated_contingency_inr"],
+            "unallocated_contingency_inr",
+        )
+        self.group_max_nano: dict[str, int] = {}
+        for group_id, value in groups.items():
+            if (
+                not isinstance(group_id, str)
+                or not group_id
+                or not isinstance(value, dict)
+                or set(value) != {"max_inr"}
+            ):
+                raise LedgerError("pilot budget group has an invalid schema")
+            self.group_max_nano[group_id] = decimal_rupees_to_nano(
+                value["max_inr"], f"group {group_id} max_inr"
+            )
+        if sum(self.group_max_nano.values()) + self.contingency_nano != self.global_max_nano:
+            raise LedgerError(
+                "pilot group caps plus unallocated contingency must equal the global cap"
+            )
+
+        self.allowed_profiles: dict[str, tuple[str, BudgetProfile]] = {}
+        allocated_by_group = {group_id: 0 for group_id in self.group_max_nano}
+        for profile_id, value in profiles.items():
+            if (
+                not isinstance(profile_id, str)
+                or not profile_id
+                or not isinstance(value, dict)
+                or set(value) != self.PROFILE_KEYS
+            ):
+                raise LedgerError("pilot budget profile has an invalid schema")
+            group_id = value["group"]
+            if group_id not in self.group_max_nano:
+                raise LedgerError(f"pilot profile {profile_id} names an unknown group")
+            for name in ("max_attempts", "max_completion_tokens", "context_window_tokens"):
+                item = value[name]
+                if isinstance(item, bool) or not isinstance(item, int) or item <= 0:
+                    raise LedgerError(f"pilot profile {profile_id} has invalid {name}")
+            max_nano = decimal_rupees_to_nano(
+                value["max_inr"], f"profile {profile_id} max_inr"
+            )
+            frozen = BudgetProfile(
+                profile_id=profile_id,
+                max_attempts=value["max_attempts"],
+                max_nano_inr=max_nano,
+                max_completion_tokens=value["max_completion_tokens"],
+                context_window_tokens=value["context_window_tokens"],
+            )
+            if frozen.max_attempts * frozen.reservation_nano_inr > frozen.max_nano_inr:
+                raise LedgerError(
+                    f"pilot profile {profile_id} cannot reserve all declared attempts"
+                )
+            allocated_by_group[group_id] += max_nano
+            self.allowed_profiles[profile_id] = (group_id, frozen)
+        for group_id, allocated in allocated_by_group.items():
+            if allocated > self.group_max_nano[group_id]:
+                raise LedgerError(f"pilot profiles over-allocate group {group_id}")
+
+        if profile.profile_id not in self.allowed_profiles:
+            raise LedgerError("live profile is not present in the pilot budget allowlist")
+        self.group_id, expected_profile = self.allowed_profiles[profile.profile_id]
+        if profile.frozen_dict() != expected_profile.frozen_dict():
+            raise LedgerError("live profile differs from the exact pilot budget allowlist")
+        self.profile = profile
+        self.pilot_id = config["pilot_id"]
+        self.config_sha256 = hashlib.sha256(self.config_path.read_bytes()).hexdigest()
+
+    @contextlib.contextmanager
+    def _locked(self) -> Iterator[None]:
+        descriptor = os.open(self.lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            os.fchmod(descriptor, 0o600)
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            yield
+        finally:
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+            os.close(descriptor)
+
+    def _scan_unlocked(self) -> tuple[int, dict[str, int], dict[str, int]]:
+        total = 0
+        groups = {group_id: 0 for group_id in self.group_max_nano}
+        profiles = {profile_id: 0 for profile_id in self.allowed_profiles}
+        for profile_id, (group_id, expected_profile) in self.allowed_profiles.items():
+            path = self.ledger_dir / f"{profile_id}.json"
+            if not path.exists():
+                continue
+            try:
+                state = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise LedgerError(
+                    f"configured pilot ledger {profile_id} is unreadable or corrupt"
+                ) from exc
+            if (
+                not isinstance(state, dict)
+                or state.get("schema_version") != 1
+                or state.get("profile") != expected_profile.frozen_dict()
+                or not isinstance(state.get("entries"), list)
+                or state.get("attempts_started") != len(state["entries"])
+                or state["attempts_started"] > expected_profile.max_attempts
+            ):
+                raise LedgerError(f"configured pilot ledger {profile_id} is incompatible")
+            try:
+                committed = BudgetLedger._committed_nano(state)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise LedgerError(
+                    f"configured pilot ledger {profile_id} has invalid entries"
+                ) from exc
+            if committed < 0 or committed > expected_profile.max_nano_inr:
+                raise LedgerError(f"configured pilot ledger {profile_id} exceeds its cap")
+            profiles[profile_id] = committed
+            groups[group_id] += committed
+            total += committed
+        if total > self.global_max_nano:
+            raise LedgerError("existing pilot ledgers exceed the global cap")
+        for group_id, committed in groups.items():
+            if committed > self.group_max_nano[group_id]:
+                raise LedgerError(f"existing pilot ledgers exceed group {group_id}")
+        return total, groups, profiles
+
+    def reserve(
+        self,
+        ledger: BudgetLedger,
+        body_sha256: str,
+        policy_adjustments: dict[str, Any] | None = None,
+    ) -> str:
+        if ledger.profile.frozen_dict() != self.profile.frozen_dict():
+            raise LedgerError("pilot guard was paired with a different profile ledger")
+        with self._locked():
+            total, groups, _profiles = self._scan_unlocked()
+            reservation = self.profile.reservation_nano_inr
+            if total + reservation > self.global_max_nano:
+                raise BudgetError("pilot-wide INR ceiling cannot admit another request")
+            if groups[self.group_id] + reservation > self.group_max_nano[self.group_id]:
+                raise BudgetError(
+                    f"pilot group {self.group_id} cannot admit another request"
+                )
+            return ledger.reserve(body_sha256, policy_adjustments)
+
+    def summary(self) -> dict[str, Any]:
+        with self._locked():
+            total, groups, profiles = self._scan_unlocked()
+        return {
+            "pilot_id": self.pilot_id,
+            "config_sha256": self.config_sha256,
+            "committed_inr": rupees(total),
+            "global_max_inr": rupees(self.global_max_nano),
+            "unallocated_contingency_inr": rupees(self.contingency_nano),
+            "groups": {
+                group_id: {
+                    "committed_inr": rupees(groups[group_id]),
+                    "max_inr": rupees(self.group_max_nano[group_id]),
+                }
+                for group_id in sorted(groups)
+            },
+            "profiles": {
+                profile_id: rupees(profiles[profile_id])
+                for profile_id in sorted(profiles)
+            },
+        }
+
+
 def sanitize_request(
     body: dict[str, Any], profile: BudgetProfile
 ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -367,6 +598,7 @@ class BudgetProxyServer(ThreadingHTTPServer):
         local_api_key: str,
         timeout_seconds: float,
         max_body_bytes: int,
+        pilot_guard: PilotBudgetGuard | None = None,
     ):
         super().__init__(server_address, BudgetProxyHandler)
         parsed = urlparse(upstream_base.rstrip("/"))
@@ -378,6 +610,7 @@ class BudgetProxyServer(ThreadingHTTPServer):
         self.local_api_key = local_api_key
         self.timeout_seconds = timeout_seconds
         self.max_body_bytes = max_body_bytes
+        self.pilot_guard = pilot_guard
 
 
 class BudgetProxyHandler(BaseHTTPRequestHandler):
@@ -408,7 +641,10 @@ class BudgetProxyHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path.rstrip("/") == "/health":
-            encoded = json.dumps({"status": "ok", **self.server.ledger.summary()}).encode()
+            payload = {"status": "ok", **self.server.ledger.summary()}
+            if self.server.pilot_guard is not None:
+                payload["pilot_budget"] = self.server.pilot_guard.summary()
+            encoded = json.dumps(payload).encode()
             self.send_response(200)
             self.send_header("content-type", "application/json")
             self.send_header("content-length", str(len(encoded)))
@@ -451,7 +687,13 @@ class BudgetProxyHandler(BaseHTTPRequestHandler):
         forwarded = json.dumps(sanitized, ensure_ascii=False, separators=(",", ":")).encode()
         body_hash = hashlib.sha256(forwarded).hexdigest()
         try:
-            request_id = self.server.ledger.reserve(body_hash, adjustments)
+            request_id = (
+                self.server.pilot_guard.reserve(
+                    self.server.ledger, body_hash, adjustments
+                )
+                if self.server.pilot_guard is not None
+                else self.server.ledger.reserve(body_hash, adjustments)
+            )
         except BudgetError as exc:
             self._json_response(429, "budget_exhausted", str(exc))
             return
@@ -584,6 +826,7 @@ def build_server(
     local_api_key: str,
     timeout_seconds: float = 300,
     max_body_bytes: int = 16 * 1024 * 1024,
+    pilot_guard: PilotBudgetGuard | None = None,
 ) -> BudgetProxyServer:
     return BudgetProxyServer(
         (host, port),
@@ -593,6 +836,7 @@ def build_server(
         local_api_key=local_api_key,
         timeout_seconds=timeout_seconds,
         max_body_bytes=max_body_bytes,
+        pilot_guard=pilot_guard,
     )
 
 
@@ -609,6 +853,8 @@ def main() -> None:
     parser.add_argument("--upstream-base", default="https://api.sarvam.ai/v1")
     parser.add_argument("--timeout-seconds", type=float, default=300)
     parser.add_argument("--max-body-bytes", type=int, default=16 * 1024 * 1024)
+    parser.add_argument("--pilot-budget-config", type=Path)
+    parser.add_argument("--pilot-ledger-dir", type=Path)
     args = parser.parse_args()
 
     if args.host not in {"127.0.0.1", "localhost", "::1"}:
@@ -627,6 +873,28 @@ def main() -> None:
         max_completion_tokens=args.max_completion_tokens,
         context_window_tokens=args.context_window_tokens,
     )
+    upstream = urlparse(args.upstream_base.rstrip("/"))
+    official_sarvam = (
+        upstream.scheme == "https"
+        and upstream.hostname == "api.sarvam.ai"
+        and upstream.path.rstrip("/") == "/v1"
+    )
+    if official_sarvam and args.pilot_budget_config is None:
+        parser.error("official Sarvam traffic requires the pilot-wide budget config")
+    pilot_guard = None
+    if args.pilot_budget_config is not None:
+        ledger_dir = (args.pilot_ledger_dir or args.ledger.parent).resolve()
+        expected_ledger = ledger_dir / f"{profile.profile_id}.json"
+        if args.ledger.resolve() != expected_ledger:
+            parser.error("live profile ledger path must match the pilot ledger directory")
+        try:
+            pilot_guard = PilotBudgetGuard(
+                args.pilot_budget_config,
+                ledger_dir,
+                profile,
+            )
+        except LedgerError as exc:
+            parser.error(str(exc))
     ledger = BudgetLedger(args.ledger, profile)
     server = build_server(
         args.host,
@@ -637,6 +905,7 @@ def main() -> None:
         local_api_key=local_key,
         timeout_seconds=args.timeout_seconds,
         max_body_bytes=args.max_body_bytes,
+        pilot_guard=pilot_guard,
     )
     stop = threading.Event()
 
@@ -654,6 +923,7 @@ def main() -> None:
                 "host": args.host,
                 "port": args.port,
                 **ledger.summary(),
+                "pilot_budget": pilot_guard.summary() if pilot_guard else None,
             },
             sort_keys=True,
         ),

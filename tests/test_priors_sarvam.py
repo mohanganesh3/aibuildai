@@ -8,6 +8,17 @@ import yaml
 from src import priors_sarvam as priors
 
 
+LOCAL_BASE = "http://127.0.0.1:18081/v1"
+
+
+def budget_environ(local_key: str) -> dict[str, str]:
+    return {
+        "LLM_BASE_URL": LOCAL_BASE,
+        "LLM_API_KEY": local_key,
+        "LLM_BUDGET_PROFILE_ID": priors.BUDGET_PROFILE_ID,
+    }
+
+
 class FakeResponse:
     def __init__(self, status_code=200, payload=None, text=None):
         self.status_code = status_code
@@ -20,6 +31,21 @@ class FakeResponse:
         if self._payload is None:
             raise ValueError("not JSON")
         return self._payload
+
+
+class FakeHealthResponse:
+    status_code = 200
+
+    def json(self):
+        return {
+            "status": "ok",
+            "profile_id": priors.BUDGET_PROFILE_ID,
+            "pilot_budget": {"config_sha256": "d" * 64},
+        }
+
+
+def health_get(_url, **_kwargs):
+    return FakeHealthResponse()
 
 
 def write_spec(tmp_path: Path) -> Path:
@@ -80,7 +106,8 @@ def test_d0_is_local_and_all_30_requests_use_strict_schema(tmp_path):
         cache_path,
         post=post,
         sleep=lambda _: None,
-        environ={"SARVAM_API_KEY": secret},
+        environ=budget_environ(secret),
+        get=health_get,
     )
 
     assert len(calls) == 30
@@ -88,7 +115,10 @@ def test_d0_is_local_and_all_30_requests_use_strict_schema(tmp_path):
     assert cache["_meta"]["completed_nonbaseline"] == 30
     assert cache["_meta"]["failed_nonbaseline"] == 0
     assert cache["_meta"]["model"] == "sarvam-105b"
-    assert cache["_meta"]["endpoint"] == "https://api.sarvam.ai/v1/chat/completions"
+    assert cache["_meta"]["endpoint"] == LOCAL_BASE + "/chat/completions"
+    assert cache["_meta"]["upstream_endpoint"] == priors.UPSTREAM_ENDPOINT
+    assert cache["_meta"]["budget_profile_id"] == priors.BUDGET_PROFILE_ID
+    assert cache["_meta"]["pilot_budget_config_sha256"] == "d" * 64
     assert cache["_meta"]["prompt_template_sha256"] == priors.PROMPT_TEMPLATE_SHA256
     assert len(priors.PROMPT_TEMPLATE_SHA256) == 64
 
@@ -101,9 +131,9 @@ def test_d0_is_local_and_all_30_requests_use_strict_schema(tmp_path):
         assert baseline["attempt_history"] == []
 
     for url, kwargs in calls:
-        assert url == priors.ENDPOINT
+        assert url == LOCAL_BASE + "/chat/completions"
         assert kwargs["headers"] == {
-            "api-subscription-key": secret,
+            "Authorization": f"Bearer {secret}",
             "Content-Type": "application/json",
         }
         body = kwargs["json"]
@@ -156,7 +186,8 @@ def test_global_attempt_ceiling_includes_five_retries(tmp_path):
         cache_path,
         post=post,
         sleep=lambda _: None,
-        environ={"SARVAM_API_KEY": "sk_FAKE_CEILING_12345678"},
+        environ=budget_environ("sk_FAKE_CEILING_12345678"),
+        get=health_get,
     )
 
     assert calls == 35
@@ -183,7 +214,8 @@ def test_atomic_cache_resumes_after_interrupted_reserved_attempt(tmp_path):
             cache_path,
             post=interrupted_post,
             sleep=lambda _: None,
-            environ={"SARVAM_API_KEY": "sk_FAKE_RESUME_12345678"},
+            environ=budget_environ("sk_FAKE_RESUME_12345678"),
+            get=health_get,
         )
 
     partial = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -209,7 +241,8 @@ def test_atomic_cache_resumes_after_interrupted_reserved_attempt(tmp_path):
         cache_path,
         post=resume_post,
         sleep=lambda _: None,
-        environ={"SARVAM_API_KEY": "sk_FAKE_RESUME_12345678"},
+        environ=budget_environ("sk_FAKE_RESUME_12345678"),
+        get=health_get,
     )
     assert resume_calls == 28
     assert completed["_meta"]["http_attempts"] == 31
@@ -258,8 +291,9 @@ def test_response_and_usage_are_redacted_before_cache_or_progress(tmp_path, caps
         cache_path,
         post=post,
         sleep=lambda _: None,
-        environ={"SARVAM_API_KEY": secret},
+        environ=budget_environ(secret),
         progress=print,
+        get=health_get,
     )
 
     serialized = cache_path.read_text(encoding="utf-8")
@@ -306,7 +340,8 @@ def test_invalid_schema_is_cached_safely_then_retried(tmp_path):
         cache_path,
         post=post,
         sleep=lambda _: None,
-        environ={"SARVAM_API_KEY": "sk_FAKE_VALIDATION_12345678"},
+        environ=budget_environ("sk_FAKE_VALIDATION_12345678"),
+        get=health_get,
     )
 
     assert calls == 31
@@ -341,7 +376,8 @@ def test_stops_immediately_after_fourth_final_failure(tmp_path):
             cache_path,
             post=post,
             sleep=lambda _: None,
-            environ={"SARVAM_API_KEY": "sk_FAKE_FAILURE_12345678"},
+            environ=budget_environ("sk_FAKE_FAILURE_12345678"),
+            get=health_get,
         )
 
     cache = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -369,7 +405,8 @@ def test_manual_external_gate_change_does_not_invalidate_paid_cache(tmp_path):
         cache_path,
         post=post,
         sleep=lambda _: None,
-        environ={"SARVAM_API_KEY": "sk_FAKE_GATE_12345678"},
+        environ=budget_environ("sk_FAKE_GATE_12345678"),
+        get=health_get,
     )
     spec["external_data_confirmed_legal"] = True
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False))
@@ -381,3 +418,29 @@ def test_manual_external_gate_change_does_not_invalidate_paid_cache(tmp_path):
     )
     assert calls == 30
     assert second["_meta"]["spec_sha256"] == first["_meta"]["spec_sha256"]
+
+
+def test_prior_collector_refuses_nonlocal_or_wrong_profile_transport(tmp_path: Path):
+    spec_path = write_spec(tmp_path)
+    with pytest.raises(priors.SarvamAuthenticationError, match="localhost"):
+        priors.collect_priors(
+            spec_path,
+            tmp_path / "external.json",
+            post=lambda *_args, **_kwargs: pytest.fail("must stop before request"),
+            environ={
+                "LLM_BASE_URL": "https://api.sarvam.ai/v1",
+                "LLM_API_KEY": "local-only",
+                "LLM_BUDGET_PROFILE_ID": priors.BUDGET_PROFILE_ID,
+            },
+        )
+    with pytest.raises(priors.SarvamAuthenticationError, match="matching"):
+        priors.collect_priors(
+            spec_path,
+            tmp_path / "wrong-profile.json",
+            post=lambda *_args, **_kwargs: pytest.fail("must stop before request"),
+            environ={
+                "LLM_BASE_URL": LOCAL_BASE,
+                "LLM_API_KEY": "local-only",
+                "LLM_BUDGET_PROFILE_ID": "different-profile",
+            },
+        )

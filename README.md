@@ -109,13 +109,21 @@ PILOT_DRY_RUN=1 scripts/launch_grid.sh primary
 
 The rotated key is stored outside the repository in the owner-only
 `/home/mohanganesh/aibuildai/.env`. Never source that file as shell code. The strict parser injects
-only the selected key into the child and removes other known credentials:
+only the selected key into the budget-forwarder child and removes other known credentials. Priors
+then receive only a temporary localhost credential:
 
 ```bash
-.venv/bin/python scripts/run_with_private_env.py \
+SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES \
+  .venv/bin/python scripts/run_with_private_env.py \
   --env-file /home/mohanganesh/aibuildai/.env \
   --allow SARVAM_API_KEY --require SARVAM_API_KEY -- \
-  .venv/bin/python src/priors_sarvam.py --spec configs/grid_spec_spooky.yaml
+  scripts/start_aibuildai_gateway.sh sarvam-spooky-priors-v1 35 19 300
+source gateway/runtime/data-agent.env
+.venv/bin/python src/priors_sarvam.py \
+  --spec configs/grid_spec_spooky.yaml \
+  --profile-id sarvam-spooky-priors-v1
+scripts/stop_aibuildai_gateway.sh
+unset LLM_BASE_URL LLM_API_KEY LLM_MODEL LLM_BUDGET_PROFILE_ID
 ```
 
 Priors are collected before measured outcomes. The cache records a frozen prompt hash, status,
@@ -164,10 +172,13 @@ no raw HTTP body, and refuses to retry an incomplete/invalid attempt under the s
 
 The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
 unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat
-completions, forces `reasoning_effort: null`, clamps output tokens to the frozen profile ceiling, and durably reserves the full 128K
+completions, forces `reasoning_effort: null`, clamps output tokens to the frozen profile ceiling, and
+durably reserves the full 128K
 context plus output ceiling before network I/O. Failed or usage-less attempts retain that worst-case
 charge. Its ledger stores only hashes, status, token counts, and nano-rupee accounting—not prompts,
-responses, headers, tools, or credentials. The 104-package gateway freeze is
+responses, headers, tools, or credentials. The exact live-profile allowlist in
+`configs/sarvam_budget_profiles.json` enforces both group ceilings and the pilot-wide ₹100 ceiling
+under one OS lock; unlisted or mutated live profiles cannot start. The 104-package gateway freeze is
 `gateway/remote-pip-freeze.txt` (SHA-256
 `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`).
 

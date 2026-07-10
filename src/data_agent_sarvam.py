@@ -292,6 +292,38 @@ def _endpoint(base_url: str) -> str:
     return base_url.rstrip("/") + suffix
 
 
+def _budget_health(
+    base_url: str,
+    profile_id: str,
+    get: Callable[..., Any],
+) -> str | None:
+    parsed = urlparse(base_url.rstrip("/"))
+    health_url = f"{parsed.scheme}://{parsed.netloc}/health"
+    try:
+        response = get(health_url, timeout=2)
+        status = int(getattr(response, "status_code", 0))
+        payload = response.json()
+    except (requests.RequestException, TypeError, ValueError) as exc:
+        raise DataAgentError("data-agent budget health check failed") from exc
+    if (
+        status != 200
+        or not isinstance(payload, dict)
+        or payload.get("profile_id") != profile_id
+    ):
+        raise DataAgentError("running data-agent budget profile does not match")
+    pilot = payload.get("pilot_budget")
+    if pilot is None:
+        return None
+    config_sha = pilot.get("config_sha256") if isinstance(pilot, dict) else None
+    if (
+        not isinstance(config_sha, str)
+        or len(config_sha) != 64
+        or any(character not in "0123456789abcdef" for character in config_sha)
+    ):
+        raise DataAgentError("data-agent pilot-budget health metadata is invalid")
+    return config_sha
+
+
 def collect_loader_plan(
     spec_path: Path,
     algorithm_sha256: str,
@@ -302,6 +334,7 @@ def collect_loader_plan(
     *,
     environ: Mapping[str, str] | None = None,
     post: Callable[..., Any] | None = None,
+    get: Callable[..., Any] | None = None,
 ) -> dict[str, Any]:
     if len(algorithm_sha256) != 64 or any(c not in "0123456789abcdef" for c in algorithm_sha256):
         raise DataAgentError("algorithm SHA-256 must be lowercase hexadecimal")
@@ -318,11 +351,17 @@ def collect_loader_plan(
     }
     environ = os.environ if environ is None else environ
     post = requests.post if post is None else post
+    get = requests.get if get is None else get
     base_url = environ.get("DATA_AGENT_BASE_URL", "")
     local_key = environ.get("DATA_AGENT_API_KEY", "")
-    if not base_url or not local_key:
-        raise DataAgentError("DATA_AGENT_BASE_URL and DATA_AGENT_API_KEY are required")
+    active_profile = environ.get("DATA_AGENT_BUDGET_PROFILE_ID", "")
+    if not base_url or not local_key or active_profile != profile_id:
+        raise DataAgentError(
+            "matching localhost data-agent budget profile environment is required"
+        )
     endpoint = _endpoint(base_url)
+    pilot_budget_config_sha256 = _budget_health(base_url, profile_id, get)
+    expected["pilot_budget_config_sha256"] = pilot_budget_config_sha256
     with file_lock(cache_path.with_suffix(cache_path.suffix + ".lock")):
         if cache_path.exists():
             cache = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -398,6 +437,7 @@ def collect_loader_plan(
             "selection_sha256": sha256_json(plan),
             "prompt_template_sha256": PROMPT_TEMPLATE_SHA256,
             "request_sha256": expected["request_sha256"],
+            "pilot_budget_config_sha256": pilot_budget_config_sha256,
             "usage": _safe_usage(payload),
             **report,
         }

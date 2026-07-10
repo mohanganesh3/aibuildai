@@ -1,0 +1,67 @@
+{
+  "global_max_inr": "100",
+  "groups": {
+    "aibuildai_candidate": {
+      "max_inr": "21"
+    },
+    "datamaster_insults": {
+      "max_inr": "20"
+    },
+    "datamaster_spooky": {
+      "max_inr": "20"
+    },
+    "score_matrix_priors": {
+      "max_inr": "19"
+    },
+    "unified_live": {
+      "max_inr": "15"
+    }
+  },
+  "pilot_id": "aibuildai-datamaster-pilot-v1",
+  "profiles": {
+    "aibuildai-v1-spooky-candidate-v1": {
+      "context_window_tokens": 131072,
+      "group": "aibuildai_candidate",
+      "max_attempts": 35,
+      "max_completion_tokens": 4096,
+      "max_inr": "21"
+    },
+    "datamaster-insults-tree-v1": {
+      "context_window_tokens": 131072,
+      "group": "datamaster_insults",
+      "max_attempts": 35,
+      "max_completion_tokens": 2800,
+      "max_inr": "20"
+    },
+    "datamaster-spooky-loader-v1": {
+      "context_window_tokens": 131072,
+      "group": "datamaster_spooky",
+      "max_attempts": 1,
+      "max_completion_tokens": 500,
+      "max_inr": "1"
+    },
+    "datamaster-spooky-tree-v1": {
+      "context_window_tokens": 131072,
+      "group": "datamaster_spooky",
+      "max_attempts": 33,
+      "max_completion_tokens": 3000,
+      "max_inr": "19"
+    },
+    "sarvam-spooky-priors-v1": {
+      "context_window_tokens": 131072,
+      "group": "score_matrix_priors",
+      "max_attempts": 35,
+      "max_completion_tokens": 300,
+      "max_inr": "19"
+    },
+    "unified-live-spooky-v1": {
+      "context_window_tokens": 131072,
+      "group": "unified_live",
+      "max_attempts": 25,
+      "max_completion_tokens": 2000,
+      "max_inr": "15"
+    }
+  },
+  "schema_version": 1,
+  "unallocated_contingency_inr": "5"
+}

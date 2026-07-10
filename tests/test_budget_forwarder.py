@@ -12,9 +12,11 @@ import pytest
 
 from gateway.budget_forwarder import (
     NANO_RUPEES_PER_RUPEE,
+    BudgetError,
     BudgetLedger,
     BudgetProfile,
     LedgerError,
+    PilotBudgetGuard,
     build_server as build_budget_server,
     usage_cost_nano,
 )
@@ -99,6 +101,20 @@ def test_reported_usage_cost_uses_cached_discount():
     )
     assert charged == 15 * 4_000 + 5 * 2_500 + 4 * 16_000
     assert normalized["cached_prompt_tokens"] == 5
+
+
+def test_reported_usage_cannot_exceed_reserved_token_bounds():
+    frozen = profile(context_window_tokens=20, max_completion_tokens=8)
+    with pytest.raises(LedgerError, match="prompt tokens exceed"):
+        usage_cost_nano(
+            {"prompt_tokens": 21, "completion_tokens": 1},
+            frozen,
+        )
+    with pytest.raises(LedgerError, match="completion tokens exceed"):
+        usage_cost_nano(
+            {"prompt_tokens": 20, "completion_tokens": 9},
+            frozen,
+        )
 
 
 def test_nonstream_is_metered_and_ledger_redacts_payload(tmp_path: Path):
@@ -282,3 +298,102 @@ def test_existing_ledger_refuses_profile_mutation(tmp_path: Path):
     BudgetLedger(path, profile())
     with pytest.raises(LedgerError, match="frozen budget profile"):
         BudgetLedger(path, profile(max_attempts=5))
+
+
+def write_pilot_policy(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "pilot_id": "unit-pilot",
+                "global_max_inr": "0.0005",
+                "unallocated_contingency_inr": "0.0001",
+                "groups": {"group": {"max_inr": "0.0004"}},
+                "profiles": {
+                    "p1": {
+                        "group": "group",
+                        "max_attempts": 1,
+                        "max_inr": "0.0002",
+                        "max_completion_tokens": 10,
+                        "context_window_tokens": 10,
+                    },
+                    "p2": {
+                        "group": "group",
+                        "max_attempts": 1,
+                        "max_inr": "0.0002",
+                        "max_completion_tokens": 10,
+                        "context_window_tokens": 10,
+                    },
+                },
+            }
+        )
+    )
+
+
+def tiny_profile(profile_id: str, **changes: object) -> BudgetProfile:
+    values: dict[str, object] = {
+        "profile_id": profile_id,
+        "max_attempts": 1,
+        "max_nano_inr": 200_000,
+        "max_completion_tokens": 10,
+        "context_window_tokens": 10,
+    }
+    values.update(changes)
+    return BudgetProfile(**values)  # type: ignore[arg-type]
+
+
+def test_pilot_guard_aggregates_exact_allowed_profiles_under_one_lock(tmp_path: Path):
+    config = tmp_path / "policy.json"
+    ledgers = tmp_path / "ledgers"
+    write_pilot_policy(config)
+    first_profile = tiny_profile("p1")
+    second_profile = tiny_profile("p2")
+    first_ledger = BudgetLedger(ledgers / "p1.json", first_profile)
+    second_ledger = BudgetLedger(ledgers / "p2.json", second_profile)
+    first_guard = PilotBudgetGuard(config, ledgers, first_profile)
+    second_guard = PilotBudgetGuard(config, ledgers, second_profile)
+
+    first_guard.reserve(first_ledger, "a" * 64)
+    first_summary = first_guard.summary()
+    assert first_summary["committed_inr"] == "0.000200000"
+    assert first_summary["global_max_inr"] == "0.000500000"
+    assert first_summary["groups"]["group"]["committed_inr"] == "0.000200000"
+    second_guard.reserve(second_ledger, "b" * 64)
+    second_summary = second_guard.summary()
+    assert second_summary["committed_inr"] == "0.000400000"
+    assert second_summary["profiles"] == {
+        "p1": "0.000200000",
+        "p2": "0.000200000",
+    }
+    with pytest.raises(BudgetError, match="pilot-wide"):
+        first_guard.reserve(first_ledger, "c" * 64)
+
+
+def test_pilot_guard_refuses_unknown_or_mutated_live_profiles(tmp_path: Path):
+    config = tmp_path / "policy.json"
+    ledgers = tmp_path / "ledgers"
+    write_pilot_policy(config)
+    with pytest.raises(LedgerError, match="not present"):
+        PilotBudgetGuard(config, ledgers, tiny_profile("unknown"))
+    with pytest.raises(LedgerError, match="differs"):
+        PilotBudgetGuard(
+            config,
+            ledgers,
+            tiny_profile("p1", max_completion_tokens=9),
+        )
+
+
+def test_committed_real_policy_has_exact_100_inr_global_ceiling(tmp_path: Path):
+    project = Path(__file__).resolve().parents[1]
+    config = project / "configs" / "sarvam_budget_profiles.json"
+    frozen = BudgetProfile(
+        profile_id="aibuildai-v1-spooky-candidate-v1",
+        max_attempts=35,
+        max_nano_inr=21 * NANO_RUPEES_PER_RUPEE,
+        max_completion_tokens=4096,
+    )
+    guard = PilotBudgetGuard(config, tmp_path / "ledgers", frozen)
+    summary = guard.summary()
+    assert summary["global_max_inr"] == "100.000000000"
+    assert summary["unallocated_contingency_inr"] == "5.000000000"
+    assert summary["committed_inr"] == "0.000000000"
