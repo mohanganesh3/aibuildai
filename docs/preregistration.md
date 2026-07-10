@@ -82,6 +82,10 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
 - Pilot-wide budget-profile registry SHA-256:
   `5bf27b2fa2dd8485bc1456b7de9189f6f00c35456c5f30698f9a9bb426641212`.
+- Sarvam chat transport-contract SHA-256:
+  `7b9021c6d95799076345ee566ee2fb57a5dc77b9ce5e18b7c2d17f147f48235a`.
+- Sarvam source OpenAPI retrieval SHA-256:
+  `b5a28d65b60aa202e8bbafc6b0a6c04c29c77185315c2a68db2c75ac14574841`.
 - Unified scheduler default configuration SHA-256:
   `b0785cf6388cee50a89160a17c434d7c6f9af5827773ad7322fa00af74dcc3da`.
 - DataMaster reference-contract evidence SHA-256:
@@ -89,6 +93,18 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, after two live transport rejections but before any successful AIBuildAI model output,
+  accepted candidate, or canonical model cell: the initial AIBuildAI run sent two LiteLLM-translated
+  requests that Sarvam rejected with HTTP 400. Both the product manifest and durable ledger prove
+  zero provider usage, zero manager input/output tokens, and zero candidate. A zero-cost exact mock
+  replay plus the official Sarvam OpenAPI schema identified two transport-only mismatches: text-block
+  arrays where Sarvam requires string message content, and the undocumented `stream_options` field.
+  Froze a content-preserving text-only flattening rule and removal of that single field; unsupported
+  content/fields now fail before reservation. A used profile may resume only when the exact parent
+  manifest and ledger contain exclusively HTTP-400 `upstream_error` entries with no usage. The two
+  conservative worst-case charges remain in the pilot ledger. This infrastructure correction changes
+  no prompt, model, candidate count, scientific outcome, budget cap, or evaluation rule and cannot be
+  invoked after any model output.
 - 2026-07-10, after frozen configuration-only priors but before any model cell: 30/30 real Sarvam
   priors completed on their first attempt. Three nonbaseline records returned a schema-valid zero
   expected cost; all five deterministic D0 records are also zero by definition. Froze one outcome-

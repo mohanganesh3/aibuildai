@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "source": {
+    "retrieved_on": "2026-07-11",
+    "sha256": "b5a28d65b60aa202e8bbafc6b0a6c04c29c77185315c2a68db2c75ac14574841",
+    "url": "https://docs.sarvam.ai/openapi.json"
+  },
+  "endpoint": "/v1/chat/completions",
+  "model": "sarvam-105b",
+  "provider_request_fields": [
+    "frequency_penalty",
+    "max_tokens",
+    "messages",
+    "model",
+    "n",
+    "presence_penalty",
+    "reasoning_effort",
+    "response_format",
+    "seed",
+    "stop",
+    "stream",
+    "temperature",
+    "tool_choice",
+    "tools",
+    "top_p",
+    "wiki_grounding"
+  ],
+  "message_fields": {
+    "assistant": [
+      "content",
+      "role",
+      "tool_calls"
+    ],
+    "system": [
+      "content",
+      "role"
+    ],
+    "tool": [
+      "content",
+      "role",
+      "tool_call_id"
+    ],
+    "user": [
+      "content",
+      "role"
+    ]
+  },
+  "content_contract": {
+    "assistant": "string_or_null",
+    "system": "string",
+    "tool": "string",
+    "user": "string"
+  },
+  "compatibility_transform": {
+    "anthropic_text_block_lists": {
+      "action": "join_text_blocks",
+      "delimiter": "\n\n",
+      "reject_non_text_blocks": true
+    },
+    "stream_options": {
+      "action": "remove",
+      "reason": "field_is_absent_from_provider_schema"
+    }
+  },
+  "fixed_options": {
+    "n": 1,
+    "reasoning_effort": null
+  }
+}

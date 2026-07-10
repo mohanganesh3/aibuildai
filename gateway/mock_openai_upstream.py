@@ -88,6 +88,66 @@ def response_payload(
     }
 
 
+def request_shape(body: dict[str, Any]) -> dict[str, Any]:
+    """Return a content-free summary for compatibility diagnostics.
+
+    Product prompts can contain dataset excerpts and local paths.  The mock log
+    therefore records only field names, primitive option values, and structural
+    types needed to diagnose provider-schema mismatches.
+    """
+
+    messages = body.get("messages") or []
+    tools = body.get("tools") or []
+    return {
+        "top_level_keys": sorted(body),
+        "primitive_options": {
+            key: body.get(key)
+            for key in (
+                "frequency_penalty",
+                "max_tokens",
+                "n",
+                "parallel_tool_calls",
+                "presence_penalty",
+                "reasoning_effort",
+                "seed",
+                "stream",
+                "temperature",
+                "tool_choice",
+                "top_p",
+            )
+            if key in body and isinstance(body.get(key), (bool, int, float, str, type(None)))
+        },
+        "message_count": len(messages),
+        "message_roles": [
+            message.get("role") if isinstance(message, dict) else type(message).__name__
+            for message in messages
+        ],
+        "message_content_types": [
+            type(message.get("content")).__name__
+            if isinstance(message, dict)
+            else type(message).__name__
+            for message in messages
+        ],
+        "tool_count": len(tools),
+        "tool_top_level_keys": sorted(
+            {
+                key
+                for tool in tools
+                if isinstance(tool, dict)
+                for key in tool
+            }
+        ),
+        "function_keys": sorted(
+            {
+                key
+                for tool in tools
+                if isinstance(tool, dict) and isinstance(tool.get("function"), dict)
+                for key in tool["function"]
+            }
+        ),
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "PilotMockOpenAI/1"
 
@@ -133,6 +193,7 @@ class Handler(BaseHTTPRequestHandler):
                         str(tool.get("function", {}).get("name", ""))[:100]
                         for tool in (body.get("tools") or [])[:100]
                     ],
+                    "request_shape": request_shape(body),
                 },
                 sort_keys=True,
             ),

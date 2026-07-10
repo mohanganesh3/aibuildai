@@ -17,7 +17,10 @@ from gateway.budget_forwarder import (
     BudgetProfile,
     LedgerError,
     PilotBudgetGuard,
+    SARVAM_MESSAGE_FIELDS,
+    SARVAM_REQUEST_FIELDS,
     build_server as build_budget_server,
+    sanitize_request,
     usage_cost_nano,
 )
 from gateway.mock_openai_upstream import build_server as build_mock_server
@@ -114,6 +117,64 @@ def test_reported_usage_cannot_exceed_reserved_token_bounds():
         usage_cost_nano(
             {"prompt_tokens": 20, "completion_tokens": 9},
             frozen,
+        )
+
+
+def test_frozen_sarvam_transport_contract_matches_runtime_allowlist():
+    contract = json.loads(
+        (Path(__file__).parents[1] / "configs/sarvam_chat_transport_contract.json").read_text()
+    )
+    assert set(contract["provider_request_fields"]) == SARVAM_REQUEST_FIELDS
+    assert {
+        role: set(fields) for role, fields in contract["message_fields"].items()
+    } == SARVAM_MESSAGE_FIELDS
+
+
+def test_sarvam_transport_normalizes_anthropic_text_blocks_and_stream_options():
+    sanitized, adjustments = sanitize_request(
+        {
+            "model": "sarvam-105b",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": [{"type": "text", "text": "system"}],
+                },
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "first"},
+                        {"type": "text", "text": "second"},
+                    ],
+                },
+            ],
+            "max_tokens": 32,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        },
+        profile(),
+    )
+
+    assert sanitized["messages"][0]["content"] == "system"
+    assert sanitized["messages"][1]["content"] == "first\n\nsecond"
+    assert "stream_options" not in sanitized
+    assert adjustments["stream_options"]["action"] == "removed"
+    assert adjustments["message_content"]["flattened_text_block_lists"] == 2
+
+
+def test_sarvam_transport_rejects_unsupported_content_without_reservation():
+    with pytest.raises(BudgetError, match="non-text content block"):
+        sanitize_request(
+            {
+                "model": "sarvam-105b",
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [{"type": "image_url", "image_url": "private"}],
+                    }
+                ],
+                "max_tokens": 32,
+            },
+            profile(),
         )
 
 

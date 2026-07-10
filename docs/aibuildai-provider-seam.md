@@ -90,3 +90,22 @@ all exact-profile ledgers before every reservation and enforces the group alloca
 100 global cap. An unlisted profile, a changed attempt/token/INR limit, or an incompatible ledger is
 rejected before upstream network I/O. The prior and DataMaster collectors receive only the local
 forwarder credential and verify the active profile ID.
+
+## Live transport correction
+
+The first live AIBuildAI V1.0.2 launch on 2026-07-10 produced two HTTP-400 upstream rejections and no
+provider usage, manager tokens, or candidate. An exact localhost replay showed LiteLLM's translated
+OpenAI payload used content-block arrays and `stream_options`. Sarvam's official OpenAPI snapshot at
+`https://docs.sarvam.ai/openapi.json` (retrieval SHA-256
+`b5a28d65b60aa202e8bbafc6b0a6c04c29c77185315c2a68db2c75ac14574841`) specifies string content
+for system/user/tool messages and contains no `stream_options` field.
+
+The forwarder now applies the minimal compatibility transform before reservation: text-only block
+lists are joined with two newlines, `stream_options` is removed, and all non-text content or fields
+outside the frozen provider schema are rejected locally. The tracked contract is
+`configs/sarvam_chat_transport_contract.json`; its SHA-256 is
+`7b9021c6d95799076345ee566ee2fb57a5dc77b9ce5e18b7c2d17f147f48235a`. A three-call mock replay
+confirmed documented field shapes for both the tool-free manager request and the 22-tool agent
+request. The product runner's infrastructure-resume path is fail-closed: it requires an exact parent
+manifest/ledger proving every prior call was an HTTP-400 upstream error with no usage, and refuses
+resume after any generated token or candidate.

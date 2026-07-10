@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import json
 
-from gateway.mock_openai_upstream import DATA_AGENT_PLAN, PRIOR_PLAN, response_payload
+from gateway.mock_openai_upstream import (
+    DATA_AGENT_PLAN,
+    PRIOR_PLAN,
+    request_shape,
+    response_payload,
+)
 
 
 def test_mock_upstream_text_and_tool_shapes():
@@ -38,3 +43,37 @@ def test_mock_upstream_text_and_tool_shapes():
     assert json.loads(prior["choices"][0]["message"]["content"])[
         "expected_cost_s"
     ] == 5.0
+
+
+def test_request_shape_diagnostic_excludes_prompt_content():
+    shape = request_shape(
+        {
+            "model": "sarvam-105b",
+            "messages": [{"role": "user", "content": "DO-NOT-LOG"}],
+            "max_tokens": 99,
+            "stream": True,
+            "tools": [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "read_file",
+                        "description": "DO-NOT-LOG",
+                        "parameters": {"type": "object"},
+                    },
+                }
+            ],
+        }
+    )
+
+    assert shape["top_level_keys"] == [
+        "max_tokens",
+        "messages",
+        "model",
+        "stream",
+        "tools",
+    ]
+    assert shape["primitive_options"] == {"max_tokens": 99, "stream": True}
+    assert shape["message_roles"] == ["user"]
+    assert shape["message_content_types"] == ["str"]
+    assert shape["function_keys"] == ["description", "name", "parameters"]
+    assert "DO-NOT-LOG" not in json.dumps(shape)

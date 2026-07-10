@@ -120,6 +120,76 @@ def safe_ledger_summary(ledger: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def validate_transport_resume(
+    manifest_path: Path,
+    ledger: dict[str, Any],
+    *,
+    profile_id: str,
+    binary_sha256: str,
+    instruction_sha256: str,
+    train_sha256: str,
+    test_sha256: str,
+) -> dict[str, Any]:
+    """Authorize only a no-output rerun after an infrastructure rejection."""
+
+    parent_path = manifest_path.resolve(strict=True)
+    parent = json.loads(parent_path.read_text(encoding="utf-8"))
+    expected = {
+        "gateway_profile_id": profile_id,
+        "aibuildai_binary_sha256": binary_sha256,
+        "instruction_sha256": instruction_sha256,
+        "source_train_sha256": train_sha256,
+        "source_test_sha256": test_sha256,
+    }
+    if any(parent.get(key) != value for key, value in expected.items()):
+        raise ProductRunError("transport-resume manifest does not match this frozen run")
+    if (
+        parent.get("state") != "completed_without_single_accepted_candidate"
+        or parent.get("accepted_candidates")
+        or parent.get("rejected_candidates")
+    ):
+        raise ProductRunError("transport resume requires a zero-candidate parent run")
+
+    entries = ledger.get("entries")
+    attempts = ledger.get("attempts_started")
+    parent_ledger = parent.get("gateway_ledger") or {}
+    if (
+        not isinstance(entries, list)
+        or not entries
+        or attempts != len(entries)
+        or parent_ledger.get("attempts_started") != attempts
+        or parent_ledger != safe_ledger_summary(ledger)
+    ):
+        raise ProductRunError("transport-resume ledger is not the exact parent ledger")
+    if any(
+        entry.get("status") != "upstream_error"
+        or entry.get("http_status") != 400
+        or entry.get("accounting") != "worst_case_upper_bound"
+        or entry.get("usage") is not None
+        for entry in entries
+    ):
+        raise ProductRunError("transport resume is forbidden after any model output")
+
+    manager = parent.get("manager_state") or {}
+    manager_cost = manager.get("manager_cost") or {}
+    if any(
+        manager_cost.get(key, 0) != 0
+        for key in (
+            "cache_creation_input_tokens",
+            "cache_read_input_tokens",
+            "input_tokens",
+            "output_tokens",
+        )
+    ):
+        raise ProductRunError("parent manager recorded model work; resume is forbidden")
+    return {
+        "reason": "provider_schema_transport_repair_after_zero_output_http_400",
+        "parent_manifest": str(parent_path),
+        "parent_manifest_sha256": sha256_file(parent_path),
+        "prior_failed_attempts": attempts,
+    }
+
+
 def newest_run_directory(playground: Path, task_name: str, started_at: float) -> Path | None:
     root = playground / "code" / task_name
     candidates = [
@@ -174,6 +244,17 @@ def main() -> int:
     parser.add_argument("--expected-max-attempts", type=int, default=35)
     parser.add_argument("--expected-max-inr", default="21")
     parser.add_argument("--expected-max-completion-tokens", type=int, default=4096)
+    parser.add_argument(
+        "--ledger-dir",
+        type=Path,
+        default=Path("gateway/ledger"),
+        help="budget-ledger directory (override only for an isolated mock replay)",
+    )
+    parser.add_argument(
+        "--resume-after-transport-failure",
+        type=Path,
+        help="prior no-output manifest required to resume a used live profile",
+    )
     parser.add_argument("--timeout-seconds", type=int, default=1300)
     parser.add_argument("--log", type=Path)
     parser.add_argument("--manifest", type=Path)
@@ -204,7 +285,7 @@ def main() -> int:
     if not isinstance(budget_health, dict) or budget_health.get("profile_id") != args.profile_id:
         raise ProductRunError("running budget-forwarder profile does not match this product run")
 
-    ledger_path = Path(f"gateway/ledger/{args.profile_id}.json")
+    ledger_path = args.ledger_dir / f"{args.profile_id}.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     profile = ledger.get("profile", {})
     expected_nano = int(Decimal(args.expected_max_inr) * 1_000_000_000)
@@ -217,8 +298,34 @@ def main() -> int:
     }
     if any(profile.get(key) != value for key, value in checks.items()):
         raise ProductRunError("budget ledger does not match the frozen product profile")
+    train_sha256 = sha256_file(train_path)
+    test_sha256 = sha256_file(test_path)
+    instruction_sha256 = sha256_file(instruction)
+    resume_metadata = None
     if ledger.get("attempts_started") != 0:
-        raise ProductRunError("product profile is not fresh; never silently replay a generation run")
+        if args.resume_after_transport_failure is None:
+            raise ProductRunError(
+                "product profile is not fresh; never silently replay a generation run"
+            )
+        resume_metadata = validate_transport_resume(
+            args.resume_after_transport_failure,
+            ledger,
+            profile_id=args.profile_id,
+            binary_sha256=args.binary_sha256,
+            instruction_sha256=instruction_sha256,
+            train_sha256=train_sha256,
+            test_sha256=test_sha256,
+        )
+        resume_metadata.update(
+            {
+                "gateway_code_sha256": sha256_file(Path("gateway/budget_forwarder.py")),
+                "transport_contract_sha256": sha256_file(
+                    Path("configs/sarvam_chat_transport_contract.json")
+                ),
+            }
+        )
+    elif args.resume_after_transport_failure is not None:
+        raise ProductRunError("a fresh profile must not claim an infrastructure resume")
 
     args.playground_dir.mkdir(parents=True, exist_ok=True)
     evidence_dir = Path("out/product_runs")
@@ -261,14 +368,17 @@ def main() -> int:
         "aibuildai_version": version,
         "aibuildai_binary_sha256": args.binary_sha256,
         "aibuildai_archive_sha256": EXPECTED_ARCHIVE_SHA256,
-        "instruction_sha256": sha256_file(instruction),
-        "source_train_sha256": sha256_file(train_path),
-        "source_test_sha256": sha256_file(test_path),
+        "instruction_sha256": instruction_sha256,
+        "source_train_sha256": train_sha256,
+        "source_test_sha256": test_sha256,
         "gateway_profile_id": args.profile_id,
+        "gateway_ledger_path": str(ledger_path),
         "model_alias": MODEL_ALIAS,
         "command_without_credentials": safe_command,
         "log_path": str(log_path),
     }
+    if resume_metadata is not None:
+        pre_manifest["infrastructure_resume"] = resume_metadata
     atomic_write_json(manifest_path, pre_manifest)
     environment = dict(os.environ)
     environment.update({"CI": "1", "NO_COLOR": "1", "TERM": "dumb"})

@@ -36,6 +36,30 @@ PRICING_CHECKED_ON = "2026-07-10"
 MODEL = "sarvam-105b"
 CHAT_PATH = "/v1/chat/completions"
 MAX_RESPONSE_BYTES = 64 * 1024 * 1024
+SARVAM_REQUEST_FIELDS = {
+    "frequency_penalty",
+    "max_tokens",
+    "messages",
+    "model",
+    "n",
+    "presence_penalty",
+    "reasoning_effort",
+    "response_format",
+    "seed",
+    "stop",
+    "stream",
+    "temperature",
+    "tool_choice",
+    "tools",
+    "top_p",
+    "wiki_grounding",
+}
+SARVAM_MESSAGE_FIELDS = {
+    "assistant": {"role", "content", "tool_calls"},
+    "system": {"role", "content"},
+    "tool": {"role", "content", "tool_call_id"},
+    "user": {"role", "content"},
+}
 
 
 class BudgetError(RuntimeError):
@@ -540,11 +564,82 @@ class PilotBudgetGuard:
         }
 
 
+def _flatten_text_content(content: Any, role: str) -> tuple[str | None, bool]:
+    if isinstance(content, str):
+        return content, False
+    if content is None and role == "assistant":
+        return None, False
+    if not isinstance(content, list):
+        raise BudgetError(f"{role} message content is not supported by Sarvam")
+
+    parts: list[str] = []
+    for block in content:
+        if isinstance(block, str):
+            parts.append(block)
+        elif (
+            isinstance(block, dict)
+            and block.get("type") == "text"
+            and isinstance(block.get("text"), str)
+        ):
+            parts.append(block["text"])
+        else:
+            raise BudgetError(
+                f"{role} message contains a non-text content block unsupported by Sarvam"
+            )
+    flattened = "\n\n".join(parts)
+    if role != "assistant" and not flattened:
+        raise BudgetError(f"{role} message content cannot be empty")
+    return flattened, True
+
+
+def _normalize_messages(messages: list[Any]) -> tuple[list[dict[str, Any]], int]:
+    normalized: list[dict[str, Any]] = []
+    flattened_count = 0
+    for position, raw in enumerate(messages):
+        if not isinstance(raw, dict):
+            raise BudgetError(f"message {position} must be an object")
+        role = raw.get("role")
+        if role not in SARVAM_MESSAGE_FIELDS:
+            raise BudgetError(f"message {position} has an unsupported role")
+        unknown = set(raw) - SARVAM_MESSAGE_FIELDS[role]
+        if unknown:
+            raise BudgetError(
+                f"{role} message has fields outside the frozen Sarvam schema: "
+                + ", ".join(sorted(unknown))
+            )
+        message = dict(raw)
+        content, flattened = _flatten_text_content(message.get("content"), role)
+        message["content"] = content
+        flattened_count += int(flattened)
+        if role == "tool" and not isinstance(message.get("tool_call_id"), str):
+            raise BudgetError("tool message requires a string tool_call_id")
+        if role == "assistant" and content is None and not isinstance(
+            message.get("tool_calls"), list
+        ):
+            raise BudgetError("assistant message requires content or tool_calls")
+        normalized.append(message)
+    return normalized, flattened_count
+
+
 def sanitize_request(
     body: dict[str, Any], profile: BudgetProfile
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     if not isinstance(body.get("messages"), list) or not body["messages"]:
         raise BudgetError("messages must be a non-empty list")
+
+    adjustments: dict[str, Any] = {}
+    if "stream_options" in body:
+        body.pop("stream_options")
+        adjustments["stream_options"] = {
+            "action": "removed",
+            "reason": "outside_frozen_sarvam_schema",
+        }
+    body["messages"], flattened_count = _normalize_messages(body["messages"])
+    if flattened_count:
+        adjustments["message_content"] = {
+            "flattened_text_block_lists": flattened_count,
+            "reason": "Sarvam_requires_string_message_content",
+        }
 
     model = body.get("model", MODEL)
     if model != MODEL:
@@ -555,7 +650,6 @@ def sanitize_request(
         raise BudgetError("only one completion per request is permitted")
     body["n"] = 1
 
-    adjustments: dict[str, Any] = {}
     requested_max = body.get("max_tokens", body.get("max_completion_tokens"))
     if requested_max is None:
         requested_max = profile.max_completion_tokens
@@ -570,6 +664,13 @@ def sanitize_request(
         }
     body["max_tokens"] = forwarded_max
     body.pop("max_completion_tokens", None)
+
+    unknown_request_fields = set(body) - SARVAM_REQUEST_FIELDS
+    if unknown_request_fields:
+        raise BudgetError(
+            "request fields outside the frozen Sarvam schema: "
+            + ", ".join(sorted(unknown_request_fields))
+        )
 
     # Sarvam enables billable reasoning by default. The experiment freezes it off.
     body["reasoning_effort"] = None
