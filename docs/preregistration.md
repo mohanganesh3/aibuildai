@@ -49,6 +49,10 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Data-agent profile `datamaster-spooky-loader-v1`: one upstream attempt, 500 output tokens, INR 1
   worst-case reservation. Sarvam sees task/configuration and candidate hash but no measured outcome;
   it selects one trusted training-only catalog operation. Invalid output is not retried.
+- Released-tree profile `datamaster-spooky-tree-v1`: outer safety ceiling 33 attempts, 3,000 output
+  tokens, INR 19. The compatibility runner executes exactly the two released UCT-selected red/black
+  nodes, one call each, at 1,200 requested tokens and zero retries. Red can only abstain while the
+  external gate is closed; black uses the same trusted in-place catalog.
 - Exact product comparison: before is the accepted AIBuildAI algorithm hash on D0; after keeps that
   hash fixed and reports D1, D3, the pre-outcome Sarvam/DataMaster-style edge, and the predeclared
   D0/D1/D3 probability ensemble. No empirical best-column relabeling is permitted. If AIBuildAI
@@ -88,6 +92,10 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `63509299150d3cfd03a88c892e7925a942c719e19761123cce72ecbf8528a6d9`.
 - One-shot DataMaster/Sarvam loader SHA-256: `NONE` (invalid structured response; no retry).
 - Bounded released-tree compatibility loader SHA-256: `PENDING`.
+- Released-tree compatibility runner SHA-256:
+  `9b8284fe0e009b1caaf28783ea62c855577a7a6ac8cfc0d5b95bda1719c0385d`.
+- Released DataMaster UCT SHA-256:
+  `5242133026cf5e407d5a29c2a5ed7649d5bc47406f1684954d856364152bd123`.
 - Gateway package freeze SHA-256:
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
 - Initial pilot-wide budget-profile registry SHA-256:

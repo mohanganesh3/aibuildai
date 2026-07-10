@@ -193,6 +193,31 @@ That profile has now been consumed by an invalid structured response and must no
 failure cache and ledger are retained. The bounded released-tree compatibility run uses its separate
 predeclared profile and does not overwrite this result.
 
+The released-tree compatibility path loads the pinned DataMaster UCT implementation and performs one
+gated red-node decision plus one trusted black-node decision:
+
+```bash
+SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES \
+  .venv/bin/python scripts/run_with_private_env.py \
+  --env-file /home/mohanganesh/aibuildai/.env \
+  --allow SARVAM_API_KEY --require SARVAM_API_KEY -- \
+  scripts/start_aibuildai_gateway.sh datamaster-spooky-tree-v1 33 19 3000
+source gateway/runtime/data-agent.env
+.venv/bin/python src/datamaster_tree_bridge.py \
+  --reference-dir references/DataMaster \
+  --spec configs/grid_spec_spooky.yaml \
+  --algorithm-sha256 928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591 \
+  --profile-id datamaster-spooky-tree-v1 \
+  --cache out/integration/datamaster-spooky-tree-v1.cache.json \
+  --plugin-out artifacts/frozen/datamaster_tree_black_loader.py \
+  --manifest-out artifacts/frozen/datamaster_tree_black_loader.manifest.json
+scripts/stop_aibuildai_gateway.sh
+unset DATA_AGENT_API_KEY DATA_AGENT_BASE_URL
+```
+
+The executable protocol is two calls with no retry; the larger profile limit is only an outer
+fail-closed ceiling. See `docs/datamaster-tree-compatibility-protocol.md` for the claim boundary.
+
 The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
 unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat
 completions, forces `reasoning_effort: null`, clamps output tokens to the frozen profile ceiling, and
