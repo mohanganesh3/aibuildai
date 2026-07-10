@@ -1054,6 +1054,23 @@ def validate_saved_cell(
                 )
 
 
+def cell_component_hashes(
+    row_cfg: dict[str, Any], col_cfg: dict[str, Any]
+) -> dict[str, str]:
+    hashes: dict[str, str] = {}
+    row_kind = row_cfg.get("kind")
+    if row_kind in {"aibuildai_plugin", "algorithm_plugin"}:
+        role = (
+            "aibuildai_algorithm"
+            if row_kind == "aibuildai_plugin"
+            else "controlled_bridge_algorithm"
+        )
+        hashes[role] = str(row_cfg["params"]["sha256"])
+    if col_cfg.get("op") == "datamaster_loader_plugin":
+        hashes["datamaster_loader"] = str(col_cfg["sha256"])
+    return hashes
+
+
 def aggregate_results(spec: dict[str, Any], spec_hash: str) -> pd.DataFrame:
     task = str(spec["task"])
     cells_dir = Path(f"out/{task}_cells")
@@ -1109,11 +1126,7 @@ def run_cell(
     user_start, system_start, _ = _rusage()
     row_cfg = spec["rows"][row]
     col_cfg = spec["columns"][col]
-    component_hashes: dict[str, str] = {}
-    if row_cfg["kind"] == "aibuildai_plugin":
-        component_hashes["aibuildai_algorithm"] = str(row_cfg["params"]["sha256"])
-    if col_cfg["op"] == "datamaster_loader_plugin":
-        component_hashes["datamaster_loader"] = str(col_cfg["sha256"])
+    component_hashes = cell_component_hashes(row_cfg, col_cfg)
 
     for fold in range(int(spec["n_folds"])):
         val_pos = manifest.loc[manifest["fold_id"] == fold, "position"].to_numpy(dtype=int)

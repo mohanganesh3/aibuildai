@@ -142,6 +142,22 @@ def test_scientific_hash_excludes_only_manual_gate_and_runner_hash_is_pinned(tmp
     assert len(run_grid.runner_implementation_hash()) == 64
 
 
+def test_component_hashes_keep_controlled_bridge_separate_from_aibuildai():
+    controlled = run_grid.cell_component_hashes(
+        {"kind": "algorithm_plugin", "params": {"sha256": "a" * 64}},
+        {"op": "datamaster_loader_plugin", "sha256": "b" * 64},
+    )
+    assert controlled == {
+        "controlled_bridge_algorithm": "a" * 64,
+        "datamaster_loader": "b" * 64,
+    }
+    aibuildai = run_grid.cell_component_hashes(
+        {"kind": "aibuildai_plugin", "params": {"sha256": "c" * 64}},
+        {"op": "none"},
+    )
+    assert aibuildai == {"aibuildai_algorithm": "c" * 64}
+
+
 def test_partial_null_id_and_null_test_text_are_rejected(tmp_path):
     spec, _ = write_tiny_sources(tmp_path)
     train_path = Path(spec["data_dir"]) / "train.csv"
