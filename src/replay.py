@@ -105,6 +105,37 @@ def scoped_columns(spec: Mapping[str, Any], scope: str) -> tuple[str, ...]:
     return selected
 
 
+def validate_prior_cache(
+    priors: Mapping[str, Any],
+    rows: Sequence[str],
+    columns: Sequence[str],
+    baseline_col: str,
+    scientific_spec_sha256: str,
+) -> None:
+    meta = priors.get("_meta") if isinstance(priors, Mapping) else None
+    if not isinstance(meta, Mapping):
+        raise ValueError("Sarvam prior cache is missing protocol metadata")
+    if meta.get("spec_sha256") != scientific_spec_sha256:
+        raise ValueError("Sarvam prior cache does not match the scientific grid spec")
+    expected = {
+        f"{row}__{column}"
+        for row in rows
+        for column in columns
+        if column != baseline_col
+    }
+    missing = sorted(expected.difference(priors))
+    if missing:
+        raise ValueError(f"Sarvam prior cache is incomplete for replay: {missing[:5]}")
+    invalid = []
+    for key in sorted(expected):
+        record = priors[key]
+        state = record.get("status", {}).get("state") if isinstance(record, Mapping) else None
+        if state not in {"ok", "failed"}:
+            invalid.append((key, state))
+    if invalid:
+        raise ValueError(f"Sarvam prior cache has unfinalized entries: {invalid[:5]}")
+
+
 def _canonical_policy(name: str) -> str:
     canonical = POLICY_ALIASES.get(name, name)
     if canonical not in POLICIES:
@@ -1217,6 +1248,11 @@ def main() -> None:
     parser.add_argument("--mean-only", action="store_true")
     parser.add_argument("--allow-wall-cost-fallback", action="store_true")
     parser.add_argument(
+        "--allow-missing-priors",
+        action="store_true",
+        help="synthetic rehearsal only: explicitly replace absent Sarvam priors with neutral values",
+    )
+    parser.add_argument(
         "--column-scope",
         choices=["primary", "all"],
         default="primary",
@@ -1255,9 +1291,25 @@ def main() -> None:
         replay_spec,
         allow_wall_cost_fallback=args.allow_wall_cost_fallback,
     )
-    priors: Mapping[str, Any] = (
-        json.loads(priors_path.read_text()) if priors_path.exists() else {}
-    )
+    if priors_path.exists():
+        priors: Mapping[str, Any] = json.loads(priors_path.read_text())
+        from priors_sarvam import _sha256_json, _scientific_spec
+
+        validate_prior_cache(
+            priors,
+            grid.rows,
+            grid.columns,
+            str(spec.get("baseline_column", BASELINE_COL)),
+            _sha256_json(_scientific_spec(spec)),
+        )
+        priors_status = "frozen_cache_validated"
+    elif args.allow_missing_priors:
+        priors = {}
+        priors_status = "explicit_neutral_synthetic_rehearsal"
+    else:
+        raise FileNotFoundError(
+            f"missing frozen Sarvam prior cache {priors_path}; collect priors before replay"
+        )
     replay = replay_grid(
         grid,
         priors,
@@ -1277,6 +1329,7 @@ def main() -> None:
         "columns": list(selected_columns),
         "results_path": str(results_path),
         "priors_path": str(priors_path),
+        "priors_status": priors_status,
         "n_sim_per_policy_mode": args.n_sim,
         "policies": list(POLICIES),
         "initialization": "all rows at D0 plus all columns on anchor (A + D - 1)",

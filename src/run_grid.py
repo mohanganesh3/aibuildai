@@ -861,8 +861,29 @@ def validate_oof(oof: np.ndarray, n_rows: int, n_classes: int) -> None:
         raise RuntimeError("OOF contains NaN/Inf")
     if (oof < -1e-7).any() or (oof > 1 + 1e-7).any():
         raise RuntimeError("OOF probabilities out of range")
-    if not np.allclose(oof.sum(axis=1), 1.0, atol=1e-5):
+    if not np.allclose(oof.sum(axis=1), 1.0, rtol=0.0, atol=1e-12):
         raise RuntimeError("OOF probability rows do not sum to one")
+
+
+def normalize_probabilities(prediction: np.ndarray, n_classes: int) -> np.ndarray:
+    values = np.asarray(prediction, dtype=np.float64)
+    if values.ndim != 2 or values.shape[1] != n_classes:
+        raise RuntimeError(
+            f"prediction shape {values.shape} is incompatible with {n_classes} classes"
+        )
+    if not np.isfinite(values).all() or (values < -1e-12).any():
+        raise RuntimeError("model emitted invalid probability values")
+    values = np.clip(values, 0.0, None)
+    totals = values.sum(axis=1, keepdims=True)
+    if (totals <= 0.0).any():
+        raise RuntimeError("model emitted a zero-mass probability row")
+    values /= totals
+    # Remove float32-to-float64 row-sum drift that otherwise triggers strict
+    # scikit-learn warnings after assignment into the canonical OOF array.
+    residual = 1.0 - values.sum(axis=1)
+    maximum = values.argmax(axis=1)
+    values[np.arange(len(values)), maximum] += residual
+    return values
 
 
 def cell_paths(task: str, row: str, col: str, seed: int) -> dict[str, Path]:
@@ -1038,6 +1059,7 @@ def run_cell(
                 for idx, label_idx in enumerate(model_classes):
                     remapped[:, int(label_idx)] = pred[:, idx]
                 pred = remapped
+        pred = normalize_probabilities(pred, len(classes))
         model_user_end, model_system_end, _ = _rusage()
         model_wall_s += time.perf_counter() - model_wall_start
         model_cpu_s += (model_user_end - model_user_start) + (

@@ -316,3 +316,14 @@ def test_torch_runtime_configuration_is_idempotent_across_fold_calls():
     assert torch.get_num_threads() == 1
     assert np.allclose(first.sum(axis=1), 1.0)
     assert np.allclose(second.sum(axis=1), 1.0)
+
+
+def test_probability_normalization_removes_float32_row_sum_drift():
+    raw = np.asarray(
+        [[0.33333334, 0.33333334, 0.33333334], [0.1, 0.2, 0.70000005]],
+        dtype=np.float32,
+    )
+    normalized = run_grid.normalize_probabilities(raw, 3)
+    assert normalized.dtype == np.float64
+    assert np.allclose(normalized.sum(axis=1), 1.0, rtol=0.0, atol=1e-15)
+    run_grid.validate_oof(normalized, 2, 3)

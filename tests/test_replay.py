@@ -195,3 +195,19 @@ def test_default_primary_scope_excludes_external_columns():
     }
     assert replay.scoped_columns(spec, "primary") == ("D0_baseline", "D1")
     assert replay.scoped_columns(spec, "all") == ("D0_baseline", "D1", "D4")
+
+
+def test_prior_cache_must_match_spec_and_finalize_every_scoped_edge():
+    rows = ("anchor", "r1")
+    columns = ("D0_baseline", "D1")
+    cache = {
+        "_meta": {"spec_sha256": "frozen"},
+        "anchor__D1": {"status": {"state": "ok"}},
+        "r1__D1": {"status": {"state": "failed"}},
+    }
+    replay.validate_prior_cache(cache, rows, columns, "D0_baseline", "frozen")
+    with pytest.raises(ValueError, match="does not match"):
+        replay.validate_prior_cache(cache, rows, columns, "D0_baseline", "changed")
+    del cache["r1__D1"]
+    with pytest.raises(ValueError, match="incomplete"):
+        replay.validate_prior_cache(cache, rows, columns, "D0_baseline", "frozen")
