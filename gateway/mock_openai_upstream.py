@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -76,8 +78,36 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         length = int(self.headers.get("content-length", "0"))
-        body = json.loads(self.rfile.read(length) or b"{}")
+        raw = self.rfile.read(length) or b"{}"
+        body = json.loads(raw)
+        with self.server.counter_lock:
+            self.server.request_count += 1
+            request_number = self.server.request_count
+        print(
+            json.dumps(
+                {
+                    "event": "mock_chat_completion",
+                    "request_number": request_number,
+                    "body_sha256": hashlib.sha256(raw).hexdigest(),
+                    "body_bytes": len(raw),
+                    "stream": bool(body.get("stream")),
+                    "tool_count": len(body.get("tools") or []),
+                },
+                sort_keys=True,
+            ),
+            flush=True,
+        )
         payload = response_payload(body, force_text=bool(self.server.force_text))
+        if self.server.omit_usage:
+            payload.pop("usage", None)
+        if self.server.status_code != 200:
+            encoded = b'{"error":{"message":"mock upstream error SENTINEL_ECHO"}}'
+            self.send_response(self.server.status_code)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(encoded)))
+            self.end_headers()
+            self.wfile.write(encoded)
+            return
         if body.get("stream"):
             self.send_response(200)
             self.send_header("content-type", "text/event-stream")
@@ -143,16 +173,17 @@ class Handler(BaseHTTPRequestHandler):
                         "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
                     },
                 ]
-            chunks.append(
-                {
-                    "id": payload["id"],
-                    "object": "chat.completion.chunk",
-                    "created": payload["created"],
-                    "model": payload["model"],
-                    "choices": [],
-                    "usage": payload["usage"],
-                }
-            )
+            if "usage" in payload:
+                chunks.append(
+                    {
+                        "id": payload["id"],
+                        "object": "chat.completion.chunk",
+                        "created": payload["created"],
+                        "model": payload["model"],
+                        "choices": [],
+                        "usage": payload["usage"],
+                    }
+                )
             for chunk in chunks:
                 self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
                 self.wfile.flush()
@@ -168,6 +199,23 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(encoded)
 
 
+def build_server(
+    host: str,
+    port: int,
+    *,
+    force_text: bool = False,
+    omit_usage: bool = False,
+    status_code: int = 200,
+) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.force_text = force_text
+    server.omit_usage = omit_usage
+    server.status_code = status_code
+    server.request_count = 0
+    server.counter_lock = threading.Lock()
+    return server
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
@@ -177,9 +225,16 @@ def main() -> None:
         action="store_true",
         help="ignore supplied tools so product wire tests cannot invoke an action",
     )
+    parser.add_argument("--omit-usage", action="store_true")
+    parser.add_argument("--status-code", type=int, default=200)
     args = parser.parse_args()
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
-    server.force_text = args.force_text
+    server = build_server(
+        args.host,
+        args.port,
+        force_text=args.force_text,
+        omit_usage=args.omit_usage,
+        status_code=args.status_code,
+    )
     print(f"mock OpenAI upstream listening on {args.host}:{args.port}", flush=True)
     server.serve_forever()
 

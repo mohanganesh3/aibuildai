@@ -18,6 +18,7 @@ references/
 tmp/
 gateway/logs/
 gateway/ledger/
+gateway/runtime/
 notes/source-conversation-history.txt
 CLAUDE.pre-kickoff.md
 __pycache__/

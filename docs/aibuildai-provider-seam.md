@@ -57,6 +57,31 @@ The official free-release URL produced archive SHA-256
 This is the preferred bounded product baseline if the Anthropic-format gateway passes text,
 streaming, and tool-use contract tests. It will be labeled V1.0.2, not current V2.5 performance.
 
-The compatibility environment pins `litellm[proxy]==1.91.1`. The tracked configuration binds a
-local Anthropic-format endpoint to a separately budgeted OpenAI-format upstream; mock tests must pass
-before the upstream is changed to Sarvam.
+The compatibility environment pins `litellm[proxy]==1.91.1`; its complete remote freeze has SHA-256
+`9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`. The installed gateway must set
+`LITELLM_USE_CHAT_COMPLETIONS_URL_FOR_ANTHROPIC_MESSAGES=1`; without it, LiteLLM 1.91.1 routes
+Anthropic messages to an OpenAI Responses endpoint that Sarvam does not expose. Retries are zero.
+
+The tracked stack is:
+
+`AIBuildAI -> 127.0.0.1 LiteLLM /v1/messages -> 127.0.0.1 budget forwarder -> Sarvam /v1/chat/completions`.
+
+Mock contract tests now cover nonstreaming text, SSE text, nonstreaming tools, streaming tool input,
+authentication, output-token rejection, attempt exhaustion, INR exhaustion, final-stream usage, and
+ledger redaction. An exact launcher rehearsal on `iiitsgpu` returned a valid Anthropic message and
+recorded one mock attempt with provider usage; no paid API was contacted.
+
+The forwarder freezes `sarvam-105b`, `reasoning_effort=null`, `n=1`, a per-run output ceiling, and
+the official 128K context limit. Before each attempt it reserves the entire context at ₹4/M input
+tokens and the full completion ceiling at ₹16/M output tokens. On a successful response it replaces
+the reservation with reported usage (including the ₹2.5/M cached-input rate); on missing usage,
+transport failure, or upstream error it retains the full reservation. These rates and Sarvam's final
+stream usage chunk were rechecked against the official documentation on 2026-07-10:
+
+- https://docs.sarvam.ai/api-reference-docs/pricing
+- https://docs.sarvam.ai/api-reference-docs/chat/chat-completions
+- https://docs.sarvam.ai/api-reference-docs/api-guides-tutorials/chat-completion/overview
+
+The launcher permits only that official HTTPS origin or an explicitly enabled localhost mock. A live
+start requires a rotated key in process memory and the separate rotation acknowledgement. Runtime
+local credentials are mode-600, ignored, and removed at shutdown; the Sarvam key is never written.

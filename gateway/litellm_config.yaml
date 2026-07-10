@@ -7,6 +7,8 @@ model_list:
       api_base: os.environ/GATEWAY_UPSTREAM_BASE
       api_key: os.environ/GATEWAY_UPSTREAM_KEY
       reasoning_effort: null
+      num_retries: 0
+      timeout: 300
   - model_name: claude-haiku-4-5-20251001
     litellm_params: *sarvam_upstream
 

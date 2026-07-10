@@ -95,6 +95,29 @@ unset SARVAM_API_KEY
 Priors are collected before measured outcomes. The cache records a frozen prompt hash, status,
 sanitized responses, attempt ledger, token usage, and pricing metadata without credentials.
 
+For AIBuildAI compatibility calls, use the separate two-hop gateway only after its run-specific
+profile has been frozen in the preregistration:
+
+```bash
+read -rsp 'Rotated SARVAM_API_KEY: ' SARVAM_API_KEY
+export SARVAM_API_KEY
+export SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES
+scripts/start_aibuildai_gateway.sh PROFILE_ID MAX_ATTEMPTS MAX_INR MAX_COMPLETION_TOKENS
+source gateway/runtime/runtime.env
+# Launch the preregistered, bounded AIBuildAI command here.
+scripts/stop_aibuildai_gateway.sh
+unset SARVAM_API_KEY SARVAM_KEY_ROTATED_AFTER_2026_07_10 ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
+```
+
+The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
+unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat
+completions, forces `reasoning_effort: null`, caps output tokens, and durably reserves the full 128K
+context plus output ceiling before network I/O. Failed or usage-less attempts retain that worst-case
+charge. Its ledger stores only hashes, status, token counts, and nano-rupee accounting—not prompts,
+responses, headers, tools, or credentials. The 104-package gateway freeze is
+`gateway/remote-pip-freeze.txt` (SHA-256
+`9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`).
+
 ## Replay and analysis
 
 Primary results are the defaults:
