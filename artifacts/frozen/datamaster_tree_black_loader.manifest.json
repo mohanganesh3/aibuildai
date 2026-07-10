@@ -1,0 +1,82 @@
+{
+  "admitted_to_runner": true,
+  "algorithm_sha256": "928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591",
+  "artifact_kind": "loader",
+  "artifact_role": "datamaster_released_tree_black_loader",
+  "ast_sha256": "08392b2fd31ae48e5f399e00e8a83552df5d0eff413985c6f507c9b4535a3728",
+  "imports": [
+    "re",
+    "unicodedata"
+  ],
+  "path": "/home/mohanganesh/aibuildai/pilot/artifacts/frozen/datamaster_tree_black_loader.py",
+  "pilot_budget_config_sha256": "c3eda404d41592145a8cad59b7219abb9c110906c34f96e90c9edb5db93f6b4d",
+  "policy_version": "aibuildai-datamaster-plugin-v1",
+  "profile_id": "datamaster-spooky-tree-v1",
+  "red_gate_decision": {
+    "decision": "abstain",
+    "expected_cost_s": 0.0,
+    "expected_gain_pct": 0.0,
+    "gate_status": "closed",
+    "rationale": "The external-data rules/license gate is CLOSED. I am not permitted to search for, name, download, or use any external data source. Therefore, I cannot perform the required task of finding and integrating external data to improve the model.",
+    "source_kind": "none"
+  },
+  "reference_audit": {
+    "black_exp_sha256": "da41a797880d21d680559bf482d40ca5d5e8e12b0ff77e41751bd62afef3e0f5",
+    "black_system_prompt_sha256": "68cd8e0d8c02e528b8baa72a64f57446e9dbe8cade1e4a9c134c04e320a2e26f",
+    "datamaster_commit": "bdecba346277bdad43c63e5003d4f9fe13689803",
+    "paths": {
+      "black_exp": "playground/data_master/core/exp/black_exp.py",
+      "black_system_prompt": "playground/data_master/prompts/black/system_prompt.md",
+      "red_exp": "playground/data_master/core/exp/red_exp.py",
+      "red_system_prompt": "playground/data_master/prompts/red/system_prompt.md",
+      "uct": "playground/data_master/core/utils/uct.py"
+    },
+    "red_exp_sha256": "8a513d123013996e28c3a9ed152abef489c6d46a2aa96dffef23a66922f45f63",
+    "red_system_prompt_sha256": "c0bd49d1e82c5c9595943a3eb5b6fcffb6ff34270230ecfef70a000b5af13555",
+    "uct_sha256": "5242133026cf5e407d5a29c2a5ed7649d5bc47406f1684954d856364152bd123"
+  },
+  "request_sha256": {
+    "black": "a3d3b22e94354d9d53bb63a41074c54726bae06c96300b4565606e64426a9c34",
+    "red": "590cb0adb0e1cbb0cb5c7df9c9bfd09f585743f82a273067c29c6d407afddf54"
+  },
+  "required_function": "transform_training_rows",
+  "schema_version": 1,
+  "selection": {
+    "expected_cost_s": 10.0,
+    "expected_gain_pct": 0.01,
+    "max_chars": 1000,
+    "min_chars": 10,
+    "operation": "clean_dedup",
+    "pairs_frac": 0.01,
+    "primary_risk": "Potential loss of data if the deduplication threshold is too aggressive, which could reduce the diversity of the training set.",
+    "rationale": "Removing duplicate or near-duplicate text entries can significantly improve model performance by reducing noise and preventing overfitting to repeated examples. This operation is deterministic and focuses on cleaning the data without altering its fundamental distribution.",
+    "strength": 0.9
+  },
+  "selection_sha256": "ab323171a0750a93041b76aa879fd40d2accd7262b16c914e9c68350d3920d2c",
+  "sha256": "235f86bfe67f9081f00a5f69131afab1ce762f088d8d5368821208fc555ef472",
+  "tree": {
+    "black_id": "41a80f4253f5ed93313c909763a6e46f",
+    "exploration_constant": 1.414,
+    "initial_id": "efa17fc7a13a72c2c846ce2e5c94e4c9",
+    "num_black": 1,
+    "num_red": 1,
+    "red_id": "1cdd492b4ca0f4cb577b53a3ef8b2b9d",
+    "root_id": "5743a6aab6cf026b0a048e2a4c1968d5",
+    "uct_selection_order": [
+      "red",
+      "black"
+    ]
+  },
+  "usage": {
+    "black": {
+      "completion_tokens": 163,
+      "prompt_tokens": 300,
+      "total_tokens": 463
+    },
+    "red": {
+      "completion_tokens": 136,
+      "prompt_tokens": 342,
+      "total_tokens": 478
+    }
+  }
+}

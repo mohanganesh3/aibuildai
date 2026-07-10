@@ -70,11 +70,25 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Freeze fields completed immediately before real-data smoke
 
-- Pilot Git commit: `PENDING`.
-- Grid spec SHA-256: `PENDING`.
-- Source train/test SHA-256: `PENDING`.
-- Fold manifest SHA-256: `PENDING`.
-- Python/package lock SHA-256: `PENDING`.
+- Pilot Git commit: `PENDING` (set immediately after artifact/spec commit, before smoke).
+- Primary grid file SHA-256:
+  `5319407e103370a71be66956fd9d1085b32455db5726abeedced9bb3445a0497`.
+- Primary scientific-spec SHA-256:
+  `df50c27ef0cdbcd522e3e094757170ef30091dad37a16ba2a13412887254a6f4`.
+- Source train SHA-256:
+  `8bdfe94b21975a5d3b345367eb302223b156b4b1907f8d6ce1ac4137c9d9c23e`.
+- Source test SHA-256:
+  `46d670fa178a1701722b71f0c7140bdbcd36ddef4e1f36b52a2077cdedabe8b2`.
+- Source manifest SHA-256:
+  `52e14dd855e3320783c5f6e2c445b8954234ace108eb6a17a189f8a04bda03e6`.
+- Fold manifest SHA-256:
+  `42861b9a6a1e762469a25f7e0e30649ed0feab1992c87214b2ea981430544b9e`.
+- Fold identity:
+  `015f78f268f3c7abe44e6c4ec59316c9f7a77243b8ea24e5950536cddbea683d`.
+- Duplicate audit SHA-256:
+  `b20d5613a56f9caccd7b0bf419c4b47e4f79a2e6d58d1a00454ce552021d4124`.
+- Python/package lock SHA-256:
+  `15887044207a137d550c68ab782c30e8d98556b62d9d903c8de7250d3a21505b`.
 - Sarvam prompt-template SHA-256:
   `8cbfc68c423f7b37be957ffe204a26612557d2e758dcd8332af56b5f6ab5e23e`.
 - Sarvam data-agent prompt-template SHA-256:
@@ -91,11 +105,20 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Controlled bridge manifest SHA-256:
   `63509299150d3cfd03a88c892e7925a942c719e19761123cce72ecbf8528a6d9`.
 - One-shot DataMaster/Sarvam loader SHA-256: `NONE` (invalid structured response; no retry).
-- Bounded released-tree compatibility loader SHA-256: `PENDING`.
+- Bounded released-tree compatibility loader SHA-256:
+  `235f86bfe67f9081f00a5f69131afab1ce762f088d8d5368821208fc555ef472`.
+- Bounded released-tree loader manifest SHA-256:
+  `ca2f0fc17f142077650bb56bc905b4ec263e450380ffc0ac6298443c6a8b0f71`.
+- Controlled-bridge grid file SHA-256:
+  `12877d745cab9108196aa4a3724ba862ade0f3607e9dad4592514f6d3b2f17b2`.
+- Controlled-bridge scientific-spec SHA-256:
+  `b16e922888fe6207a9c9f7c32238b892333e2899642ce0221bc566793e23adc3`.
 - Released-tree compatibility runner SHA-256:
   `9b8284fe0e009b1caaf28783ea62c855577a7a6ac8cfc0d5b95bda1719c0385d`.
 - Released DataMaster UCT SHA-256:
   `5242133026cf5e407d5a29c2a5ed7649d5bc47406f1684954d856364152bd123`.
+- Unified-memory post-bridge terminal event SHA-256:
+  `8fbe5ad93080e7ff58a07005dbfdccbf65e48ed70eaab0935a927c765b08f0ac`.
 - Gateway package freeze SHA-256:
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
 - Initial pilot-wide budget-profile registry SHA-256:

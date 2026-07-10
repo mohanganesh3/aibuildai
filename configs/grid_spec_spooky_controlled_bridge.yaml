@@ -1,0 +1,80 @@
+task: spooky_controlled_bridge
+data_seed_namespace: spooky
+data_dir: data/spooky
+metric: logloss
+n_folds: 5
+seeds:
+- 0
+- 1
+- 2
+fold_seed: 42
+fold_grouping: normalized_text
+data_seed: 20260710
+text_column: text
+label_column: author
+id_column: id
+class_order:
+- EAP
+- HPL
+- MWS
+val_hash_file: out/spooky_val.sha256
+baseline_column: D0_baseline
+primary_product_row: controlled_bridge_tfidf_lr
+primary_algorithm_row: controlled_bridge_tfidf_lr
+before_seed_members:
+- 0
+- 1
+- 2
+after_data_members:
+- D0_baseline
+- D1_clean
+- D3_concat
+data_agent_column: D_datamaster_tree
+bootstrap_resamples: 2000
+rows:
+  controlled_bridge_tfidf_lr:
+    kind: algorithm_plugin
+    params:
+      path: artifacts/frozen/controlled_bridge_tfidf_lr.py
+      sha256: 928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591
+      factory: build_model
+columns:
+  D0_baseline:
+    op: none
+  D1_clean:
+    op: clean_dedup
+  D3_concat:
+    op: within_author_concat
+    pairs_frac: 0.5
+  D_datamaster_tree:
+    op: datamaster_loader_plugin
+    path: artifacts/frozen/datamaster_tree_black_loader.py
+    sha256: 235f86bfe67f9081f00a5f69131afab1ce762f088d8d5368821208fc555ef472
+    max_output_multiplier: 3.0
+product_artifacts:
+  algorithm_origin: controlled_bridge_algorithm
+  algorithm_sha256: 928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591
+  algorithm_manifest: artifacts/frozen/controlled_bridge_tfidf_lr.manifest.json
+  algorithm_manifest_sha256: 63509299150d3cfd03a88c892e7925a942c719e19761123cce72ecbf8528a6d9
+  aibuildai_version: null
+  aibuildai_candidate_sha256: null
+  primary_aibuildai_outcome: failed_no_candidate
+  datamaster_loader_sha256: 235f86bfe67f9081f00a5f69131afab1ce762f088d8d5368821208fc555ef472
+  datamaster_loader_manifest: artifacts/frozen/datamaster_tree_black_loader.manifest.json
+  datamaster_loader_manifest_sha256: ca2f0fc17f142077650bb56bc905b4ec263e450380ffc0ac6298443c6a8b0f71
+  datamaster_selection:
+    expected_cost_s: 10.0
+    expected_gain_pct: 0.01
+    max_chars: 1000
+    min_chars: 10
+    operation: clean_dedup
+    pairs_frac: 0.01
+    primary_risk: Potential loss of data if the deduplication threshold is too aggressive,
+      which could reduce the diversity of the training set.
+    rationale: Removing duplicate or near-duplicate text entries can significantly
+      improve model performance by reducing noise and preventing overfitting to repeated
+      examples. This operation is deterministic and focuses on cleaning the data without
+      altering its fundamental distribution.
+    strength: 0.9
+  datamaster_profile_id: datamaster-spooky-tree-v1
+external_data_confirmed_legal: false

@@ -128,6 +128,10 @@ def test_controlled_bridge_spec_cannot_be_labeled_aibuildai(tmp_path: Path):
     spec = build_product_spec(*inputs, project_root=tmp_path)
     assert spec["task"] == "spooky_controlled_bridge"
     assert list(spec["rows"]) == ["controlled_bridge_tfidf_lr"]
+    assert spec["rows"]["controlled_bridge_tfidf_lr"]["kind"] == "algorithm_plugin"
+    assert spec["data_agent_column"] == "D_datamaster_tree"
+    assert "D_datamaster_tree" in spec["columns"]
+    assert "D_agent_sarvam" not in spec["columns"]
     assert spec["product_artifacts"]["algorithm_origin"] == "controlled_bridge_algorithm"
     assert spec["product_artifacts"]["aibuildai_candidate_sha256"] is None
     assert spec["product_artifacts"]["primary_aibuildai_outcome"] == "failed_no_candidate"

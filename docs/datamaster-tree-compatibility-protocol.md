@@ -51,3 +51,23 @@ Success proves a real, hash-pinned released UCT red/black compatibility path and
 artifact. It does not prove full DataMaster task performance, reproduce its 75-task paper results, or
 exercise external-data retrieval. Failure remains a measured compatibility failure; deterministic
 D1/D2/D3 states remain the no-LLM data baselines.
+
+## Recorded outcome
+
+The frozen run completed both provider calls once, in the released heap's deterministic
+`red -> black` order. The red node returned the required closed-gate abstention and named no source.
+The black node selected `clean_dedup`, materialized only the audited in-place Unicode/whitespace
+normalization plus exact same-label deduplication, and passed the loader AST and ancestry contracts.
+
+- Profile: `datamaster-spooky-tree-v1` (consumed; do not replay).
+- Provider usage: 642 prompt tokens, 299 completion tokens, 941 total tokens; INR 0.007352.
+- Loader SHA-256: `235f86bfe67f9081f00a5f69131afab1ce762f088d8d5368821208fc555ef472`.
+- Loader-manifest SHA-256:
+  `ca2f0fc17f142077650bb56bc905b4ec263e450380ffc0ac6298443c6a8b0f71`.
+- Cache SHA-256: `3723f2c077e1ab0d789eea8b895a6b80653107c2960904ae64a18c244aaaa53d`.
+- Gateway-ledger SHA-256:
+  `bd41dffe4803c867b6111e4b21846245a5d3da8181cc15bde155e65daeffd629`.
+
+This is positive compatibility evidence for the released red/black tree contract and a real
+separated data artifact. It remains deliberately distinct from a reproduction of DataMaster's full
+search, grading-server protocol, or published benchmark table.

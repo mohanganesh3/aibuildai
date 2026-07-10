@@ -796,7 +796,7 @@ def validate_training_ancestry(
 
 
 def build_model(kind: str, params: dict[str, Any], seed: int, threads: int):
-    if kind == "aibuildai_plugin":
+    if kind in {"aibuildai_plugin", "algorithm_plugin"}:
         return build_candidate_model(
             Path(params["path"]),
             str(params["sha256"]),

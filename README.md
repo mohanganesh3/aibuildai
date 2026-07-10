@@ -217,6 +217,10 @@ unset DATA_AGENT_API_KEY DATA_AGENT_BASE_URL
 
 The executable protocol is two calls with no retry; the larger profile limit is only an outer
 fail-closed ceiling. See `docs/datamaster-tree-compatibility-protocol.md` for the claim boundary.
+The profile has now been consumed and must not be replayed: red correctly abstained at the closed
+external-data gate, while black selected the trusted `clean_dedup` operation and produced the
+admitted `artifacts/frozen/datamaster_tree_black_loader.py` artifact. This is released-tree
+compatibility evidence, not a claim that the full DataMaster benchmark was reproduced.
 
 The launcher binds both hops to localhost, disables LiteLLM retries, and refuses the exposed key
 unless rotation is explicitly acknowledged. The forwarder admits only `sarvam-105b` chat

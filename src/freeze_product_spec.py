@@ -76,6 +76,7 @@ def build_product_spec(
     product_generated = algorithm_origin == "aibuildai_algorithm"
     task_name = "spooky_product" if product_generated else "spooky_controlled_bridge"
     row_name = "aibuildai_v1_candidate" if product_generated else "controlled_bridge_tfidf_lr"
+    data_column = "D_agent_sarvam" if product_generated else "D_datamaster_tree"
 
     required_base_columns = ["D0_baseline", "D1_clean", "D3_concat"]
     if any(name not in base["columns"] for name in required_base_columns):
@@ -104,11 +105,11 @@ def build_product_spec(
         "primary_algorithm_row": row_name,
         "before_seed_members": [0, 1, 2],
         "after_data_members": ["D0_baseline", "D1_clean", "D3_concat"],
-        "data_agent_column": "D_agent_sarvam",
+        "data_agent_column": data_column,
         "bootstrap_resamples": int(base.get("bootstrap_resamples", 2000)),
         "rows": {
             row_name: {
-                "kind": "aibuildai_plugin",
+                "kind": "aibuildai_plugin" if product_generated else "algorithm_plugin",
                 "params": {
                     "path": candidate_relative,
                     "sha256": candidate_sha,
@@ -137,7 +138,7 @@ def build_product_spec(
         },
         "external_data_confirmed_legal": False,
     }
-    output["columns"]["D_agent_sarvam"] = {
+    output["columns"][data_column] = {
         "op": "datamaster_loader_plugin",
         "path": loader_relative,
         "sha256": loader_sha,
