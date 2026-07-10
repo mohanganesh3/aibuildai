@@ -85,6 +85,7 @@ def build_product_spec(
         "n_folds": base["n_folds"],
         "seeds": list(base["seeds"]),
         "fold_seed": base["fold_seed"],
+        "fold_grouping": base.get("fold_grouping", "none"),
         "data_seed": base["data_seed"],
         "text_column": base["text_column"],
         "label_column": base["label_column"],

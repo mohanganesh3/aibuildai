@@ -10,7 +10,9 @@ Read the original training CSV once. Create a canonical manifest in file order w
 `position, original_id, label, text_sha256, fold_id`.
 
 - IDs must be non-null and unique; texts non-null; labels exactly the frozen class order.
-- Compute `StratifiedKFold(5, shuffle=True, random_state=42)` only on these rows.
+- Compute deterministic five-fold stratification with seed 42 only on these rows. Normalized exact
+  duplicate texts are a single grouping unit and must be assigned to the same fold; conflicting-label
+  duplicate groups are a hard failure.
 - Serialize source hash, ID, label and fold deterministically, then SHA-256 the bytes.
 - Create the manifest/hash under an exclusive lock. Every process recomputes and compares it.
 - Any mismatch is a hard failure; no code path may bypass it for filtered or external columns.

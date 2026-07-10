@@ -65,6 +65,7 @@ def write_inputs(tmp_path: Path) -> tuple[Path, Path, Path, Path, Path]:
         "n_folds": 5,
         "seeds": [0, 1, 2],
         "fold_seed": 42,
+        "fold_grouping": "normalized_text",
         "data_seed": 20260710,
         "data_seed_namespace": "spooky",
         "text_column": "text",
@@ -89,6 +90,7 @@ def test_product_spec_binds_exact_candidate_loader_and_data_realization(tmp_path
     spec = build_product_spec(*inputs, project_root=tmp_path)
     assert spec["task"] == "spooky_product"
     assert spec["data_seed_namespace"] == "spooky"
+    assert spec["fold_grouping"] == "normalized_text"
     assert list(spec["rows"]) == ["aibuildai_v1_candidate"]
     assert list(spec["columns"]) == [
         "D0_baseline",

@@ -93,6 +93,45 @@ def test_source_schema_ids_and_folds_are_immutable(tmp_path, monkeypatch):
     assert len(test) == 2
 
 
+def test_normalized_duplicate_group_never_crosses_validation_folds(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    train_path = Path(spec["data_dir"]) / "train.csv"
+    train = pd.read_csv(train_path)
+    duplicate = train.iloc[[0]].copy()
+    duplicate["id"] = "duplicate-id"
+    duplicate["text"] = "  " + duplicate.iloc[0]["text"] + "  "
+    train = pd.concat([train, duplicate], ignore_index=True)
+    train.to_csv(train_path, index=False)
+    spec["fold_grouping"] = "normalized_text"
+    canonical, _, hashes = run_grid.load_sources(spec)
+    manifest, _, _ = run_grid.build_fold_manifest(canonical, spec, hashes["train"])
+    duplicate_positions = canonical.loc[
+        canonical["original_id"].isin(["id-000", "duplicate-id"]), "position"
+    ]
+    duplicate_folds = manifest.loc[
+        manifest["position"].isin(duplicate_positions), "fold_id"
+    ]
+    assert duplicate_folds.nunique() == 1
+    report = run_grid.audit_cross_fold_duplicates(canonical, manifest, spec)
+    assert report["normalized_duplicate_groups"] == 1
+    assert report["cross_fold_duplicate_groups"] == 0
+
+
+def test_grouped_folds_reject_conflicting_duplicate_labels(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    train_path = Path(spec["data_dir"]) / "train.csv"
+    train = pd.read_csv(train_path)
+    train.loc[1, "text"] = train.loc[0, "text"]
+    assert train.loc[1, "author"] != train.loc[0, "author"]
+    train.to_csv(train_path, index=False)
+    spec["fold_grouping"] = "normalized_text"
+    canonical, _, hashes = run_grid.load_sources(spec)
+    with pytest.raises(RuntimeError, match="conflicting labels"):
+        run_grid.build_fold_manifest(canonical, spec, hashes["train"])
+
+
 def test_scientific_hash_excludes_only_manual_gate_and_runner_hash_is_pinned(tmp_path):
     spec, _ = write_tiny_sources(tmp_path)
     original = run_grid.scientific_spec_hash(spec)

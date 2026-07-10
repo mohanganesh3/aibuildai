@@ -30,7 +30,7 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import HashingVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss, roc_auc_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import make_pipeline, make_union
 from threadpoolctl import threadpool_limits
@@ -227,14 +227,35 @@ def build_fold_manifest(
     if spec.get("metric") == "binary_logloss_roc_auc" and len(classes) != 2:
         raise ValueError("binary_logloss_roc_auc requires exactly two classes")
     fold_ids = np.full(len(canonical), -1, dtype=int)
-    splitter = StratifiedKFold(
-        n_splits=int(spec["n_folds"]),
-        shuffle=True,
-        random_state=int(spec["fold_seed"]),
-    )
-    for fold, (_, val_idx) in enumerate(
-        splitter.split(canonical["position"], canonical["label"])
-    ):
+    grouping = str(spec.get("fold_grouping", "none"))
+    groups: pd.Series | None = None
+    if grouping == "normalized_text":
+        groups = canonical["text"].map(
+            lambda value: sha256_bytes(norm_text(value).casefold().encode("utf-8"))
+        )
+        label_counts = canonical.assign(_group=groups).groupby("_group")["label"].nunique()
+        if (label_counts > 1).any():
+            raise RuntimeError(
+                "normalized duplicate text has conflicting labels; cannot create grouped folds"
+            )
+        splitter = StratifiedGroupKFold(
+            n_splits=int(spec["n_folds"]),
+            shuffle=True,
+            random_state=int(spec["fold_seed"]),
+        )
+        splits = splitter.split(
+            canonical["position"], canonical["label"], groups=groups
+        )
+    elif grouping == "none":
+        splitter = StratifiedKFold(
+            n_splits=int(spec["n_folds"]),
+            shuffle=True,
+            random_state=int(spec["fold_seed"]),
+        )
+        splits = splitter.split(canonical["position"], canonical["label"])
+    else:
+        raise ValueError(f"unsupported fold_grouping: {grouping!r}")
+    for fold, (_, val_idx) in enumerate(splits):
         fold_ids[val_idx] = fold
     if (fold_ids < 0).any():
         raise RuntimeError("fold assignment incomplete")

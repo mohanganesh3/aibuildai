@@ -19,7 +19,8 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 - Spooky: 5 rows, 7 columns, 3 model seeds, 5 fixed folds, multiclass log loss.
 - Primary canonical matrix: D0-D3. D4-D6 are noncanonical sensitivity only after manual approval.
-- Fixed fold seed: 42. Fixed data-state seed: 20260710. Model seeds: 0,1,2.
+- Fixed fold seed: 42. Normalized exact duplicate texts are grouped into one fold. Fixed data-state
+  seed: 20260710. Model seeds: 0,1,2.
 - Frozen class order: alphabetical labels from the canonical source, persisted once and hash-checked.
 - Primary ensemble row/members: `tfidf_lr`; seed ensemble D0 seeds 0/1/2; data ensemble seed 0
   at D0/D1/D3; probability averaging.
@@ -74,6 +75,12 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, after canonical acquisition but before any model cell or real Sarvam call: the first
+  ordinary stratified fold manifest triggered the preregistered duplicate gate because one same-label
+  normalized duplicate pair (two EAP rows) landed in folds 0 and 4. Rejected the option to waive the
+  leak. Amended fold construction to deterministic `StratifiedGroupKFold` with normalized-text hashes
+  as groups, preserving class stratification while ensuring duplicates never cross folds. The invalid
+  first fold pin is archived; no score or model outcome existed to inform this correction.
 - 2026-07-10, before any canonical-data cell or real provider call: clarified that the previously
   frozen exact-product comparison is a fixed-algorithm causal ablation, not the complete integrated
   “after.” The final target is the external unified online scheduler over typed AIBuildAI model,
