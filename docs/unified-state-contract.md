@@ -25,3 +25,10 @@ hard failures.
 `src/bootstrap_unified_memory.py` converts the frozen grid into the first lattice: one canonical
 dataset manifest, five algorithm states, four in-place data states, and the legal `A + D - 1` cross.
 External columns remain absent until the independent rules/license gate is approved.
+
+`src/unified_executor.py` is the common judge boundary. It publishes OOF/result artifacts atomically,
+uses one nonblocking OS lock per exact cell identity, registers failures in redacted form, resumes a
+completed cell regardless of which legal edge reached it, and recovers a publication interrupted
+before memory registration. Scheduler decisions live in a separate hash chain inside the same run
+memory so measured outcomes cannot enter the policy view accidentally. The exact formula and matched
+systems are frozen in `docs/unified-scheduler-protocol.md`.

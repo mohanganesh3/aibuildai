@@ -35,6 +35,9 @@ The scientific execution details and limitations are in [docs/experiment-protoco
 fixed-loader boundary is documented in [docs/integration-contract.md](docs/integration-contract.md).
 The immutable object types, task boundaries, and append-only event chain used by the external
 coordinator are documented in [docs/unified-state-contract.md](docs/unified-state-contract.md).
+The no-oracle PUCT-style formula, stop rules, decision trace, and exact `C0/A/D/SEQ/ALT/U/X`
+definitions are frozen in
+[docs/unified-scheduler-protocol.md](docs/unified-scheduler-protocol.md).
 
 ## Server layout
 
