@@ -57,7 +57,7 @@ At current official prices, full-context/output reservation bounds are about INR
 profile and INR 0.52 for the data-edge profile. These are safety bounds, not expected spend. The
 separate 35-attempt prior protocol remains below about INR 18.52 even under the deliberately
 impossible assumption that every prompt fills the entire 128K context. Aggregate worst case is under
-INR 40, far below the INR 950 account ceiling.
+INR 40, far below the INR 850 account ceiling.
 
 ## Matched axes
 
