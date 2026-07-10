@@ -96,7 +96,14 @@ Run the one-cell smoke only after the freeze fields in `docs/preregistration.md`
 OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 \
   .venv/bin/python src/run_grid.py --spec configs/grid_spec_spooky.yaml \
   --only-row anchor --only-col D0_baseline --only-seed 0 --threads 8
+.venv/bin/python src/register_grid_cell.py \
+  --memory-root out/unified_memory/spooky \
+  --spec configs/grid_spec_spooky.yaml \
+  --row anchor --col D0_baseline --seed 0
 ```
+
+The importer independently validates the source/fold/spec identities, recomputes the score from the
+OOF array, then publishes and registers one immutable judge observation. Re-import is idempotent.
 
 The full launcher is deliberately a separate, reviewable step:
 
