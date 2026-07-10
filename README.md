@@ -155,6 +155,34 @@ scripts/stop_aibuildai_gateway.sh
 unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
 ```
 
+The primary profile is never replayed after a genuine model response. Its measured run exhausted the
+35-attempt ceiling without a candidate and remains a failed/censored AIBuildAI-only outcome. The
+separately preregistered bridge-artifact rescue uses the remaining in-pilot allocation:
+
+```bash
+SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES \
+  .venv/bin/python scripts/run_with_private_env.py \
+  --env-file /home/mohanganesh/aibuildai/.env \
+  --allow SARVAM_API_KEY --require SARVAM_API_KEY -- \
+  scripts/start_aibuildai_gateway.sh \
+    aibuildai-v1-spooky-candidate-rescue-v1 8 4.8 4096
+source gateway/runtime/runtime.env
+.venv/bin/python src/run_aibuildai_product.py \
+  --task-name spooky-aibuildai-sarvam-rescue-v1 \
+  --data-dir data/spooky \
+  --playground-dir out/aibuildai_v1_rescue \
+  --instruction product/aibuildai_spooky_plugin_rescue_task.md \
+  --profile-id aibuildai-v1-spooky-candidate-rescue-v1 \
+  --expected-max-attempts 8 --expected-max-inr 4.8 \
+  --expected-max-completion-tokens 4096
+scripts/stop_aibuildai_gateway.sh
+unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
+```
+
+The runner applies the tracked Linux Landlock wrapper by default. Every product child can write only
+inside one unique run root with isolated HOME, TMPDIR, and cache paths. A rescue artifact can seed the
+integration bridge but cannot be reported as primary AIBuildAI success.
+
 The direct OpenAI-format data-agent route uses the same budget forwarder without giving LiteLLM the
 paid key:
 

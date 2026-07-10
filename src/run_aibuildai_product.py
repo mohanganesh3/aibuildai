@@ -10,6 +10,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import time
 import urllib.request
 from decimal import Decimal
@@ -258,6 +259,11 @@ def main() -> int:
     parser.add_argument("--timeout-seconds", type=int, default=1300)
     parser.add_argument("--log", type=Path)
     parser.add_argument("--manifest", type=Path)
+    parser.add_argument(
+        "--filesystem-sandbox",
+        type=Path,
+        default=Path("scripts/run_fs_sandbox.py"),
+    )
     args = parser.parse_args()
 
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", args.task_name):
@@ -327,6 +333,7 @@ def main() -> int:
     elif args.resume_after_transport_failure is not None:
         raise ProductRunError("a fresh profile must not claim an infrastructure resume")
 
+    sandbox_wrapper = args.filesystem_sandbox.resolve(strict=True)
     args.playground_dir.mkdir(parents=True, exist_ok=True)
     evidence_dir = Path("out/product_runs")
     evidence_dir.mkdir(parents=True, exist_ok=True)
@@ -335,15 +342,22 @@ def main() -> int:
     manifest_path = args.manifest or evidence_dir / f"{args.task_name}-{run_id}.json"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     os.chmod(log_path.parent, 0o700)
+    write_root = args.playground_dir.resolve() / "isolated" / run_id
+    product_playground = write_root / "playground"
+    sandbox_home = write_root / "home"
+    sandbox_tmp = write_root / "tmp"
+    sandbox_cache = write_root / "cache"
+    for directory in (product_playground, sandbox_home, sandbox_tmp, sandbox_cache):
+        directory.mkdir(parents=True, exist_ok=False)
     started_at = time.time()
-    command = [
+    product_command = [
         str(binary),
         "--task-name",
         args.task_name,
         "--data-dir",
         str(data_dir),
         "--playground-dir",
-        str(args.playground_dir.resolve()),
+        str(product_playground),
         "--instruction",
         f"@{instruction}",
         "--model",
@@ -360,7 +374,15 @@ def main() -> int:
         "0",
         "--no-form",
     ]
-    safe_command = [str(binary.name), *command[1:]]
+    command = [
+        str(Path(sys.executable).resolve()),
+        str(sandbox_wrapper),
+        "--allow-write",
+        str(write_root),
+        "--",
+        *product_command,
+    ]
+    safe_command = [str(binary.name), *product_command[1:]]
     pre_manifest = {
         "schema_version": 1,
         "state": "running",
@@ -376,12 +398,32 @@ def main() -> int:
         "model_alias": MODEL_ALIAS,
         "command_without_credentials": safe_command,
         "log_path": str(log_path),
+        "filesystem_sandbox": {
+            "kind": "linux_landlock_write_allowlist",
+            "wrapper_sha256": sha256_file(sandbox_wrapper),
+            "write_root": str(write_root),
+            "home": str(sandbox_home),
+            "tmpdir": str(sandbox_tmp),
+        },
     }
     if resume_metadata is not None:
         pre_manifest["infrastructure_resume"] = resume_metadata
     atomic_write_json(manifest_path, pre_manifest)
     environment = dict(os.environ)
-    environment.update({"CI": "1", "NO_COLOR": "1", "TERM": "dumb"})
+    environment.update(
+        {
+            "CI": "1",
+            "HOME": str(sandbox_home),
+            "NO_COLOR": "1",
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            "PIP_NO_INDEX": "1",
+            "PIP_REQUIRE_VIRTUALENV": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "TERM": "dumb",
+            "TMPDIR": str(sandbox_tmp),
+            "XDG_CACHE_HOME": str(sandbox_cache),
+        }
+    )
     with log_path.open("w", encoding="utf-8") as log_handle:
         os.chmod(log_path, 0o600)
         process = subprocess.Popen(
@@ -397,7 +439,7 @@ def main() -> int:
             wait_and_clean_group(process, args.timeout_seconds, log_path)
         )
 
-    run_dir = newest_run_directory(args.playground_dir.resolve(), args.task_name, started_at)
+    run_dir = newest_run_directory(product_playground, args.task_name, started_at)
     accepted, rejected = audit_candidates(run_dir)
     ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     manager_state = None

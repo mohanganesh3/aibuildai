@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import threading
 from contextlib import contextmanager
+from decimal import Decimal
 from pathlib import Path
 from typing import Iterator
 from urllib.error import HTTPError
@@ -456,5 +457,15 @@ def test_committed_real_policy_has_exact_100_inr_global_ceiling(tmp_path: Path):
     guard = PilotBudgetGuard(config, tmp_path / "ledgers", frozen)
     summary = guard.summary()
     assert summary["global_max_inr"] == "100.000000000"
-    assert summary["unallocated_contingency_inr"] == "5.000000000"
+    assert summary["unallocated_contingency_inr"] == "0.200000000"
+    assert summary["groups"]["aibuildai_candidate"]["max_inr"] == "25.800000000"
     assert summary["committed_inr"] == "0.000000000"
+
+    rescue = BudgetProfile(
+        profile_id="aibuildai-v1-spooky-candidate-rescue-v1",
+        max_attempts=8,
+        max_nano_inr=int(Decimal("4.8") * NANO_RUPEES_PER_RUPEE),
+        max_completion_tokens=4096,
+    )
+    rescue_guard = PilotBudgetGuard(config, tmp_path / "ledgers", rescue)
+    assert rescue_guard.summary()["global_max_inr"] == "100.000000000"

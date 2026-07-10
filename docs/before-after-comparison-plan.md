@@ -49,6 +49,9 @@ names Anthropic/DeepSeek, not Sarvam or a custom base URL; an undocumented bypas
   upstream attempts, 4,096 completion tokens per attempt, and INR 21 reserved worst case. The agent
   itself is limited to one candidate, three sub-agent calls, zero API retries, eight minutes per
   sub-agent, and twenty minutes for the pipeline.
+- **Primary failure rule:** if that profile emits no accepted candidate, report AIBuildAI-only as a
+  failed/censored product action. A separately named filesystem-confined rescue may create a bridge
+  artifact for downstream integration, but it does not replace or improve the primary product label.
 - **Data-edge budget:** profile `datamaster-spooky-loader-v1` permits exactly one upstream attempt,
   500 completion tokens, and INR 1 reserved worst case. Invalid output is not retried under the same
   profile.

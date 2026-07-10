@@ -32,8 +32,8 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Sarvam: `sarvam-105b`; 30 intended calls; 35 total HTTP attempts maximum; no outcomes in prompts.
 - Prior profile `sarvam-spooky-priors-v1`: 35 attempts, 300 output tokens per attempt, INR 19
   worst-case reservation. The collector accepts only its matching localhost budget profile.
-- Pilot-wide profile registry: exact named profiles reserve at most INR 95 across groups, INR 5 stays
-  unallocated, and a shared locked guard hard-stops total committed reservation above INR 100.
+- Pilot-wide profile registry: exact named profiles reserve at most INR 99.8 across groups, INR 0.2
+  stays unallocated, and a shared locked guard hard-stops total committed reservation above INR 100.
 - Insults control: rows `anchor`, `tfidf_lr`, `cnb`; substantive columns D0 unchanged, D1
   normalize/deduplicate, D2 5–1,000-character filter, D3 full minority oversampling; P0 is a
   deterministic row-reorder placebo. Primary control row is the three-seed `tfidf_lr` probability
@@ -43,6 +43,9 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   to the hash-pinned `build_model(seed, threads)` contract.
 - Product budget profile `aibuildai-v1-spooky-candidate-v1`: 35 upstream attempts, 4,096 output
   tokens per attempt, INR 21 worst-case reservation.
+- Separately labeled product-rescue profile `aibuildai-v1-spooky-candidate-rescue-v1`: eight upstream
+  attempts, 4,096 output tokens per attempt, INR 4.8 worst-case reservation. It may create a bridge
+  artifact after the primary product failure but may not revise the primary AIBuildAI outcome.
 - Data-agent profile `datamaster-spooky-loader-v1`: one upstream attempt, 500 output tokens, INR 1
   worst-case reservation. Sarvam sees task/configuration and candidate hash but no measured outcome;
   it selects one trusted training-only catalog operation. Invalid output is not retried.
@@ -80,8 +83,14 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 - Accepted DataMaster loader SHA-256: `PENDING`.
 - Gateway package freeze SHA-256:
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
-- Pilot-wide budget-profile registry SHA-256:
+- Initial pilot-wide budget-profile registry SHA-256:
   `5bf27b2fa2dd8485bc1456b7de9189f6f00c35456c5f30698f9a9bb426641212`.
+- Amended post-primary-failure budget-profile registry SHA-256:
+  `c3eda404d41592145a8cad59b7219abb9c110906c34f96e90c9edb5db93f6b4d`.
+- Artifact-rescue prompt SHA-256:
+  `b9b7d450ae03c64baded5063a89dc42dd64c42f4e384eaa5cedfeb268514b0a7`.
+- Product filesystem-sandbox wrapper SHA-256:
+  `9c81668859a6387eda417fd97157002652d4bec942ce4fa2d9476476b75a75a5`.
 - Sarvam chat transport-contract SHA-256:
   `7b9021c6d95799076345ee566ee2fb57a5dc77b9ce5e18b7c2d17f147f48235a`.
 - Sarvam source OpenAPI retrieval SHA-256:
@@ -93,6 +102,16 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, after the primary AIBuildAI product attempt failed but before any candidate or canonical
+  model cell: the repaired run consumed all 35 predeclared attempts, including 33 schema-valid Sarvam
+  responses, yet remained at manager step zero and emitted no candidate. It also attempted writes
+  outside the product run directory. The primary outcome is frozen as failure/censoring and will not
+  be replaced. To keep the separately evaluated integration executable, allocated INR 4.8 from the
+  existing INR 5 contingency to a new eight-attempt artifact-rescue profile, leaving the global INR
+  100 ceiling unchanged and INR 0.2 unallocated. The rescue is separately named and uses a frozen
+  no-install prompt plus an enforced Linux Landlock write allowlist with per-run HOME/TMPDIR/cache.
+  Its candidate, if any, may seed downstream `SEQ`/`U` bridge experiments but is never reported as
+  the primary `A` success. No score informed this amendment because no candidate/model cell existed.
 - 2026-07-10, after two live transport rejections but before any successful AIBuildAI model output,
   accepted candidate, or canonical model cell: the initial AIBuildAI run sent two LiteLLM-translated
   requests that Sarvam rejected with HTTP 400. Both the product manifest and durable ledger prove

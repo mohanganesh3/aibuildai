@@ -109,3 +109,19 @@ confirmed documented field shapes for both the tool-free manager request and the
 request. The product runner's infrastructure-resume path is fail-closed: it requires an exact parent
 manifest/ledger proving every prior call was an HTTP-400 upstream error with no usage, and refuses
 resume after any generated token or candidate.
+
+## Product filesystem boundary
+
+The schema-correct primary run later showed that an AIBuildAI-managed agent can invoke Bash outside
+the requested artifact directory: it created a temporary environment and appended one shell-profile
+line while trying to provision packages. Both changes were detected, exactly reversed, and retained
+as failure evidence. The primary run exhausted its 35-attempt ceiling with no candidate.
+
+All later product execution is wrapped by `scripts/run_fs_sandbox.py`, an unprivileged Linux Landlock
+write allowlist inherited by every child. Reads remain available, but creation, removal, rename,
+truncation, and file writes are allowed only beneath one unique run root. HOME, TMPDIR, and XDG cache
+also point inside that root; package indexes are disabled. A kernel integration test proves a child
+can write the allowed directory and receives `PermissionError` for a sibling. The rescue instruction
+also forbids environment/package setup and names the existing project Python for its tiny contract
+check. This rescue is a separately labeled bridge-artifact attempt, not a revision of the failed
+primary product result.

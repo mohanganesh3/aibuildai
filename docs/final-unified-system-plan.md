@@ -485,13 +485,18 @@ extension requires a new user-approved profile before a request.
 
 | Profile group | Maximum reservation |
 |---|---:|
-| Bounded AIBuildAI V1 candidate generation | ₹21 |
+| Bounded AIBuildAI V1 primary + separately labeled rescue | ₹25.8 |
 | Thirty intended score-matrix priors, 35 attempts maximum | ₹19 |
 | Bounded real DataMaster Spooky tree/compatibility run | ₹20 |
 | Bounded real DataMaster Insults tree/compatibility run | ₹20 |
 | Unified live-manager demonstration | ₹15 |
-| Explicit contingency within the pilot | ₹5 |
+| Remaining unavailable contingency within the pilot | ₹0.2 |
 | **Global pilot maximum** | **₹100** |
+
+Post-primary-failure amendment: the original INR 21/35-attempt AIBuildAI profile remains the primary
+product baseline and ended without a candidate. INR 4.8 of the already reserved contingency funds a
+separately named eight-attempt, filesystem-confined artifact rescue solely to make downstream bridge
+experiments executable. A rescue artifact cannot relabel the primary product outcome as success.
 
 Rules:
 
