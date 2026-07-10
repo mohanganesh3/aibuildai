@@ -2,6 +2,12 @@
 
 Status: approved before any measured cell or real Sarvam request.
 
+Scope clarification (2026-07-10, before any measured outcome): this document freezes the initial
+fixed-row mechanism screen and product-artifact comparison. It is an ablation inside, not the final
+definition of, the proposed “after” system. The authoritative final target and matched `A`, `D`,
+`SEQ`, `ALT`, `U`, and exhaustive comparison are in
+[`final-unified-system-plan.md`](final-unified-system-plan.md).
+
 ## Research object
 
 The integration treats AIBuildAI candidate artifacts as algorithm states and DataMaster-style

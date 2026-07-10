@@ -5,6 +5,12 @@ AIBuildAI. It measures whether an `(algorithm state, data state)` score matrix c
 cheaply using an anchor model, additive completion, diverse data-state ensembles, and frozen Sarvam
 gain/cost priors.
 
+The final “after” system, comparison suite, implementation phases, ₹100 pilot cap, user gates, and
+definition of 100% completion are frozen in
+[docs/final-unified-system-plan.md](docs/final-unified-system-plan.md). In that authoritative plan,
+the one-way AIBuildAI→DataMaster handoff is a sequential baseline; the proposed system is a unified
+online scheduler over typed model, data, and interaction edges.
+
 It is a mechanism-screening prototype, not a claim that AIBuildAI's private engine has already been
 modified. The current public AIBuildAI release is a compiled subscription product and documents only
 Anthropic/DeepSeek providers. The public integration seam we can implement is an external
@@ -23,7 +29,7 @@ CLI/artifact adapter; a production in-engine hook requires access from the AIBui
   only frozen task/configuration metadata before results exist.
 - Compute: CPU-first. The K80 driver is not required for the primary protocol.
 
-The authoritative design and limitations are in [docs/experiment-protocol.md](docs/experiment-protocol.md),
+The scientific execution details and limitations are in [docs/experiment-protocol.md](docs/experiment-protocol.md),
 [docs/preregistration.md](docs/preregistration.md), and
 [docs/research-claim-ledger.md](docs/research-claim-ledger.md). The executable fixed-algorithm/
 fixed-loader boundary is documented in [docs/integration-contract.md](docs/integration-contract.md).

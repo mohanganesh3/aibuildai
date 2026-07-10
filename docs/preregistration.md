@@ -74,6 +74,15 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, before any canonical-data cell or real provider call: clarified that the previously
+  frozen exact-product comparison is a fixed-algorithm causal ablation, not the complete integrated
+  “after.” The final target is the external unified online scheduler over typed AIBuildAI model,
+  DataMaster data, and interaction edges defined in `docs/final-unified-system-plan.md`. Added the
+  matched AIBuildAI-only, DataMaster-only, sequential, naive-alternating, unified, and exhaustive
+  system comparison; a ₹100 global pilot ceiling; real bounded DataMaster red/black execution; and a
+  separately evaluated live-online loop. No outcome informed this clarification because no real
+  provider call or canonical-data cell existed. Existing fixed-row hypotheses and metrics remain
+  unchanged and become one preregistered ablation of the larger system.
 - 2026-07-10, before any real-data cell or real Sarvam call: expanded the already approved
   AIBuildAI/DataMaster artifact-adapter and Insults negative-control plan into executable hash-pinned
   contracts; froze separate product/data-agent budgets and the exact before/after definition. This
