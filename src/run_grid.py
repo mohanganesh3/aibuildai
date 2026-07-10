@@ -647,7 +647,12 @@ def build_training_state(
     fold: int,
     external_pool: pd.DataFrame | None,
 ) -> tuple[pd.DataFrame, str]:
-    data_seed = stable_seed(spec["data_seed"], spec["task"], col_name, fold)
+    data_seed = stable_seed(
+        spec["data_seed"],
+        spec.get("data_seed_namespace", spec["task"]),
+        col_name,
+        fold,
+    )
     rng = np.random.default_rng(data_seed)
     df = _base_training_rows(train_fold)
     op = col_cfg["op"]

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import os
 import subprocess
@@ -146,6 +147,34 @@ def test_all_in_place_states_are_fold_local_and_deterministic(tmp_path, monkeypa
         assert state_hash == repeated_hash
         hashes_by_column[column] = state_hash
     assert len(set(hashes_by_column.values())) == 2  # D0/D1/D2 are identity here; D3 augments.
+
+
+def test_data_seed_namespace_reuses_exact_data_state_across_named_specs(tmp_path):
+    spec, _ = write_tiny_sources(tmp_path)
+    canonical, _, _ = run_grid.load_sources(spec)
+    train_fold = canonical.iloc[:24]
+    column = spec["columns"]["D3_concat"]
+
+    first_spec = copy.deepcopy(spec)
+    first_spec.update(task="first_product_view", data_seed_namespace="shared-task")
+    second_spec = copy.deepcopy(spec)
+    second_spec.update(task="second_product_view", data_seed_namespace="shared-task")
+    first, first_hash = run_grid.build_training_state(
+        train_fold, "D3_concat", column, first_spec, 0, None
+    )
+    second, second_hash = run_grid.build_training_state(
+        train_fold, "D3_concat", column, second_spec, 0, None
+    )
+    pd.testing.assert_frame_equal(first, second)
+    assert first_hash == second_hash
+
+    distinct_spec = copy.deepcopy(spec)
+    distinct_spec["task"] = "different-seed-domain"
+    distinct, distinct_hash = run_grid.build_training_state(
+        train_fold, "D3_concat", column, distinct_spec, 0, None
+    )
+    assert distinct_hash != first_hash
+    assert not distinct.equals(first)
 
 
 def test_external_gate_precedes_any_network_or_cache_work(tmp_path, monkeypatch):

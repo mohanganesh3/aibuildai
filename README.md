@@ -57,12 +57,15 @@ python3.10 -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-Download the canonical Kaggle files only after the account has accepted the competition rules:
+Download the canonical Kaggle files only after the account has accepted the competition rules. The
+strict private-env wrapper loads only the Kaggle token into the acquisition process and the
+acquisition script requests only the whitelisted train/test files:
 
 ```bash
-mkdir -p data/spooky
-.venv/bin/kaggle competitions download -c spooky-author-identification -p data/spooky
-unzip -o data/spooky/spooky-author-identification.zip -d data/spooky
+.venv/bin/python scripts/run_with_private_env.py \
+  --env-file /home/mohanganesh/aibuildai/.env \
+  --allow KAGGLE_API_TOKEN --require KAGGLE_API_TOKEN -- \
+  .venv/bin/python scripts/acquire_kaggle_data.py --task spooky
 ```
 
 List the smoke cell without running it:
