@@ -33,6 +33,8 @@ The scientific execution details and limitations are in [docs/experiment-protoco
 [docs/preregistration.md](docs/preregistration.md), and
 [docs/research-claim-ledger.md](docs/research-claim-ledger.md). The executable fixed-algorithm/
 fixed-loader boundary is documented in [docs/integration-contract.md](docs/integration-contract.md).
+The immutable object types, task boundaries, and append-only event chain used by the external
+coordinator are documented in [docs/unified-state-contract.md](docs/unified-state-contract.md).
 
 ## Server layout
 
@@ -68,6 +70,16 @@ acquisition script requests only the whitelisted train/test files:
   .venv/bin/python scripts/acquire_kaggle_data.py --task spooky
 ```
 
+Register the frozen canonical grid as the initial lattice. This is idempotent and deliberately
+defers all external-data states until their separate approval gate passes:
+
+```bash
+.venv/bin/python -m src.bootstrap_unified_memory \
+  --spec configs/grid_spec_spooky.yaml \
+  --source-manifest data/spooky/source_manifest.json \
+  --root out/unified_memory/spooky
+```
+
 List the smoke cell without running it:
 
 ```bash
@@ -92,14 +104,15 @@ PILOT_DRY_RUN=1 scripts/launch_grid.sh primary
 
 ## Sarvam isolation
 
-The key previously shared in chat must be rotated before use. Put the replacement only in the
-interactive process environment; never in a file or shell history.
+The rotated key is stored outside the repository in the owner-only
+`/home/mohanganesh/aibuildai/.env`. Never source that file as shell code. The strict parser injects
+only the selected key into the child and removes other known credentials:
 
 ```bash
-read -rsp 'Rotated SARVAM_API_KEY: ' SARVAM_API_KEY
-export SARVAM_API_KEY
-.venv/bin/python src/priors_sarvam.py --spec configs/grid_spec_spooky.yaml
-unset SARVAM_API_KEY
+.venv/bin/python scripts/run_with_private_env.py \
+  --env-file /home/mohanganesh/aibuildai/.env \
+  --allow SARVAM_API_KEY --require SARVAM_API_KEY -- \
+  .venv/bin/python src/priors_sarvam.py --spec configs/grid_spec_spooky.yaml
 ```
 
 Priors are collected before measured outcomes. The cache records a frozen prompt hash, status,
@@ -109,26 +122,28 @@ For AIBuildAI compatibility calls, use the separate two-hop gateway only after i
 profile has been frozen in the preregistration:
 
 ```bash
-read -rsp 'Rotated SARVAM_API_KEY: ' SARVAM_API_KEY
-export SARVAM_API_KEY
-export SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES
-scripts/start_aibuildai_gateway.sh aibuildai-v1-spooky-candidate-v1 35 21 4096
+SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES \
+  .venv/bin/python scripts/run_with_private_env.py \
+  --env-file /home/mohanganesh/aibuildai/.env \
+  --allow SARVAM_API_KEY --require SARVAM_API_KEY -- \
+  scripts/start_aibuildai_gateway.sh aibuildai-v1-spooky-candidate-v1 35 21 4096
 source gateway/runtime/runtime.env
 .venv/bin/python src/run_aibuildai_product.py \
   --data-dir data/spooky \
   --playground-dir out/aibuildai_v1_product
 scripts/stop_aibuildai_gateway.sh
-unset SARVAM_API_KEY SARVAM_KEY_ROTATED_AFTER_2026_07_10 ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
+unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL
 ```
 
 The direct OpenAI-format data-agent route uses the same budget forwarder without giving LiteLLM the
 paid key:
 
 ```bash
-read -rsp 'Rotated SARVAM_API_KEY: ' SARVAM_API_KEY
-export SARVAM_API_KEY
-export SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES
-scripts/start_aibuildai_gateway.sh datamaster-spooky-loader-v1 1 1 500
+SARVAM_KEY_ROTATED_AFTER_2026_07_10=YES \
+  .venv/bin/python scripts/run_with_private_env.py \
+  --env-file /home/mohanganesh/aibuildai/.env \
+  --allow SARVAM_API_KEY --require SARVAM_API_KEY -- \
+  scripts/start_aibuildai_gateway.sh datamaster-spooky-loader-v1 1 1 500
 source gateway/runtime/data-agent.env
 .venv/bin/python src/data_agent_sarvam.py \
   --spec configs/grid_spec_spooky.yaml \
@@ -138,7 +153,7 @@ source gateway/runtime/data-agent.env
   --plugin-out artifacts/frozen/datamaster_spooky_loader.py \
   --manifest-out artifacts/frozen/datamaster_spooky_loader.manifest.json
 scripts/stop_aibuildai_gateway.sh
-unset SARVAM_API_KEY SARVAM_KEY_ROTATED_AFTER_2026_07_10 DATA_AGENT_API_KEY DATA_AGENT_BASE_URL
+unset DATA_AGENT_API_KEY DATA_AGENT_BASE_URL
 ```
 
 This is run under its own one-attempt/INR-1 profile. It selects from a trusted loader catalog, writes
