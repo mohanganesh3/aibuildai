@@ -379,6 +379,8 @@ def main() -> int:
         str(sandbox_wrapper),
         "--allow-write",
         str(write_root),
+        "--allow-write-file",
+        "/dev/null",
         "--",
         *product_command,
     ]
@@ -402,6 +404,7 @@ def main() -> int:
             "kind": "linux_landlock_write_allowlist",
             "wrapper_sha256": sha256_file(sandbox_wrapper),
             "write_root": str(write_root),
+            "write_files": ["/dev/null"],
             "home": str(sandbox_home),
             "tmpdir": str(sandbox_tmp),
         },

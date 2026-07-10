@@ -108,6 +108,11 @@ def main() -> None:
     algorithm = subparsers.add_parser("freeze-algorithm")
     algorithm.add_argument("--plugin", required=True, type=Path)
     algorithm.add_argument("--factory", default="build_model")
+    algorithm.add_argument(
+        "--artifact-role",
+        choices=["aibuildai_algorithm", "controlled_bridge_algorithm"],
+        default="aibuildai_algorithm",
+    )
     algorithm.add_argument("--output", required=True, type=Path)
 
     loader = subparsers.add_parser("freeze-loader")
@@ -137,7 +142,7 @@ def main() -> None:
             args.output,
             {
                 "schema_version": 1,
-                "artifact_role": "aibuildai_algorithm",
+                "artifact_role": args.artifact_role,
                 "admitted_to_runner": True,
                 **report,
             },

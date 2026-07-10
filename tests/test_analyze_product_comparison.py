@@ -93,3 +93,16 @@ def test_product_ablation_refuses_mismatched_member_count_and_missing_oof():
     arrays.pop(("aibuildai_v1_candidate", "D3_concat", 0))
     with pytest.raises(ProductAnalysisError, match="missing preregistered"):
         analyze_product_ablation(spec, arrays, y, results)
+
+
+def test_controlled_bridge_summary_refuses_aibuildai_attribution():
+    spec, arrays, y, results = fixture()
+    spec["product_artifacts"] = {
+        "algorithm_origin": "controlled_bridge_algorithm",
+        "algorithm_sha256": "c" * 64,
+        "datamaster_loader_sha256": "b" * 64,
+    }
+    summary = analyze_product_ablation(spec, arrays, y, results)
+    assert summary["comparison_role"].startswith("controlled_bridge")
+    assert summary["algorithm_sha256"] == "c" * 64
+    assert "not AIBuildAI performance" in summary["interpretation_rule"]

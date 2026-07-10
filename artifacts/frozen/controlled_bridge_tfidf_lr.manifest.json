@@ -1,0 +1,16 @@
+{
+  "admitted_to_runner": true,
+  "artifact_kind": "algorithm",
+  "artifact_role": "controlled_bridge_algorithm",
+  "ast_sha256": "1fc3cac181a59c153e0fcbcbd3a47d59bb8be977e4f4aa4c5d595ab4d3b67c24",
+  "imports": [
+    "sklearn.feature_extraction.text",
+    "sklearn.linear_model",
+    "sklearn.pipeline"
+  ],
+  "path": "/home/mohanganesh/aibuildai/pilot/artifacts/frozen/controlled_bridge_tfidf_lr.py",
+  "policy_version": "aibuildai-datamaster-plugin-v1",
+  "required_function": "build_model",
+  "schema_version": 1,
+  "sha256": "928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591"
+}

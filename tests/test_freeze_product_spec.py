@@ -119,6 +119,20 @@ def test_product_spec_rejects_loader_bound_to_different_algorithm(tmp_path: Path
         build_product_spec(*inputs, project_root=tmp_path)
 
 
+def test_controlled_bridge_spec_cannot_be_labeled_aibuildai(tmp_path: Path):
+    inputs = list(write_inputs(tmp_path))
+    manifest_path = inputs[2]
+    manifest = json.loads(manifest_path.read_text())
+    manifest["artifact_role"] = "controlled_bridge_algorithm"
+    manifest_path.write_text(json.dumps(manifest))
+    spec = build_product_spec(*inputs, project_root=tmp_path)
+    assert spec["task"] == "spooky_controlled_bridge"
+    assert list(spec["rows"]) == ["controlled_bridge_tfidf_lr"]
+    assert spec["product_artifacts"]["algorithm_origin"] == "controlled_bridge_algorithm"
+    assert spec["product_artifacts"]["aibuildai_candidate_sha256"] is None
+    assert spec["product_artifacts"]["primary_aibuildai_outcome"] == "failed_no_candidate"
+
+
 def test_product_spec_refuses_artifact_outside_repository(tmp_path: Path):
     inputs = list(write_inputs(tmp_path / "project"))
     (tmp_path / "different-root").mkdir()

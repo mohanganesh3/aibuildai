@@ -93,7 +93,9 @@ def landlock_abi() -> int:
         raise
 
 
-def restrict_writes(allowed_directories: list[Path]) -> int:
+def restrict_writes(
+    allowed_directories: list[Path], allowed_files: list[Path] | None = None
+) -> int:
     abi = landlock_abi()
     handled = BASE_WRITE_ACCESS
     if abi >= 2:
@@ -131,6 +133,30 @@ def restrict_writes(allowed_directories: list[Path]) -> int:
             finally:
                 os.close(parent_fd)
 
+        for raw in allowed_files or []:
+            path = raw.resolve(strict=True)
+            if path.is_dir():
+                raise SandboxError(f"allowed write file is a directory: {path}")
+            parent_fd = os.open(path, os.O_PATH | os.O_CLOEXEC)
+            try:
+                file_access = ACCESS_FS_WRITE_FILE
+                if abi >= 3:
+                    file_access |= ACCESS_FS_TRUNCATE
+                rule = PathBeneathAttr(
+                    allowed_access=file_access,
+                    parent_fd=parent_fd,
+                )
+                _syscall(
+                    libc,
+                    add,
+                    ruleset_fd,
+                    ctypes.c_int(LANDLOCK_RULE_PATH_BENEATH),
+                    ctypes.byref(rule),
+                    ctypes.c_uint32(0),
+                )
+            finally:
+                os.close(parent_fd)
+
         if libc.prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
             code = ctypes.get_errno()
             raise OSError(code, os.strerror(code))
@@ -143,6 +169,7 @@ def restrict_writes(allowed_directories: list[Path]) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-write", action="append", required=True, type=Path)
+    parser.add_argument("--allow-write-file", action="append", default=[], type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -152,9 +179,12 @@ def main() -> None:
     if not command and not args.check:
         parser.error("a command is required after --")
 
-    abi = restrict_writes(args.allow_write)
+    abi = restrict_writes(args.allow_write, args.allow_write_file)
     if args.check:
-        print(f"landlock_abi={abi} write_roots={len(args.allow_write)}")
+        print(
+            f"landlock_abi={abi} write_roots={len(args.allow_write)} "
+            f"write_files={len(args.allow_write_file)}"
+        )
         return
     os.execvpe(command[0], command, os.environ)
 

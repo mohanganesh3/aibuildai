@@ -52,6 +52,10 @@ names Anthropic/DeepSeek, not Sarvam or a custom base URL; an undocumented bypas
 - **Primary failure rule:** if that profile emits no accepted candidate, report AIBuildAI-only as a
   failed/censored product action. A separately named filesystem-confined rescue may create a bridge
   artifact for downstream integration, but it does not replace or improve the primary product label.
+- **Observed fallback rule:** both bounded product attempts emitted no candidate. The bridge is now a
+  contract-pinned copy of the preregistered `tfidf_lr` row with manifest role
+  `controlled_bridge_algorithm`. Its D0/D1/D3/DataMaster results are a controlled data ablation, not
+  an AIBuildAI before/after score. Product A is reported separately with candidate count zero.
 - **Data-edge budget:** profile `datamaster-spooky-loader-v1` permits exactly one upstream attempt,
   500 completion tokens, and INR 1 reserved worst case. Invalid output is not retried under the same
   profile.

@@ -148,14 +148,24 @@ def analyze_product_ablation(
         log_loss(y, agent_seed0, labels=list(range(agent_seed0.shape[1])))
     )
     artifacts = dict(spec.get("product_artifacts", {}))
+    algorithm_origin = str(artifacts.get("algorithm_origin", "aibuildai_algorithm"))
+    controlled_bridge = algorithm_origin == "controlled_bridge_algorithm"
+    origin_label = "controlled bridge algorithm" if controlled_bridge else "AIBuildAI algorithm"
     return {
         "task": spec.get("task"),
-        "comparison_role": "fixed_algorithm_causal_ablation_not_complete_unified_system",
+        "comparison_role": (
+            "controlled_bridge_data_ablation_not_aibuildai_product_performance"
+            if controlled_bridge
+            else "fixed_algorithm_causal_ablation_not_complete_unified_system"
+        ),
+        "algorithm_origin": algorithm_origin,
         "algorithm_row": row,
-        "algorithm_sha256": artifacts.get("aibuildai_candidate_sha256"),
+        "algorithm_sha256": artifacts.get(
+            "algorithm_sha256", artifacts.get("aibuildai_candidate_sha256")
+        ),
         "datamaster_loader_sha256": artifacts.get("datamaster_loader_sha256"),
         "before": {
-            "definition": "same AIBuildAI algorithm on D0 across preregistered model seeds",
+            "definition": f"same {origin_label} on D0 across preregistered model seeds",
             "members": _keys_as_lists(before_keys),
             "component_logloss": losses(before_keys),
             "ensemble_logloss": before_loss,
@@ -163,7 +173,7 @@ def analyze_product_ablation(
             "process_cpu_s": ensemble_cpu_cost(results, before_keys),
         },
         "after": {
-            "definition": "same AIBuildAI algorithm across predeclared D0/D1/D3 data states",
+            "definition": f"same {origin_label} across predeclared D0/D1/D3 data states",
             "members": _keys_as_lists(after_keys),
             "component_logloss": losses(after_keys),
             "ensemble_logloss": after_loss,
@@ -187,8 +197,11 @@ def analyze_product_ablation(
             ),
         },
         "interpretation_rule": (
-            "Report all components and intervals; this ablation cannot by itself be labeled the "
-            "unified AIBuildAI-DataMaster system."
+            "Report all components and intervals; controlled bridge scores are not AIBuildAI "
+            "performance, and this ablation cannot by itself be labeled the unified system."
+            if controlled_bridge
+            else "Report all components and intervals; this ablation cannot by itself be labeled "
+            "the unified AIBuildAI-DataMaster system."
         ),
     }
 
@@ -229,7 +242,12 @@ def make_figure(summary: Mapping[str, Any], output: Path) -> None:
     axes[1].set_ylabel("paired Δ OOF log loss (negative is better)")
     axes[1].set_title("B. paired stratified 95% intervals")
     axes[1].grid(axis="y", alpha=0.25)
-    figure.suptitle("AIBuildAI candidate: fixed-algorithm data contribution")
+    title = (
+        "Controlled bridge: fixed-algorithm data contribution"
+        if summary.get("algorithm_origin") == "controlled_bridge_algorithm"
+        else "AIBuildAI candidate: fixed-algorithm data contribution"
+    )
+    figure.suptitle(title)
     figure.tight_layout()
     output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(output, dpi=180)

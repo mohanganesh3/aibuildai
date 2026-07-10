@@ -498,6 +498,12 @@ product baseline and ended without a candidate. INR 4.8 of the already reserved 
 separately named eight-attempt, filesystem-confined artifact rescue solely to make downstream bridge
 experiments executable. A rescue artifact cannot relabel the primary product outcome as success.
 
+Observed outcome amendment: the rescue also emitted no candidate. The executable mechanism screen
+therefore uses a manifest-labeled controlled copy of the already frozen `tfidf_lr` algorithm for
+DataMaster and unified cells. System `A` remains a failed/censored product action and is reported on
+task completion, calls, tokens, INR, wall time, and candidate count; controlled-bridge scores are not
+attributed to AIBuildAI.
+
 Rules:
 
 - No real request uses any key previously pasted in chat.

@@ -51,7 +51,9 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   it selects one trusted training-only catalog operation. Invalid output is not retried.
 - Exact product comparison: before is the accepted AIBuildAI algorithm hash on D0; after keeps that
   hash fixed and reports D1, D3, the pre-outcome Sarvam/DataMaster-style edge, and the predeclared
-  D0/D1/D3 probability ensemble. No empirical best-column relabeling is permitted.
+  D0/D1/D3 probability ensemble. No empirical best-column relabeling is permitted. If AIBuildAI
+  emits no accepted hash, the product comparison is reported as failed/censored and the same fixed-row
+  analysis is separately relabeled a controlled-bridge data ablation.
 
 ## Interpretive constraints
 
@@ -79,7 +81,11 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `bfe032d9ad9d4a52de3b2c8843e6d3414f5ea1889a00e7c0f0fc5739af6b81c4`.
 - Frozen scheduler-input manifest SHA-256:
   `5ba79e9fdb7309297096236abe45312a6eade79aac476a7adae59cc5f6f43843`.
-- Accepted AIBuildAI candidate SHA-256: `PENDING`.
+- Accepted AIBuildAI candidate SHA-256: `NONE` (primary and rescue emitted no candidate).
+- Controlled bridge algorithm SHA-256:
+  `928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591`.
+- Controlled bridge manifest SHA-256:
+  `63509299150d3cfd03a88c892e7925a942c719e19761123cce72ecbf8528a6d9`.
 - Accepted DataMaster loader SHA-256: `PENDING`.
 - Gateway package freeze SHA-256:
   `9abdacd014e60703775efe009ea1e01bae7b6c632769bb2d4f0fb0a0711cc736`.
@@ -89,8 +95,10 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `c3eda404d41592145a8cad59b7219abb9c110906c34f96e90c9edb5db93f6b4d`.
 - Artifact-rescue prompt SHA-256:
   `b9b7d450ae03c64baded5063a89dc42dd64c42f4e384eaa5cedfeb268514b0a7`.
-- Product filesystem-sandbox wrapper SHA-256:
+- Initial product filesystem-sandbox wrapper SHA-256:
   `9c81668859a6387eda417fd97157002652d4bec942ce4fa2d9476476b75a75a5`.
+- Current product filesystem-sandbox wrapper SHA-256:
+  `7c7de101157125b03b8e4904b64596b616b9f5102fe03ba213e22e988ec558e1`.
 - Sarvam chat transport-contract SHA-256:
   `7b9021c6d95799076345ee566ee2fb57a5dc77b9ce5e18b7c2d17f147f48235a`.
 - Sarvam source OpenAPI retrieval SHA-256:
@@ -102,6 +110,15 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
 
 ## Amendments
 
+- 2026-07-10, after the separately labeled rescue failed but before any canonical model cell or real
+  DataMaster call: froze both AIBuildAI product attempts as failed/censored; no more product profile
+  will be added. To execute the data-edge and scheduler mechanism tests without inventing product
+  output, admitted a controlled plugin exactly matching the already-preregistered `tfidf_lr` row.
+  Its manifest role is `controlled_bridge_algorithm`; reports must use that name and cannot label its
+  score AIBuildAI performance. The fixed-row D0/D1/D3/DataMaster analysis therefore becomes a
+  controlled data ablation, while system `A` is compared by task-success/failure, calls, tokens, INR,
+  wall time, and candidate count. No metric or model outcome informed the fallback because no model
+  cell had run.
 - 2026-07-10, after the primary AIBuildAI product attempt failed but before any candidate or canonical
   model cell: the repaired run consumed all 35 predeclared attempts, including 33 schema-valid Sarvam
   responses, yet remained at manager step zero and emitted no candidate. It also attempted writes

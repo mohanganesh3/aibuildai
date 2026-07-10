@@ -70,6 +70,13 @@ def build_product_spec(
     if loader_manifest.get("algorithm_sha256") != candidate_sha:
         raise FreezeError("loader was not frozen against this candidate algorithm")
 
+    algorithm_origin = candidate_manifest.get("artifact_role", "aibuildai_algorithm")
+    if algorithm_origin not in {"aibuildai_algorithm", "controlled_bridge_algorithm"}:
+        raise FreezeError("candidate manifest has an unsupported algorithm origin")
+    product_generated = algorithm_origin == "aibuildai_algorithm"
+    task_name = "spooky_product" if product_generated else "spooky_controlled_bridge"
+    row_name = "aibuildai_v1_candidate" if product_generated else "controlled_bridge_tfidf_lr"
+
     required_base_columns = ["D0_baseline", "D1_clean", "D3_concat"]
     if any(name not in base["columns"] for name in required_base_columns):
         raise FreezeError("base spec lacks a predeclared product column")
@@ -78,7 +85,7 @@ def build_product_spec(
     candidate_manifest_relative = repo_relative(candidate_manifest_path, project_root)
     loader_manifest_relative = repo_relative(loader_manifest_path, project_root)
     output = {
-        "task": "spooky_product",
+        "task": task_name,
         "data_seed_namespace": base.get("data_seed_namespace", base["task"]),
         "data_dir": base["data_dir"],
         "metric": base["metric"],
@@ -93,13 +100,14 @@ def build_product_spec(
         "class_order": list(base["class_order"]),
         "val_hash_file": base["val_hash_file"],
         "baseline_column": "D0_baseline",
-        "primary_product_row": "aibuildai_v1_candidate",
+        "primary_product_row": row_name,
+        "primary_algorithm_row": row_name,
         "before_seed_members": [0, 1, 2],
         "after_data_members": ["D0_baseline", "D1_clean", "D3_concat"],
         "data_agent_column": "D_agent_sarvam",
         "bootstrap_resamples": int(base.get("bootstrap_resamples", 2000)),
         "rows": {
-            "aibuildai_v1_candidate": {
+            row_name: {
                 "kind": "aibuildai_plugin",
                 "params": {
                     "path": candidate_relative,
@@ -112,10 +120,15 @@ def build_product_spec(
             name: dict(base["columns"][name]) for name in required_base_columns
         },
         "product_artifacts": {
-            "aibuildai_version": "1.0.2",
-            "aibuildai_candidate_sha256": candidate_sha,
-            "aibuildai_candidate_manifest": candidate_manifest_relative,
-            "aibuildai_candidate_manifest_sha256": sha256_file(candidate_manifest_path),
+            "algorithm_origin": algorithm_origin,
+            "algorithm_sha256": candidate_sha,
+            "algorithm_manifest": candidate_manifest_relative,
+            "algorithm_manifest_sha256": sha256_file(candidate_manifest_path),
+            "aibuildai_version": "1.0.2" if product_generated else None,
+            "aibuildai_candidate_sha256": candidate_sha if product_generated else None,
+            "primary_aibuildai_outcome": (
+                "accepted_candidate" if product_generated else "failed_no_candidate"
+            ),
             "datamaster_loader_sha256": loader_sha,
             "datamaster_loader_manifest": loader_manifest_relative,
             "datamaster_loader_manifest_sha256": sha256_file(loader_manifest_path),

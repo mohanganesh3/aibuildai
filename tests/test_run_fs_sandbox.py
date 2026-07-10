@@ -35,6 +35,7 @@ def test_landlock_allows_declared_root_and_blocks_sibling(tmp_path: Path):
         "    pass\n"
         "else:\n"
         "    raise SystemExit('outside write unexpectedly succeeded')\n"
+        "Path('/dev/null').write_text('discarded')\n"
     )
     wrapper = Path(__file__).parents[1] / "scripts/run_fs_sandbox.py"
     subprocess.run(
@@ -43,6 +44,8 @@ def test_landlock_allows_declared_root_and_blocks_sibling(tmp_path: Path):
             str(wrapper),
             "--allow-write",
             str(allowed),
+            "--allow-write-file",
+            "/dev/null",
             "--",
             sys.executable,
             "-c",
