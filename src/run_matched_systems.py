@@ -42,6 +42,20 @@ def _load_mapping(path: Path) -> dict[str, Any]:
     return value
 
 
+def _existing_decision_ids(path: Path) -> list[str]:
+    identifiers: list[str] = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        try:
+            event = json.loads(line)
+            identifier = event["decision"]["decision_id"]
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            raise MatchedRunError(
+                f"invalid existing decision ledger at line {line_number}"
+            ) from exc
+        identifiers.append(str(identifier))
+    return identifiers
+
+
 def run_measured_matched_systems(
     *,
     spec_path: Path,
@@ -108,9 +122,8 @@ def run_measured_matched_systems(
     runs: dict[str, Any] = {}
     for system in SYSTEMS:
         run_id = f"{spec['task']}-measured-mean-{system.lower()}-{scientific_sha[:12]}"
-        ledger = (
-            DecisionLedger(decision_root / "U_decisions.jsonl") if system == "U" else None
-        )
+        ledger = DecisionLedger(decision_root / "U") if system == "U" else None
+        ledger_existed = ledger.path.exists() if ledger is not None else False
         result = run_matched_system(
             system=system,
             task_id=str(spec["task"]),
@@ -124,8 +137,13 @@ def run_measured_matched_systems(
             expected_gain_percentages=percentages,
             cost_sources=cost_sources,
             prior_sha256=prior_sha,
-            ledger=ledger,
+            ledger=None if ledger_existed else ledger,
         )
+        if ledger is not None and ledger_existed:
+            if _existing_decision_ids(ledger.path) != list(result.scheduler_decision_ids):
+                raise MatchedRunError(
+                    "existing U decision ledger conflicts with deterministic measured replay"
+                )
         runs[system] = {
             "summary": result.summary(),
             "actions": [action.to_dict() for action in result.actions],

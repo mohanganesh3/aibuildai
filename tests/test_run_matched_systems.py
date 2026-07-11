@@ -73,11 +73,21 @@ def test_measured_driver_runs_all_systems_with_frozen_percentages(tmp_path: Path
         output_path=output,
         decision_root=tmp_path / "decisions",
     )
+    first_bytes = output.read_bytes()
+    repeated = run_measured_matched_systems(
+        spec_path=spec_path,
+        results_path=results_path,
+        scheduler_inputs_path=scheduler_path,
+        output_path=output,
+        decision_root=tmp_path / "decisions",
+    )
     assert set(payload["systems"]) == set(SYSTEMS)
     assert payload["systems"]["X"]["summary"]["cells_evaluated"] == 4
     assert payload["systems"]["U"]["decision_ledger"]["event_count"] > 0
     u_actions = payload["systems"]["U"]["actions"]
     assert all("expected_gain_pct" in action["metadata"] for action in u_actions)
+    assert repeated == payload
+    assert output.read_bytes() == first_bytes
     assert json.loads(output.read_text(encoding="utf-8"))["claim_boundary"].startswith(
         "A is a frozen model-edge surrogate"
     )
