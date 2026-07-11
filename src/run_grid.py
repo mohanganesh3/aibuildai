@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 import unicodedata
+from collections import Counter
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -246,6 +247,36 @@ def build_fold_manifest(
         splits = splitter.split(
             canonical["position"], canonical["label"], groups=groups
         )
+    elif grouping == "original_id_prefix":
+        delimiter = str(spec.get("fold_group_delimiter", ":"))
+        if not delimiter:
+            raise ValueError("fold_group_delimiter must be nonempty")
+        original_ids = canonical["original_id"].astype(str)
+        if any(delimiter not in value or not value.split(delimiter, 1)[0] for value in original_ids):
+            raise RuntimeError(
+                "every canonical ID must contain a nonempty group prefix before "
+                f"{delimiter!r}"
+            )
+        groups = original_ids.map(lambda value: value.split(delimiter, 1)[0])
+        group_count = int(groups.nunique())
+        if group_count < int(spec["n_folds"]):
+            raise RuntimeError(
+                f"only {group_count} ID-prefix groups are available for {spec['n_folds']} folds"
+            )
+        if spec.get("require_one_group_per_fold", False) and group_count != int(
+            spec["n_folds"]
+        ):
+            raise RuntimeError(
+                "require_one_group_per_fold needs exactly n_folds unique ID-prefix groups"
+            )
+        splitter = StratifiedGroupKFold(
+            n_splits=int(spec["n_folds"]),
+            shuffle=True,
+            random_state=int(spec["fold_seed"]),
+        )
+        splits = splitter.split(
+            canonical["position"], canonical["label"], groups=groups
+        )
     elif grouping == "none":
         splitter = StratifiedKFold(
             n_splits=int(spec["n_folds"]),
@@ -259,6 +290,17 @@ def build_fold_manifest(
         fold_ids[val_idx] = fold
     if (fold_ids < 0).any():
         raise RuntimeError("fold assignment incomplete")
+    if grouping == "original_id_prefix" and spec.get(
+        "require_one_group_per_fold", False
+    ):
+        assignment = pd.DataFrame({"group": groups, "fold_id": fold_ids})
+        if (assignment.groupby("group")["fold_id"].nunique() != 1).any():
+            raise RuntimeError("an ID-prefix group spans validation folds")
+        groups_per_fold = assignment.groupby("fold_id")["group"].nunique()
+        if set(groups_per_fold.index) != set(range(int(spec["n_folds"]))) or not (
+            groups_per_fold == 1
+        ).all():
+            raise RuntimeError("leave-one-group-out fold assignment is incomplete")
     manifest = canonical[
         ["position", "original_id", "label", "text_sha256"]
     ].copy()
@@ -399,7 +441,7 @@ def oversample_training_rows(
 
 
 def _external_op(col_cfg: dict[str, Any]) -> bool:
-    return col_cfg.get("op") == "gutenberg_external"
+    return col_cfg.get("op") in {"gutenberg_external", "approved_external_csv"}
 
 
 def require_external_approval(spec: dict[str, Any]) -> dict[str, Any]:
@@ -492,7 +534,7 @@ def _validate_external_rows(
             )
 
 
-def load_external_pool(
+def _load_gutenberg_external_pool(
     spec: dict[str, Any],
     canonical: pd.DataFrame,
     test: pd.DataFrame,
@@ -660,6 +702,267 @@ def load_external_pool(
         return pd.DataFrame(rows)
 
 
+def _validate_approved_external_pool(
+    rows: list[dict[str, Any]],
+    *,
+    reference_grams: set[tuple[str, ...]],
+    reference_texts: set[str],
+    ngram: int,
+    classes: set[str],
+) -> None:
+    seen_ids: set[str] = set()
+    seen_texts: set[str] = set()
+    observed_classes: set[str] = set()
+    required = {
+        "external_id",
+        "original_id",
+        "text",
+        "label",
+        "source",
+        "parent_ids",
+        "source_dataset_id",
+        "source_row_id",
+        "text_sha256",
+    }
+    for row in rows:
+        if not isinstance(row, dict) or required - set(row):
+            raise RuntimeError("approved external cache contains a malformed row")
+        external_id = str(row["external_id"])
+        normalized = norm_text(row["text"]).casefold()
+        label = str(row["label"])
+        if not external_id or external_id in seen_ids:
+            raise RuntimeError("approved external cache contains duplicate row identity")
+        if not normalized or normalized in seen_texts:
+            raise RuntimeError("approved external cache contains duplicate/empty normalized text")
+        if normalized in reference_texts:
+            raise RuntimeError("approved external exact-text contamination survived validation")
+        grams = contiguous_ngrams(row["text"], ngram)
+        if grams and not grams.isdisjoint(reference_grams):
+            raise RuntimeError("approved external n-gram contamination survived validation")
+        if label not in classes:
+            raise RuntimeError(f"approved external cache contains unknown label {label!r}")
+        if row.get("source") != "external" or row.get("parent_ids") != external_id:
+            raise RuntimeError("approved external cache has invalid ancestry metadata")
+        if row.get("original_id") != external_id:
+            raise RuntimeError("approved external cache identity fields disagree")
+        if sha256_bytes(str(row["text"]).encode("utf-8")) != row["text_sha256"]:
+            raise RuntimeError("approved external row hash mismatch")
+        seen_ids.add(external_id)
+        seen_texts.add(normalized)
+        observed_classes.add(label)
+    if not rows or observed_classes != classes:
+        raise RuntimeError(
+            "approved external pool is empty or lacks one or more target classes"
+        )
+
+
+def _load_approved_external_csv_pool(
+    spec: dict[str, Any],
+    canonical: pd.DataFrame,
+    test: pd.DataFrame,
+    source_hashes: dict[str, str],
+) -> pd.DataFrame:
+    """Load one red-node-selected, hash-pinned auxiliary CSV without network access."""
+
+    approval = require_external_approval(spec)
+    cfg = spec.get("external")
+    if not isinstance(cfg, dict):
+        raise RuntimeError("approved external CSV configuration is missing")
+    required_cfg = {
+        "source_id",
+        "source_train_csv",
+        "source_train_sha256",
+        "source_manifest",
+        "source_manifest_sha256",
+        "selection_manifest",
+        "selection_manifest_sha256",
+        "expected_selection",
+        "text_column",
+        "label_column",
+        "id_column",
+        "label_map",
+        "dedup_ngram",
+    }
+    if required_cfg - set(cfg):
+        raise RuntimeError(
+            f"approved external configuration missing {sorted(required_cfg - set(cfg))}"
+        )
+    selection_path = Path(str(cfg["selection_manifest"]))
+    source_manifest_path = Path(str(cfg["source_manifest"]))
+    source_path = Path(str(cfg["source_train_csv"]))
+    for path, expected, role in (
+        (selection_path, str(cfg["selection_manifest_sha256"]), "red selection"),
+        (source_manifest_path, str(cfg["source_manifest_sha256"]), "source manifest"),
+        (source_path, str(cfg["source_train_sha256"]), "source CSV"),
+    ):
+        if len(expected) != 64 or any(char not in "0123456789abcdef" for char in expected):
+            raise RuntimeError(f"{role} has an invalid configured SHA-256")
+        if not path.exists() or sha256_file(path) != expected:
+            raise RuntimeError(f"{role} is absent or does not match its frozen SHA-256: {path}")
+
+    selection = json.loads(selection_path.read_text(encoding="utf-8"))
+    selected_id = selection.get("selected_candidate_id")
+    if selected_id is None and isinstance(selection.get("selection"), dict):
+        selected_id = selection["selection"].get("candidate_id")
+    if (
+        selection.get("state") != "complete"
+        or selection.get("decision") not in {None, "select"}
+        or selected_id != cfg["expected_selection"]
+    ):
+        raise RuntimeError("red selection manifest does not admit the expected source")
+    source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8"))
+    if source_manifest.get("train_csv_sha256") != cfg["source_train_sha256"]:
+        raise RuntimeError("source manifest does not bind the configured auxiliary CSV")
+
+    ngram = int(cfg["dedup_ngram"])
+    if ngram < 2:
+        raise ValueError("approved external dedup_ngram must be at least 2")
+    reference_grams = _reference_grams(canonical, test, ngram)
+    reference_texts = _reference_texts(canonical, test)
+    classes = set(canonical["label"].astype(str).unique())
+    label_map = cfg["label_map"]
+    if not isinstance(label_map, dict) or set(map(str, label_map.values())) != classes:
+        raise RuntimeError("external label map must cover exactly the target class set")
+
+    cache_dir = Path(f"out/{spec['task']}_cache")
+    cache_path = cache_dir / "approved_external_pool.json"
+    meta_path = cache_dir / "approved_external_pool.meta.json"
+    expected_meta = {
+        "schema_version": 1,
+        "target_train_sha256": source_hashes["train"],
+        "target_test_sha256": source_hashes["test"],
+        "source_train_sha256": str(cfg["source_train_sha256"]),
+        "source_manifest_sha256": str(cfg["source_manifest_sha256"]),
+        "selection_manifest_sha256": str(cfg["selection_manifest_sha256"]),
+        "approval_sha256": sha256_file(
+            Path(
+                spec.get(
+                    "external_approval_file",
+                    f"configs/external_approval_{spec['task']}.yaml",
+                )
+            )
+        ),
+        "approval_interpretation_sha256": stable_json_hash(approval),
+        "external_config_sha256": stable_json_hash(cfg),
+        "tokenizer_version": TOKENIZER_VERSION,
+    }
+    with file_lock(cache_dir / "approved_external_pool.lock"):
+        if cache_path.exists() or meta_path.exists():
+            if not (cache_path.exists() and meta_path.exists()):
+                raise RuntimeError("approved external cache is incomplete")
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            for key, value in expected_meta.items():
+                if meta.get(key) != value:
+                    raise RuntimeError(f"approved external cache invalid for {key}")
+            rows = json.loads(cache_path.read_text(encoding="utf-8"))
+            if meta.get("pool_sha256") != stable_json_hash(rows):
+                raise RuntimeError("approved external cache content hash mismatch")
+            if meta.get("accepted_rows") != len(rows):
+                raise RuntimeError("approved external cache row count mismatch")
+            _validate_approved_external_pool(
+                rows,
+                reference_grams=reference_grams,
+                reference_texts=reference_texts,
+                ngram=ngram,
+                classes=classes,
+            )
+            return pd.DataFrame(rows)
+
+        source = pd.read_csv(source_path).rename(columns=str.lower)
+        text_col = str(cfg["text_column"]).lower()
+        label_col = str(cfg["label_column"]).lower()
+        id_col = str(cfg["id_column"]).lower()
+        if {text_col, label_col, id_col} - set(source.columns):
+            raise RuntimeError("approved auxiliary CSV lacks its declared ID/text/label schema")
+        if source[[text_col, label_col, id_col]].isna().any().any():
+            raise RuntimeError("approved auxiliary CSV contains null ID/text/label values")
+        if source[id_col].astype(str).duplicated().any():
+            raise RuntimeError("approved auxiliary CSV contains duplicate source IDs")
+
+        rows: list[dict[str, Any]] = []
+        normalized_labels: dict[str, str] = {}
+        rejected = Counter()
+        for record in source[[id_col, text_col, label_col]].itertuples(index=False, name=None):
+            source_row_id, raw_text, raw_label = map(str, record)
+            if raw_label not in label_map:
+                raise RuntimeError(f"auxiliary label {raw_label!r} is absent from label_map")
+            label = str(label_map[raw_label])
+            text = norm_text(raw_text)
+            normalized = text.casefold()
+            if not text:
+                rejected["empty"] += 1
+                continue
+            previous_label = normalized_labels.get(normalized)
+            if previous_label is not None:
+                if previous_label != label:
+                    raise RuntimeError("auxiliary normalized duplicate has conflicting labels")
+                rejected["source_normalized_duplicate"] += 1
+                continue
+            normalized_labels[normalized] = label
+            if normalized in reference_texts:
+                rejected["target_exact_overlap"] += 1
+                continue
+            grams = contiguous_ngrams(text, ngram)
+            if grams and not grams.isdisjoint(reference_grams):
+                rejected["target_ngram_overlap"] += 1
+                continue
+            external_id = f"external:{cfg['source_id']}:{source_row_id}"
+            rows.append(
+                {
+                    "external_id": external_id,
+                    "original_id": external_id,
+                    "text": text,
+                    "label": label,
+                    "source": "external",
+                    "parent_ids": external_id,
+                    "source_dataset_id": str(cfg["source_id"]),
+                    "source_row_id": source_row_id,
+                    "text_sha256": sha256_bytes(text.encode("utf-8")),
+                }
+            )
+        _validate_approved_external_pool(
+            rows,
+            reference_grams=reference_grams,
+            reference_texts=reference_texts,
+            ngram=ngram,
+            classes=classes,
+        )
+        meta = {
+            **expected_meta,
+            "source_rows": int(len(source)),
+            "accepted_rows": len(rows),
+            "accepted_class_counts": dict(
+                sorted(Counter(str(row["label"]) for row in rows).items())
+            ),
+            "rejected_counts": dict(sorted(rejected.items())),
+            "pool_sha256": stable_json_hash(rows),
+        }
+        atomic_write_json(cache_path, rows)
+        atomic_write_json(meta_path, meta)
+        return pd.DataFrame(rows)
+
+
+def load_external_pool(
+    spec: dict[str, Any],
+    canonical: pd.DataFrame,
+    test: pd.DataFrame,
+    source_hashes: dict[str, str],
+) -> pd.DataFrame:
+    operations = {
+        str(config.get("op"))
+        for config in spec["columns"].values()
+        if _external_op(config)
+    }
+    if operations == {"gutenberg_external"}:
+        return _load_gutenberg_external_pool(spec, canonical, test, source_hashes)
+    if operations == {"approved_external_csv"}:
+        return _load_approved_external_csv_pool(spec, canonical, test, source_hashes)
+    raise RuntimeError(
+        "one grid may use exactly one supported external-pool implementation; "
+        f"found {sorted(operations)}"
+    )
+
+
 def build_training_state(
     train_fold: pd.DataFrame,
     col_name: str,
@@ -701,7 +1004,7 @@ def build_training_state(
             data_seed=data_seed,
             max_output_multiplier=float(col_cfg.get("max_output_multiplier", 3.0)),
         )
-    elif op == "gutenberg_external":
+    elif op in {"gutenberg_external", "approved_external_csv"}:
         if external_pool is None:
             raise RuntimeError("external pool required for external column")
         additions = []
@@ -1068,6 +1371,10 @@ def cell_component_hashes(
         hashes[role] = str(row_cfg["params"]["sha256"])
     if col_cfg.get("op") == "datamaster_loader_plugin":
         hashes["datamaster_loader"] = str(col_cfg["sha256"])
+    if col_cfg.get("op") == "approved_external_csv":
+        hashes["external_dataset_manifest"] = str(
+            col_cfg["source_manifest_sha256"]
+        )
     return hashes
 
 

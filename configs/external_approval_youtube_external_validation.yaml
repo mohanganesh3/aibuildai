@@ -1,0 +1,11 @@
+approved: true
+approver: Mohan Ganesh
+approved_at: "2026-07-11T22:30:00+05:30"
+rules_url: https://archive.ics.uci.edu/dataset/380/youtube%2Bspam%2Bcollection
+interpretation: >-
+  The target YouTube Spam Collection and the candidate UCI SMS Spam Collection are both published
+  by the UCI Machine Learning Repository under CC BY 4.0. Mohan directed the pilot to use public
+  datasets and authorized autonomous execution. Attribution, source URLs, DOI, raw hashes, and
+  license metadata must remain in every acquisition/selection manifest. Target labels may be used
+  only by the immutable grouped OOF judge; external rows may enter training folds only.
+scope: youtube_external_validation target plus one red-node-selected public auxiliary spam corpus

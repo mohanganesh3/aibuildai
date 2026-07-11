@@ -44,7 +44,7 @@ except ImportError:  # direct execution: python src/analyze.py
 def scope_columns(spec: dict[str, Any], scope: str) -> list[str]:
     columns = []
     for name, cfg in spec["columns"].items():
-        external = cfg.get("op") == "gutenberg_external"
+        external = cfg.get("op") in {"gutenberg_external", "approved_external_csv"}
         if scope == "primary" and external:
             continue
         columns.append(name)

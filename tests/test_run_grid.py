@@ -132,6 +132,34 @@ def test_grouped_folds_reject_conflicting_duplicate_labels(tmp_path, monkeypatch
         run_grid.build_fold_manifest(canonical, spec, hashes["train"])
 
 
+def test_original_id_prefix_builds_exact_leave_one_group_out_folds(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    train_path = Path(spec["data_dir"]) / "train.csv"
+    train = pd.read_csv(train_path)
+    train["id"] = [f"video{index // 6}:{index:03d}" for index in range(len(train))]
+    train.to_csv(train_path, index=False)
+    spec.update(
+        fold_grouping="original_id_prefix",
+        fold_group_delimiter=":",
+        require_one_group_per_fold=True,
+    )
+    canonical, _, hashes = run_grid.load_sources(spec)
+    manifest, _, _ = run_grid.build_fold_manifest(canonical, spec, hashes["train"])
+    joined = manifest.assign(
+        group=manifest["original_id"].astype(str).str.split(":").str[0]
+    )
+    assert joined.groupby("group")["fold_id"].nunique().eq(1).all()
+    assert joined.groupby("fold_id")["group"].nunique().tolist() == [1] * 5
+    assert sorted(joined.groupby("fold_id").size().tolist()) == [6] * 5
+
+    broken = copy.deepcopy(spec)
+    broken["n_folds"] = 4
+    broken["val_hash_file"] = str(tmp_path / "out" / "broken.sha256")
+    with pytest.raises(RuntimeError, match="exactly n_folds"):
+        run_grid.build_fold_manifest(canonical, broken, hashes["train"])
+
+
 def test_scientific_hash_excludes_only_manual_gate_and_runner_hash_is_pinned(tmp_path):
     spec, _ = write_tiny_sources(tmp_path)
     original = run_grid.scientific_spec_hash(spec)
@@ -239,6 +267,109 @@ def test_external_gate_precedes_any_network_or_cache_work(tmp_path, monkeypatch)
     with pytest.raises(RuntimeError, match="EXTERNAL RULES GATE CLOSED"):
         run_grid.load_external_pool(spec, canonical, test, hashes)
     assert not Path("out/tiny_cache").exists()
+
+
+def test_approved_external_csv_is_hash_pinned_filtered_and_fold_local(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    spec, _ = write_tiny_sources(tmp_path)
+    canonical, target_test, hashes = run_grid.load_sources(spec)
+    source = pd.DataFrame(
+        [
+            {"id": "a0", "text": "safe external alpha corpus wording", "label": "A"},
+            {"id": "a1", "text": "SAFE   EXTERNAL ALPHA CORPUS WORDING", "label": "A"},
+            {"id": "b0", "text": "safe external beta corpus wording", "label": "B"},
+            {"id": "c0", "text": "safe external gamma corpus wording", "label": "C"},
+            {
+                "id": "overlap",
+                "text": canonical.iloc[0]["text"],
+                "label": "A",
+            },
+        ]
+    )
+    source_path = tmp_path / "external.csv"
+    source.to_csv(source_path, index=False, lineterminator="\n")
+    source_sha = run_grid.sha256_file(source_path)
+    source_manifest_path = tmp_path / "external.manifest.json"
+    source_manifest_path.write_text(
+        json.dumps({"train_csv_sha256": source_sha}) + "\n", encoding="utf-8"
+    )
+    selection_path = tmp_path / "selection.json"
+    selection_path.write_text(
+        json.dumps(
+            {
+                "state": "complete",
+                "decision": "select",
+                "selected_candidate_id": "uci:999",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    approval_path = tmp_path / "approval.yaml"
+    approval_path.write_text(
+        "approved: true\napprover: test\napproved_at: now\n"
+        "rules_url: https://example.invalid/rules\ninterpretation: test fixture\n",
+        encoding="utf-8",
+    )
+    spec["columns"] = {
+        "D4_external": {
+            "op": "approved_external_csv",
+            "source_id": "fixture",
+            "ratio": 0.5,
+            "source_manifest_sha256": run_grid.sha256_file(source_manifest_path),
+        }
+    }
+    spec["external_data_confirmed_legal"] = True
+    spec["external_approval_file"] = str(approval_path)
+    spec["external"] = {
+        "source_id": "fixture",
+        "source_train_csv": str(source_path),
+        "source_train_sha256": source_sha,
+        "source_manifest": str(source_manifest_path),
+        "source_manifest_sha256": run_grid.sha256_file(source_manifest_path),
+        "selection_manifest": str(selection_path),
+        "selection_manifest_sha256": run_grid.sha256_file(selection_path),
+        "expected_selection": "uci:999",
+        "text_column": "text",
+        "label_column": "label",
+        "id_column": "id",
+        "label_map": {"A": "A", "B": "B", "C": "C"},
+        "dedup_ngram": 8,
+    }
+    pool = run_grid.load_external_pool(spec, canonical, target_test, hashes)
+    assert sorted(pool["source_row_id"].tolist()) == ["a0", "b0", "c0"]
+    assert not set(pool["text"].map(run_grid.norm_text).str.casefold()) & set(
+        canonical["text"].map(run_grid.norm_text).str.casefold()
+    )
+    meta = json.loads(
+        Path("out/tiny_cache/approved_external_pool.meta.json").read_text()
+    )
+    assert meta["source_rows"] == 5
+    assert meta["accepted_rows"] == 3
+    assert meta["rejected_counts"] == {
+        "source_normalized_duplicate": 1,
+        "target_exact_overlap": 1,
+    }
+
+    manifest, _, _ = run_grid.build_fold_manifest(canonical, spec, hashes["train"])
+    train_pos = manifest.loc[manifest["fold_id"] != 0, "position"].to_numpy()
+    val_pos = manifest.loc[manifest["fold_id"] == 0, "position"].to_numpy()
+    state, _ = run_grid.build_training_state(
+        canonical.iloc[train_pos],
+        "D4_external",
+        spec["columns"]["D4_external"],
+        spec,
+        0,
+        pool,
+    )
+    run_grid.validate_training_ancestry(
+        state,
+        set(canonical.iloc[train_pos]["original_id"]),
+        set(canonical.iloc[val_pos]["original_id"]),
+    )
+    assert "external" in set(state["source"])
 
 
 def external_row(text: str, external_id: str = "gutenberg:1:x") -> dict:
