@@ -167,3 +167,23 @@ universal generalization claim is permitted.
   structure remains in the professor report as a result.
 - Passing this one task supports only a research-prototype claim. It does not establish paper-level
   generality, superiority over the parent papers, or readiness for a production merge.
+
+## Frozen red-node outcome (recorded before target retrieval)
+
+The single permitted call completed on 2026-07-11 and selected `uci:228`. The decision used the
+released UCT red node and red system prompt, searched both frozen UCI and Hugging Face catalog
+responses, and admitted the already pinned official UCI SMS Data Pool artifact. It did not retrieve
+or inspect the YouTube archive.
+
+- Provider profile: `datamaster-youtube-open-red-v1`; attempts: 1/1; no retry.
+- Usage: 3,682 prompt, 134 completion, 3,816 total tokens; charged INR `0.016872000`.
+- Catalog artifact SHA-256:
+  `848e823741963246b36ba8d30900c857882b202bd83b14d68cf37a2c42727212`.
+- Selection manifest SHA-256:
+  `18607abb066249daeaf311c27ada54d1abea424d9556a52f03393005f398b770`.
+- Selected source: UCI SMS Spam Collection, DOI `10.24432/C5CC84`, CC BY 4.0;
+  source-train SHA-256
+  `5c8bed79df090faaa2332484b2e4a462629cc8c4faa3c24cbd9caa72fd6b3b88`.
+
+The executable spec pins the selection-manifest hash above. It is frozen in Git before the target
+acquisition command is allowed to run.

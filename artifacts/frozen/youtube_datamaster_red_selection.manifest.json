@@ -1,0 +1,82 @@
+{
+  "admitted_to_runner": true,
+  "algorithm_sha256": "928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591",
+  "artifact_role": "datamaster_released_red_external_selection",
+  "bounded_stage_count": 1,
+  "catalog_file": "artifacts/frozen/youtube_external_catalog.manifest.json",
+  "catalog_file_sha256": "848e823741963246b36ba8d30900c857882b202bd83b14d68cf37a2c42727212",
+  "catalog_sha256": "4a1cdf6bb5649e560206c484128eb75ed100f928f2ada82d5099bfd6edaec4d8",
+  "decision": "select",
+  "executed_stage": "red",
+  "model": "sarvam-105b",
+  "pilot_budget_config_sha256": "5e82b3da63ee0a1f0812cc406e8af71d7f932543205ea7375d9774096771b85c",
+  "profile_id": "datamaster-youtube-open-red-v1",
+  "reference_audit": {
+    "black_exp_sha256": "da41a797880d21d680559bf482d40ca5d5e8e12b0ff77e41751bd62afef3e0f5",
+    "black_system_prompt_sha256": "68cd8e0d8c02e528b8baa72a64f57446e9dbe8cade1e4a9c134c04e320a2e26f",
+    "datamaster_commit": "bdecba346277bdad43c63e5003d4f9fe13689803",
+    "paths": {
+      "black_exp": "playground/data_master/core/exp/black_exp.py",
+      "black_system_prompt": "playground/data_master/prompts/black/system_prompt.md",
+      "red_exp": "playground/data_master/core/exp/red_exp.py",
+      "red_system_prompt": "playground/data_master/prompts/red/system_prompt.md",
+      "uct": "playground/data_master/core/utils/uct.py"
+    },
+    "red_exp_sha256": "8a513d123013996e28c3a9ed152abef489c6d46a2aa96dffef23a66922f45f63",
+    "red_system_prompt_sha256": "c0bd49d1e82c5c9595943a3eb5b6fcffb6ff34270230ecfef70a000b5af13555",
+    "uct_sha256": "5242133026cf5e407d5a29c2a5ed7649d5bc47406f1684954d856364152bd123"
+  },
+  "request_sha256": "34389b138480bc2ed89d1fd5523d691c4fa44bd5d9803197eec294a505ffc861",
+  "schema_version": 1,
+  "scientific_spec_sha256": "c3c1be3d48cc20c1dbf64edb5275ccaf21ad49b6bb03236ec2e681fbf868c24e",
+  "selected_candidate": {
+    "candidate_id": "uci:228",
+    "catalog": "uci",
+    "data_pool": {
+      "manifest_sha256": "d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767",
+      "status": "available_reusable",
+      "train_csv_sha256": "5c8bed79df090faaa2332484b2e4a462629cc8c4faa3c24cbd9caa72fd6b3b88"
+    },
+    "doi": "10.24432/C5CC84",
+    "eligible": true,
+    "feature_types": "Real",
+    "instances": 5574,
+    "label_semantics": "ham/spam",
+    "language": "en",
+    "license": "cc-by-4.0",
+    "name": "SMS Spam Collection",
+    "rejection_reasons": [],
+    "task": "Classification, Clustering",
+    "types": "Multivariate, Text, Domain-Theory",
+    "url": "https://archive.ics.uci.edu/dataset/228"
+  },
+  "selected_candidate_id": "uci:228",
+  "selection": {
+    "candidate_id": "uci:228",
+    "decision": "select",
+    "expected_cost_s": 0.0,
+    "expected_gain_pct": 0.0,
+    "primary_risk": "None identified - all eligibility gates passed.",
+    "rationale": "The SMS Spam Collection (UCI:228) is the only eligible candidate that meets all criteria: it's a verified English ham/spam text classification dataset with a CC-BY-4.0 license, has a reusable Data Pool artifact, and is not the target dataset (UCI:380). It's the ideal auxiliary corpus for enriching the training data."
+  },
+  "selection_sha256": "30de5dd142c6303150453a437c486e071af7c8390ba70e9f74b98fd5b619ee25",
+  "state": "complete",
+  "tree": {
+    "black_id": "41a80f4253f5ed93313c909763a6e46f",
+    "exploration_constant": 1.414,
+    "initial_id": "efa17fc7a13a72c2c846ce2e5c94e4c9",
+    "num_black": 1,
+    "num_red": 1,
+    "red_id": "1cdd492b4ca0f4cb577b53a3ef8b2b9d",
+    "root_id": "5743a6aab6cf026b0a048e2a4c1968d5",
+    "uct_selection_order": [
+      "red",
+      "black"
+    ]
+  },
+  "usage": {
+    "completion_tokens": 134,
+    "prompt_tokens": 3682,
+    "total_tokens": 3816
+  }
+}

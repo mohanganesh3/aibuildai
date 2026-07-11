@@ -1,0 +1,81 @@
+# Prospectively frozen after the bounded red-node selection and before target retrieval.
+task: youtube_external_validation
+data_dir: data/youtube_external_validation
+metric: binary_logloss_roc_auc
+n_folds: 5
+seeds: [0, 1, 2]
+fold_seed: 42
+fold_grouping: original_id_prefix
+fold_group_delimiter: ":"
+require_one_group_per_fold: true
+data_seed: 20260711
+text_column: text
+label_column: label
+id_column: id
+class_order: [ham, spam]
+val_hash_file: out/youtube_external_validation_val.sha256
+baseline_column: D0_baseline
+anchor_row: anchor
+primary_control_row: aibuildai_controlled
+equivalence_margin_logloss: 0.005
+bootstrap_resamples: 5000
+
+rows:
+  anchor:
+    kind: logreg_hash
+    params: {n_features: 4096, C: 1.0}
+  aibuildai_controlled:
+    kind: algorithm_plugin
+    params:
+      path: artifacts/frozen/controlled_bridge_tfidf_lr.py
+      sha256: 928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591
+      factory: build_model
+  cnb:
+    kind: complement_nb
+    params: {word_ngrams: [1, 2], max_feat_word: 30000, alpha: 0.3}
+  lgbm_svd:
+    kind: lgbm_svd
+    params: {svd_dim: 64, n_estimators: 200, learning_rate: 0.05, num_leaves: 31}
+
+columns:
+  D0_baseline: {op: none}
+  D1_clean: {op: clean_dedup}
+  D2_lenfilter: {op: length_filter, min_chars: 5, max_chars: 1000}
+  D3_rebalance: {op: oversample_minority, strength: 1.0}
+  D4_external_025:
+    op: approved_external_csv
+    source_id: uci_sms_228
+    ratio: 0.25
+    source_manifest_sha256: d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767
+  D5_external_075:
+    op: approved_external_csv
+    source_id: uci_sms_228
+    ratio: 0.75
+    source_manifest_sha256: d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767
+
+external:
+  source_id: uci_sms_228
+  source_train_csv: data/sms_open_replication/train.csv
+  source_train_sha256: 5c8bed79df090faaa2332484b2e4a462629cc8c4faa3c24cbd9caa72fd6b3b88
+  source_manifest: data/sms_open_replication/manifest.json
+  source_manifest_sha256: d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767
+  selection_manifest: artifacts/frozen/youtube_datamaster_red_selection.manifest.json
+  selection_manifest_sha256: 18607abb066249daeaf311c27ada54d1abea424d9556a52f03393005f398b770
+  expected_selection: uci:228
+  text_column: text
+  label_column: label
+  id_column: id
+  label_map: {ham: ham, spam: spam}
+  dedup_ngram: 8
+
+external_data_confirmed_legal: true
+external_approval_file: configs/external_approval_youtube_external_validation.yaml
+
+scheduler_v2:
+  interaction_tolerance_logloss: 0.008
+  target_regret_logloss: 0.002
+  min_interaction_probes: 2
+  max_interaction_probes: 4
+  external_interaction_risk_multiplier: 2.0
+  random_replays: 10000
+  random_seed: 20260711

@@ -1,0 +1,607 @@
+{
+  "candidate_count": 30,
+  "candidates": [
+    {
+      "candidate_id": "uci:73",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C5959T",
+      "eligible": false,
+      "feature_types": "Categorical",
+      "instances": 8124,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "Mushroom",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Multivariate",
+      "url": "https://archive.ics.uci.edu/dataset/73"
+    },
+    {
+      "candidate_id": "uci:228",
+      "catalog": "uci",
+      "data_pool": {
+        "manifest_sha256": "d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767",
+        "status": "available_reusable",
+        "train_csv_sha256": "5c8bed79df090faaa2332484b2e4a462629cc8c4faa3c24cbd9caa72fd6b3b88"
+      },
+      "doi": "10.24432/C5CC84",
+      "eligible": true,
+      "feature_types": "Real",
+      "instances": 5574,
+      "label_semantics": "ham/spam",
+      "language": "en",
+      "license": "cc-by-4.0",
+      "name": "SMS Spam Collection",
+      "rejection_reasons": [],
+      "task": "Classification, Clustering",
+      "types": "Multivariate, Text, Domain-Theory",
+      "url": "https://archive.ics.uci.edu/dataset/228"
+    },
+    {
+      "candidate_id": "uci:94",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C53G6X",
+      "eligible": false,
+      "feature_types": "Integer, Real",
+      "instances": 4601,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "Spambase",
+      "rejection_reasons": [
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Multivariate",
+      "url": "https://archive.ics.uci.edu/dataset/94"
+    },
+    {
+      "candidate_id": "uci:15",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C5HP4Z",
+      "eligible": false,
+      "feature_types": "Integer",
+      "instances": 699,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "Breast Cancer Wisconsin (Original)",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Multivariate",
+      "url": "https://archive.ics.uci.edu/dataset/15"
+    },
+    {
+      "candidate_id": "uci:183",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C53W3X",
+      "eligible": false,
+      "feature_types": "Real",
+      "instances": 1994,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "Communities and Crime",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Regression",
+      "types": "Multivariate",
+      "url": "https://archive.ics.uci.edu/dataset/183"
+    },
+    {
+      "candidate_id": "uci:967",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "https://doi.org/10.1016/j.cose.2023.103545",
+      "eligible": false,
+      "feature_types": "Real, Categorical, Integer",
+      "instances": 235795,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "PhiUSIIL Phishing URL (Website)",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Tabular",
+      "url": "https://archive.ics.uci.edu/dataset/967"
+    },
+    {
+      "candidate_id": "uci:60",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C54G67",
+      "eligible": false,
+      "feature_types": "Categorical, Integer, Real",
+      "instances": 345,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "Liver Disorders",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Regression",
+      "types": "Multivariate",
+      "url": "https://archive.ics.uci.edu/dataset/60"
+    },
+    {
+      "candidate_id": "uci:848",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C5FP5Q",
+      "eligible": false,
+      "feature_types": "Real",
+      "instances": 61068,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "Secondary Mushroom",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Tabular",
+      "url": "https://archive.ics.uci.edu/dataset/848"
+    },
+    {
+      "candidate_id": "uci:225",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C5D02C",
+      "eligible": false,
+      "feature_types": "Integer, Real",
+      "instances": 583,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "ILPD (Indian Liver Patient Dataset)",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Multivariate",
+      "url": "https://archive.ics.uci.edu/dataset/225"
+    },
+    {
+      "candidate_id": "uci:231",
+      "catalog": "uci",
+      "data_pool": null,
+      "doi": "10.24432/C5NW2H",
+      "eligible": false,
+      "feature_types": "Real",
+      "instances": 3850505,
+      "label_semantics": null,
+      "language": null,
+      "license": null,
+      "name": "PAMAP2 Physical Activity Monitoring",
+      "rejection_reasons": [
+        "query_false_positive",
+        "no_raw_text_modality",
+        "label_schema_or_language_not_verified"
+      ],
+      "task": "Classification",
+      "types": "Multivariate, Time-Series",
+      "url": "https://archive.ics.uci.edu/dataset/231"
+    },
+    {
+      "candidate_id": "hf:arkodeep/spam-data",
+      "catalog": "huggingface",
+      "downloads": 28,
+      "eligible": false,
+      "languages": [],
+      "license": "mit",
+      "likes": 1,
+      "name": "arkodeep/spam-data",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/arkodeep/spam-data"
+    },
+    {
+      "candidate_id": "hf:alt-gnome/telegram-spam",
+      "catalog": "huggingface",
+      "downloads": 65,
+      "eligible": false,
+      "languages": [
+        "ru"
+      ],
+      "license": "cc0-1.0",
+      "likes": 5,
+      "name": "alt-gnome/telegram-spam",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "official_upstream_provenance_not_pinned"
+      ],
+      "url": "https://huggingface.co/datasets/alt-gnome/telegram-spam"
+    },
+    {
+      "candidate_id": "hf:ucirvine/sms_spam",
+      "catalog": "huggingface",
+      "downloads": 21740,
+      "eligible": false,
+      "languages": [
+        "en"
+      ],
+      "license": "unknown",
+      "likes": 56,
+      "name": "ucirvine/sms_spam",
+      "rejection_reasons": [
+        "license_missing_or_not_allowlisted",
+        "official_upstream_provenance_not_pinned"
+      ],
+      "url": "https://huggingface.co/datasets/ucirvine/sms_spam"
+    },
+    {
+      "candidate_id": "hf:SetFit/enron_spam",
+      "catalog": "huggingface",
+      "downloads": 2703,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 21,
+      "name": "SetFit/enron_spam",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/SetFit/enron_spam"
+    },
+    {
+      "candidate_id": "hf:reatiny/chinese-spam-10000",
+      "catalog": "huggingface",
+      "downloads": 86,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 20,
+      "name": "reatiny/chinese-spam-10000",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "official_upstream_provenance_not_pinned",
+        "private_or_gated",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/reatiny/chinese-spam-10000"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215630",
+      "catalog": "huggingface",
+      "downloads": 8,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 2,
+      "name": "autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215630",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215630"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215631",
+      "catalog": "huggingface",
+      "downloads": 8,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215631",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215631"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215632",
+      "catalog": "huggingface",
+      "downloads": 10,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215632",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215632"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215633",
+      "catalog": "huggingface",
+      "downloads": 11,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215633",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-staging-eval-project-sms_spam-216c1ded-12215633"
+    },
+    {
+      "candidate_id": "hf:BAJIRAO/spam_data",
+      "catalog": "huggingface",
+      "downloads": 60,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "BAJIRAO/spam_data",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/BAJIRAO/spam_data"
+    },
+    {
+      "candidate_id": "hf:Spammie/rev-stable-diff",
+      "catalog": "huggingface",
+      "downloads": 4,
+      "eligible": false,
+      "languages": [],
+      "license": "gpl-3.0",
+      "likes": 0,
+      "name": "Spammie/rev-stable-diff",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/Spammie/rev-stable-diff"
+    },
+    {
+      "candidate_id": "hf:adamlouly/enron_spam_data",
+      "catalog": "huggingface",
+      "downloads": 60,
+      "eligible": false,
+      "languages": [],
+      "license": "apache-2.0",
+      "likes": 1,
+      "name": "adamlouly/enron_spam_data",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/adamlouly/enron_spam_data"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266523",
+      "catalog": "huggingface",
+      "downloads": 12,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266523",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266523"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266524",
+      "catalog": "huggingface",
+      "downloads": 10,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266524",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266524"
+    },
+    {
+      "candidate_id": "hf:autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266525",
+      "catalog": "huggingface",
+      "downloads": 11,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266525",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/autoevaluate/autoeval-eval-sms_spam-plain_text-b4bc6a-2007266525"
+    },
+    {
+      "candidate_id": "hf:Ngadou/Spam_SMS",
+      "catalog": "huggingface",
+      "downloads": 448,
+      "eligible": false,
+      "languages": [],
+      "license": "cc",
+      "likes": 1,
+      "name": "Ngadou/Spam_SMS",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/Ngadou/Spam_SMS"
+    },
+    {
+      "candidate_id": "hf:paulkm/chinese_conversation_and_spam",
+      "catalog": "huggingface",
+      "downloads": 42,
+      "eligible": false,
+      "languages": [
+        "zh"
+      ],
+      "license": "apache-2.0",
+      "likes": 14,
+      "name": "paulkm/chinese_conversation_and_spam",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "official_upstream_provenance_not_pinned",
+        "private_or_gated"
+      ],
+      "url": "https://huggingface.co/datasets/paulkm/chinese_conversation_and_spam"
+    },
+    {
+      "candidate_id": "hf:dbarbedillo/SMS_Spam_Multilingual_Collection_Dataset",
+      "catalog": "huggingface",
+      "downloads": 300,
+      "eligible": false,
+      "languages": [
+        "ar",
+        "bn",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "hi",
+        "id",
+        "ja",
+        "jv",
+        "ko",
+        "mr",
+        "no",
+        "pa",
+        "pt",
+        "ru",
+        "sv",
+        "tr",
+        "uk",
+        "ur",
+        "zh"
+      ],
+      "license": "gpl",
+      "likes": 14,
+      "name": "dbarbedillo/SMS_Spam_Multilingual_Collection_Dataset",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "official_upstream_provenance_not_pinned"
+      ],
+      "url": "https://huggingface.co/datasets/dbarbedillo/SMS_Spam_Multilingual_Collection_Dataset"
+    },
+    {
+      "candidate_id": "hf:Edspeedy/spam",
+      "catalog": "huggingface",
+      "downloads": 8,
+      "eligible": false,
+      "languages": [],
+      "license": null,
+      "likes": 0,
+      "name": "Edspeedy/spam",
+      "rejection_reasons": [
+        "english_language_not_verified",
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/Edspeedy/spam"
+    },
+    {
+      "candidate_id": "hf:mstz/spambase",
+      "catalog": "huggingface",
+      "downloads": 59,
+      "eligible": false,
+      "languages": [
+        "en"
+      ],
+      "license": "cc",
+      "likes": 1,
+      "name": "mstz/spambase",
+      "rejection_reasons": [
+        "license_missing_or_not_allowlisted",
+        "no_verified_text_modality",
+        "official_upstream_provenance_not_pinned",
+        "text_classification_schema_not_verified"
+      ],
+      "url": "https://huggingface.co/datasets/mstz/spambase"
+    }
+  ],
+  "eligible_candidate_ids": [
+    "uci:228"
+  ],
+  "pool_manifest_sha256": "d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767",
+  "pool_train_sha256": "5c8bed79df090faaa2332484b2e4a462629cc8c4faa3c24cbd9caa72fd6b3b88",
+  "query": "spam",
+  "schema_version": 1,
+  "sources": {
+    "huggingface": {
+      "raw_sha256": "4e5ca88888b12407c030deec1e7950148c7296c1d7c5daf904619aec132a8de7",
+      "url": "https://huggingface.co/api/datasets?search=spam&limit=20&full=true"
+    },
+    "uci": {
+      "detail_raw_sha256": "ae14809f495adb761d4d75d099233a68d501758be7dd02d36309577ac727c1d4",
+      "detail_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "raw_sha256": "35bfb86ff15f0092c5f2d0081e1ee7ec5023fafdd09182bcb941568844b224ed",
+      "url": "https://archive.ics.uci.edu/datasets?search=spam"
+    }
+  },
+  "target_dataset_id": "uci:380"
+}
