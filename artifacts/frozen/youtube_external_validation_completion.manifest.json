@@ -1,0 +1,120 @@
+{
+  "analysis": {
+    "additive_completion": {
+      "mae": 0.007985744857402255,
+      "max_abs_error": 0.03384578784133946,
+      "rmse": 0.013133288582377835,
+      "selection_regret": 0.008062662143526994
+    },
+    "primary_external_effect": {
+      "baseline_logloss": 0.18245851370936378,
+      "candidate_logloss": 0.16637421080125986,
+      "directional_threshold_met": true,
+      "logloss_delta": -0.01608430290810392,
+      "logloss_delta_grouped_ci95": [
+        -0.02433220556660347,
+        -0.008044845099002051
+      ],
+      "roc_auc_delta": 0.001278005096160939,
+      "worst_video_logloss_delta": -0.01928045721684854
+    },
+    "scheduler_primary": {
+      "cells_evaluated": 13,
+      "exhaustive_cells": 24,
+      "passed_preregistered_gate": true,
+      "process_cost_s": 103.746982,
+      "selection_regret": 0.0,
+      "stop_reason": "interaction_probe_cap",
+      "target_max_cells": 13,
+      "target_max_regret": 0.002
+    },
+    "sequential_comparison": {
+      "cells_evaluated": 9,
+      "process_cost_s": 86.012375,
+      "selection_regret": 0.0,
+      "u2_to_seq_cost_ratio": 1.2061866911592662,
+      "verdict": "U2 did not outperform the simpler sequential baseline"
+    }
+  },
+  "claim_boundary": [
+    "The external-data intervention succeeded prospectively on one grouped-domain task.",
+    "The structural scheduler met its absolute preregistered regret/cell gate but did not beat SEQ.",
+    "The controlled algorithm plugin was not emitted by the failed AIBuildAI product run.",
+    "This is mechanism evidence for a research prototype, not a reproduction or superiority result over either parent paper.",
+    "Five video domains and one external source do not establish generality."
+  ],
+  "completed_at_server_utc": "2026-07-11T17:32:07Z",
+  "execution": {
+    "exhaustive_workers": 4,
+    "maximum_peak_rss_mb": 214.5,
+    "sum_cell_cpu_s": 486.40055600000005,
+    "sum_cell_wall_s": 243.25404812299894,
+    "threads_per_exhaustive_worker": 6
+  },
+  "freeze": {
+    "analysis_runner_sha256": "16d2cc8ab0f02d690599926b442a68b04574d7778812b830d32ab2ae51864f0c",
+    "execution_spec_sha256": "749b60d3bcd19544f51706eceaaeb80d780f7aa4eb9573d7e68a14f20ce9b4a5",
+    "grid_runner_sha256": "94edfaca9d88ce209df355d7917b901005c412763c52fea4b42e0e3a6ef1c06b",
+    "live_runner_sha256": "e867e7086f2935ef857bd9f0521c255b7ca428afb9920c4a3c0b32fe3a79a26e",
+    "pre_model_manifest_sha256": "5ad199c7a77443e8024eee7859f87d766be129622de8ea1d6e9713b8d8e43356",
+    "scheduler_sha256": "eb5f61ddf72a415bdcaa42d0c6fddf514566a30f80e1abc3ad3e145194ccb0e6",
+    "scientific_spec_sha256": "ef1af8473c0464ad789b779bc67df6550faae63012ac25e0191545e05670e528",
+    "server_git_head_at_launch": "813a9472588652f336622e43674d7392b10f88ce",
+    "spec_file_sha256": "93cee9a89175566de7a68f87e9bcbe2c734832894fec981f16843bb89abd82f1"
+  },
+  "integrity": {
+    "analysis_byte_exact": true,
+    "analysis_sha256": "accdd7824a9e41e54a8d5ac281c2c0644e0c464ce6f23498fed784af20e4f418",
+    "artifact_tree_hash_method": "SHA256 over sorted path NUL file-SHA256 newline records for cells, OOF, and data states",
+    "artifact_tree_sha256": "ef4d8984a15d0f91d84c929fe8f7fb1a9f11abad4cf97cf5d93f5d446a9133a6",
+    "cell_json": 72,
+    "external_pool_meta_sha256": "98e1e570649dc728896d6c9dd168ac2767aab4a5527c0ec17a70c53ebdbc07de",
+    "external_pool_sha256": "506adfbaffb3f5b78eb5d6d587cbc8ff6fbe7ce24e4a205196a7e3b361348694",
+    "full_resume_skip_count": 72,
+    "live_ledger_sha256": "3950242235de9118bd1e19234e240e420f7a8e6f12c59f39dc808eefb90b7247",
+    "live_summary_sha256": "20268b33f54b6a382241cc8a5961850bcfae37a31b127d244cdbddbc484368b9",
+    "log_error_pattern_matches": 0,
+    "oof_arrays": 72,
+    "oof_sidecars": 72,
+    "results_csv_sha256": "34882e821937fb9746bab0ff2eea9325a544a0f4647a41ea4cc7bdf85daca9e7",
+    "resume_byte_exact": true,
+    "unique_cell_keys": 72
+  },
+  "matrix": {
+    "algorithm_rows": 4,
+    "completed_physical_cells": 72,
+    "data_columns": 6,
+    "failed_cells": 0,
+    "logical_cells": 24,
+    "model_seeds": 3
+  },
+  "provider": {
+    "open_red_call_charged_inr": "0.016872000",
+    "open_red_completion_tokens": 134,
+    "open_red_prompt_tokens": 3682,
+    "open_red_profile": "datamaster-youtube-open-red-v1",
+    "open_red_selected_candidate": "uci:228"
+  },
+  "schema_version": 1,
+  "scope": "prospective_grouped_domain_external_validation",
+  "source": {
+    "archive_sha256": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a",
+    "canonical_rows": 1741,
+    "doi": "10.24432/C58885",
+    "license": "CC BY 4.0",
+    "manifest_sha256": "33fab6cdda6ac915db7e745a61be3a61d390b051d18d0ec214755ebe0f2b7dc7",
+    "name": "UCI YouTube Spam Collection",
+    "raw_rows": 1956,
+    "test_csv_sha256": "3d957d6d3b4b9e1a200394ef08cac6c65216f33c2b7e58cfb41570892ac4df9e",
+    "train_csv_sha256": "e86a8872a691fbafd59844b46ea8e76be78ab58eb8f843f78f265f5dedf84d82"
+  },
+  "status": "complete_and_byte_validated",
+  "task": "youtube_external_validation",
+  "worker_log_sha256": {
+    "byte_exact_resume": "b0a60de9588ff93197dd1f69d19592651405916236f534bc3561e057926bb72f",
+    "shard_0": "2f78f111f8773f83f3f458681ae54f950bd6877eb733f62903b122ab39404deb",
+    "shard_1": "68cd8df3f8bb897efd5932e3c62e2199529a9c2dbfc85d687c3fa8a15f327781",
+    "shard_2": "f81bb9a1213998d98da51c1817c673374e1ca111b9021e5098c5a555ad9e60bf",
+    "shard_3": "695a09f44d76617797858e6ea0a6baa9f0ce71cb5fe997085af5c8d1a38c7618"
+  }
+}
