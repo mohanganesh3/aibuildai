@@ -39,6 +39,8 @@ def fixture() -> tuple[dict[str, Any], dict, np.ndarray, pd.DataFrame]:
             "seed": key[2],
             "model_cpu_s": 2.0,
             "prep_cpu_s": 0.5,
+            "model_wall_s": 1.0,
+            "prep_wall_s": 0.25,
         }
         for key in arrays
     ]
@@ -81,6 +83,7 @@ def test_product_ablation_uses_only_predeclared_equal_member_comparisons():
     ]
     assert summary["before"]["process_cpu_s"] == pytest.approx(6.5)
     assert summary["after"]["process_cpu_s"] == pytest.approx(7.5)
+    assert summary["before"]["wall_s"] == pytest.approx(3.25)
 
 
 def test_product_ablation_refuses_mismatched_member_count_and_missing_oof():
@@ -105,4 +108,7 @@ def test_controlled_bridge_summary_refuses_aibuildai_attribution():
     summary = analyze_product_ablation(spec, arrays, y, results)
     assert summary["comparison_role"].startswith("controlled_bridge")
     assert summary["algorithm_sha256"] == "c" * 64
+    assert summary["before"]["process_cpu_s"] is None
+    assert summary["before"]["wall_s"] == pytest.approx(3.25)
+    assert summary["cost_accounting"]["process_cpu_status"].startswith("unavailable")
     assert "not AIBuildAI performance" in summary["interpretation_rule"]

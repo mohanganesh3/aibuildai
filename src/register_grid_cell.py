@@ -169,6 +169,10 @@ def register_grid_cell(
         "component_hashes": dict(result.get("component_hashes", {})),
         "threads": int(result["threads"]),
     }
+    if "controlled_bridge_algorithm" in metadata["component_hashes"]:
+        metadata["process_cpu_scope"] = (
+            "parent_process_only_joblib_descendants_excluded"
+        )
     payload = EvaluationPayload.create(
         metric_value=float(result["cv_logloss"]),
         oof_bytes=paths["oof"].read_bytes(),

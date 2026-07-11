@@ -84,6 +84,23 @@ def ensemble_cpu_cost(results: pd.DataFrame, keys: list[Cell]) -> float:
     return total
 
 
+def ensemble_wall_cost(results: pd.DataFrame, keys: list[Cell]) -> float:
+    total = 0.0
+    seen_columns: set[str] = set()
+    for key in keys:
+        record = _cell_record(results, key)
+        if "model_wall_s" not in record:
+            raise ProductAnalysisError("results lack model_wall_s")
+        total += float(record["model_wall_s"])
+        column = key[1]
+        if column not in seen_columns:
+            if "prep_wall_s" not in results:
+                raise ProductAnalysisError("results lack prep_wall_s")
+            total += float(results.loc[results["col"] == column, "prep_wall_s"].median())
+            seen_columns.add(column)
+    return total
+
+
 def paired_delta(
     candidate: np.ndarray,
     reference: np.ndarray,
@@ -151,6 +168,15 @@ def analyze_product_ablation(
     algorithm_origin = str(artifacts.get("algorithm_origin", "aibuildai_algorithm"))
     controlled_bridge = algorithm_origin == "controlled_bridge_algorithm"
     origin_label = "controlled bridge algorithm" if controlled_bridge else "AIBuildAI algorithm"
+    process_cpu_status = (
+        "unavailable_joblib_descendants_excluded_from_RUSAGE_SELF"
+        if controlled_bridge
+        else "available_parent_process_accounting"
+    )
+
+    def process_cpu(keys: list[Cell]) -> float | None:
+        return None if controlled_bridge else ensemble_cpu_cost(results, keys)
+
     return {
         "task": spec.get("task"),
         "comparison_role": (
@@ -164,13 +190,25 @@ def analyze_product_ablation(
             "algorithm_sha256", artifacts.get("aibuildai_candidate_sha256")
         ),
         "datamaster_loader_sha256": artifacts.get("datamaster_loader_sha256"),
+        "cost_accounting": {
+            "process_cpu_status": process_cpu_status,
+            "wall_time_status": "available",
+            "note": (
+                "The controlled plugin uses persistent joblib children; per-cell RUSAGE_SELF "
+                "excludes descendant CPU. Controlled CPU comparisons are suppressed rather than "
+                "estimated. Canonical primary-grid process CPU remains the scheduler cost basis."
+                if controlled_bridge
+                else "Per-cell parent-process CPU accounting is available."
+            ),
+        },
         "before": {
             "definition": f"same {origin_label} on D0 across preregistered model seeds",
             "members": _keys_as_lists(before_keys),
             "component_logloss": losses(before_keys),
             "ensemble_logloss": before_loss,
             "diversity_dividend": float(np.mean(losses(before_keys)) - before_loss),
-            "process_cpu_s": ensemble_cpu_cost(results, before_keys),
+            "process_cpu_s": process_cpu(before_keys),
+            "wall_s": ensemble_wall_cost(results, before_keys),
         },
         "after": {
             "definition": f"same {origin_label} across predeclared D0/D1/D3 data states",
@@ -178,7 +216,8 @@ def analyze_product_ablation(
             "component_logloss": losses(after_keys),
             "ensemble_logloss": after_loss,
             "diversity_dividend": float(np.mean(losses(after_keys)) - after_loss),
-            "process_cpu_s": ensemble_cpu_cost(results, after_keys),
+            "process_cpu_s": process_cpu(after_keys),
+            "wall_s": ensemble_wall_cost(results, after_keys),
             "paired_vs_before": paired_delta(
                 after, before, y, n_boot=n_boot, seed=bootstrap_seed
             ),
@@ -188,7 +227,8 @@ def analyze_product_ablation(
             "members": _keys_as_lists(agent_keys),
             "seed0_logloss": agent_seed0_loss,
             "seed_ensemble_logloss": agent_loss,
-            "seed_ensemble_process_cpu_s": ensemble_cpu_cost(results, agent_keys),
+            "seed_ensemble_process_cpu_s": process_cpu(agent_keys),
+            "seed_ensemble_wall_s": ensemble_wall_cost(results, agent_keys),
             "seed0_paired_vs_d0_seed0": paired_delta(
                 agent_seed0, d0_seed0, y, n_boot=n_boot, seed=bootstrap_seed + 1
             ),
@@ -198,7 +238,8 @@ def analyze_product_ablation(
         },
         "interpretation_rule": (
             "Report all components and intervals; controlled bridge scores are not AIBuildAI "
-            "performance, and this ablation cannot by itself be labeled the unified system."
+            "performance, descendant CPU is unavailable, and this ablation cannot by itself be "
+            "labeled the unified system."
             if controlled_bridge
             else "Report all components and intervals; this ablation cannot by itself be labeled "
             "the unified AIBuildAI-DataMaster system."
