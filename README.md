@@ -114,6 +114,14 @@ PILOT_DRY_RUN=1 scripts/launch_grid.sh primary
 # Remove PILOT_DRY_RUN only after STOP 1 worker authorization.
 ```
 
+After the canonical workers finish and validate, the separately labeled controlled bridge uses four
+workers and its own frozen spec:
+
+```bash
+PILOT_DRY_RUN=1 scripts/launch_controlled_bridge.sh
+# Run without PILOT_DRY_RUN only after no pilot_primary_* session remains.
+```
+
 ## Sarvam isolation
 
 The rotated key is stored outside the repository in the owner-only
