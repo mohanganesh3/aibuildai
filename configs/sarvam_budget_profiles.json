@@ -61,12 +61,19 @@
       "max_completion_tokens": 300,
       "max_inr": "19"
     },
+    "datamaster-youtube-open-red-v1": {
+      "context_window_tokens": 131072,
+      "group": "unified_live",
+      "max_attempts": 1,
+      "max_completion_tokens": 700,
+      "max_inr": "1"
+    },
     "unified-live-spooky-v1": {
       "context_window_tokens": 131072,
       "group": "unified_live",
       "max_attempts": 25,
       "max_completion_tokens": 2000,
-      "max_inr": "15"
+      "max_inr": "14"
     }
   },
   "schema_version": 1,
