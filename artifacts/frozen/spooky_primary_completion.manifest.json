@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "complete_and_byte_validated",
+  "task": "spooky",
+  "scope": "canonical_primary_D0_D3",
+  "server_git_head_at_launch": "65e4e2c4b9ebafbe4e0b03059c8c041462ef6c28",
+  "grid_runner_sha256": "fc16a1514b14939c0ff01c90f24fa0d89a17f9841fbae75a5c91bb2b4cae7a7f",
+  "grid_file_sha256": "5319407e103370a71be66956fd9d1085b32455db5726abeedced9bb3445a0497",
+  "scientific_spec_sha256": "df50c27ef0cdbcd522e3e094757170ef30091dad37a16ba2a13412887254a6f4",
+  "execution_spec_sha256": "0edfdeba15ad3e0ef51141170759ff0d66cf61bae3755e6850c60099b2c541ff",
+  "fold_identity_sha256": "015f78f268f3c7abe44e6c4ec59316c9f7a77243b8ea24e5950536cddbea683d",
+  "source_train_sha256": "8bdfe94b21975a5d3b345367eb302223b156b4b1907f8d6ce1ac4137c9d9c23e",
+  "source_test_sha256": "46d670fa178a1701722b71f0c7140bdbcd36ddef4e1f36b52a2077cdedabe8b2",
+  "completed_at_server_utc": "2026-07-11T04:23:49Z",
+  "matrix": {
+    "algorithm_rows": 5,
+    "data_columns": 4,
+    "model_seeds": 3,
+    "completed_cells": 60,
+    "failed_cells": 0
+  },
+  "execution": {
+    "workers": 5,
+    "threads_per_worker": 8,
+    "logical_cpus_used": 40,
+    "logical_cpus_reserved": 8,
+    "sum_cell_cpu_s": 32957.164614,
+    "sum_cell_wall_s": 5280.975031,
+    "maximum_peak_rss_mb": 759.8125
+  },
+  "best_single_cell": {
+    "row": "tfidf_lr",
+    "column": "D3_concat",
+    "seed": 0,
+    "cv_logloss": 0.3868663120019982
+  },
+  "integrity": {
+    "results_rows": 60,
+    "unique_cell_keys": 60,
+    "oof_arrays": 60,
+    "oof_sidecars": 60,
+    "full_resume_skip_count": 60,
+    "resume_byte_exact": true,
+    "log_error_pattern_matches": 0,
+    "artifact_tree_sha256": "a47b08aca2428f47462777b0f87f595e3208beb2a105e2b2eef71e9426747c28",
+    "results_csv_sha256": "424039ef73846f5af3cffbd10812c8ab84b1750bb76d952716d04f9e9d7007a0"
+  },
+  "worker_log_sha256": {
+    "pilot_primary_0": "ddf39d76509ec283562035ba88e4102d839cab33c3924350322b24f58d1b576e",
+    "pilot_primary_1": "ec142ec6fb4fee52e8de22ac165c5f05383669d04b5f641acf49cb57ecd2984a",
+    "pilot_primary_2": "4a53585d50acea347e847767b09518f48ff8e229046c1353ae3e5b3febd66b83",
+    "pilot_primary_3": "5122934bda8d4e64bff31d73a70ee44fe53224f6a0c6268ff6082d496375baab",
+    "pilot_primary_4": "b0cd94c7e10a6632e3941fff0cedf0e4f41ebbfdbe2a001692b0a87ea042915b"
+  }
+}
