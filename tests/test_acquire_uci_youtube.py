@@ -10,7 +10,12 @@ import pytest
 from scripts import acquire_uci_youtube as acquire
 
 
-def fixture_archive(*, bad_member: str | None = None, bad_class: bool = False) -> bytes:
+def fixture_archive(
+    *,
+    bad_member: str | None = None,
+    bad_class: bool = False,
+    repeat_comment_id: bool = False,
+) -> bytes:
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
         for member, cfg in acquire.EXPECTED.items():
@@ -29,7 +34,13 @@ def fixture_archive(*, bad_member: str | None = None, bad_class: bool = False) -
                     emitted = "2" if bad_class and member.endswith("Psy.csv") and serial == 0 else label
                     writer.writerow(
                         {
-                            "COMMENT_ID": f"{cfg['group']}-comment-{serial}",
+                            "COMMENT_ID": (
+                                f"{cfg['group']}-comment-0"
+                                if repeat_comment_id
+                                and member.endswith("Psy.csv")
+                                and serial == 1
+                                else f"{cfg['group']}-comment-{serial}"
+                            ),
                             "AUTHOR": f"author-{serial}",
                             "DATE": "2014-01-01T00:00:00",
                             "CONTENT": f"{cfg['group']} distinct message {serial} label {label}",
@@ -67,3 +78,13 @@ def test_archive_rejects_missing_member_and_invalid_class():
         acquire.parse_archive(fixture_archive(bad_member="Youtube05-Shakira.csv"))
     with pytest.raises(acquire.AcquisitionError, match="invalid row"):
         acquire.parse_archive(fixture_archive(bad_class=True))
+
+
+def test_repeated_source_comment_id_is_audited_but_composite_identity_remains_unique():
+    records, audit = acquire.parse_archive(fixture_archive(repeat_comment_id=True))
+    assert len({record["id"] for record in records}) == len(records)
+    psy = audit["members"]["Youtube01-Psy.csv"]
+    assert psy["duplicate_comment_id_groups"] == 1
+    assert psy["duplicate_comment_id_rows"] == 1
+    assert psy["duplicate_comment_id_text_disagreement_groups"] == 1
+    assert psy["duplicate_comment_id_label_disagreement_groups"] == 0

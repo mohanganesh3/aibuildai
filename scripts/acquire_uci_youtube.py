@@ -79,7 +79,6 @@ def _parse_member(raw: bytes, member: str, cfg: dict[str, Any]) -> list[dict[str
             f"{member} schema mismatch: expected {sorted(REQUIRED_COLUMNS)}, found {sorted(fields)}"
         )
     records: list[dict[str, str]] = []
-    source_ids: set[str] = set()
     for position, row in enumerate(reader):
         if set(row) != REQUIRED_COLUMNS or any(row[name] is None for name in REQUIRED_COLUMNS):
             raise AcquisitionError(f"{member} has malformed CSV row {position}")
@@ -88,9 +87,6 @@ def _parse_member(raw: bytes, member: str, cfg: dict[str, Any]) -> list[dict[str
         class_value = str(row["CLASS"]).strip()
         if not comment_id or not text or class_value not in {"0", "1"}:
             raise AcquisitionError(f"{member} has invalid row {position}")
-        if comment_id in source_ids:
-            raise AcquisitionError(f"{member} repeats COMMENT_ID {comment_id!r}")
-        source_ids.add(comment_id)
         label = "spam" if class_value == "1" else "ham"
         identity = sha256_bytes(comment_id.encode("utf-8"))[:16]
         records.append(
@@ -144,6 +140,41 @@ def parse_archive(archive: bytes) -> tuple[list[dict[str, str]], dict[str, Any]]
                         sorted(Counter(record["label"] for record in parsed).items())
                     ),
                     "group": cfg["group"],
+                    "duplicate_comment_id_groups": int(
+                        sum(
+                            count > 1
+                            for count in Counter(
+                                record["comment_id"] for record in parsed
+                            ).values()
+                        )
+                    ),
+                    "duplicate_comment_id_rows": int(
+                        sum(
+                            count - 1
+                            for count in Counter(
+                                record["comment_id"] for record in parsed
+                            ).values()
+                            if count > 1
+                        )
+                    ),
+                    "duplicate_comment_id_text_disagreement_groups": int(
+                        sum(
+                            len({record["text"] for record in parsed if record["comment_id"] == key}) > 1
+                            for key, count in Counter(
+                                record["comment_id"] for record in parsed
+                            ).items()
+                            if count > 1
+                        )
+                    ),
+                    "duplicate_comment_id_label_disagreement_groups": int(
+                        sum(
+                            len({record["label"] for record in parsed if record["comment_id"] == key}) > 1
+                            for key, count in Counter(
+                                record["comment_id"] for record in parsed
+                            ).items()
+                            if count > 1
+                        )
+                    ),
                 }
     except zipfile.BadZipFile as exc:
         raise AcquisitionError("UCI response is not a valid ZIP archive") from exc
@@ -236,6 +267,10 @@ def acquire(destination: Path, archive: bytes) -> dict[str, Any]:
         "train_csv_sha256": sha256_bytes(train),
         "test_csv_sha256": sha256_bytes(test),
         "group_policy": "video slug stored before first ':' in canonical row ID",
+        "identity_policy": (
+            "video, official source position, and COMMENT_ID hash form canonical identity; "
+            "COMMENT_ID alone is audited but is not assumed unique"
+        ),
         "dedup_policy": (
             "retain first exact whitespace/casefold normalized text in official "
             "member and chronological order; conflicting labels abort before removal"

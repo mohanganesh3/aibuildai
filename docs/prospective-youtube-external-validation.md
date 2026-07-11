@@ -187,3 +187,19 @@ or inspect the YouTube archive.
 
 The executable spec pins the selection-manifest hash above. It is frozen in Git before the target
 acquisition command is allowed to run.
+
+## Acquisition amendment 1 (before any model cell)
+
+The first strict parse on 2026-07-11 aborted before writing runner data because the official source
+does not satisfy the provisional assumption that `COMMENT_ID` is unique. A read-only structural
+audit of archive SHA-256
+`bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a` found two repeated-ID
+groups/two extra rows in the Eminem file and one repeated-ID group/one extra row in the Shakira
+file. Every repeated ID had identical text and label; no disagreement group was found.
+
+The acquisition validator is therefore amended to audit, not require, source `COMMENT_ID`
+uniqueness. Canonical identity remains the already specified composite of video, official source
+position, and a `COMMENT_ID` hash, so it stays unique. The predeclared normalized-text deduplication
+will remove the identical repeated records before folds. No model was fitted, no OOF artifact or
+result file existed, and no task, treatment, metric, threshold, or scheduler rule changed when this
+amendment was made.
