@@ -262,6 +262,12 @@ def acquire(destination: Path, archive: bytes) -> dict[str, Any]:
         **audit,
         "raw_row_count": audit["row_count"],
         "canonical_row_count": len(canonical_records),
+        "canonical_class_counts": dict(
+            sorted(Counter(record["label"] for record in canonical_records).items())
+        ),
+        "canonical_video_counts": dict(
+            sorted(Counter(record["video"] for record in canonical_records).items())
+        ),
         "removed_normalized_duplicate_rows": len(records) - len(canonical_records),
         "removed_duplicate_rows_by_video": dict(sorted(removed_by_video.items())),
         "train_csv_sha256": sha256_bytes(train),

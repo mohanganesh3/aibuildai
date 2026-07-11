@@ -66,6 +66,7 @@ def test_archive_is_strictly_normalized_and_grouped(tmp_path: Path):
     manifest = acquire.acquire(tmp_path, archive)
     assert manifest["raw_row_count"] == acquire.EXPECTED_TOTAL
     assert manifest["canonical_row_count"] == acquire.EXPECTED_TOTAL
+    assert manifest["canonical_class_counts"] == {"ham": 951, "spam": 1005}
     assert (tmp_path / "source.zip").read_bytes() == archive
     assert manifest["train_csv_sha256"] == acquire.sha256_bytes(
         (tmp_path / "train.csv").read_bytes()
