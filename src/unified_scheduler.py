@@ -1261,6 +1261,9 @@ def run_matched_system(
     expected_costs: Mapping[Cell, float],
     hidden_outcomes: Mapping[Cell, HiddenOutcome],
     expected_gains: Mapping[Cell, float] | None = None,
+    expected_gain_percentages: Mapping[Cell, float] | None = None,
+    cost_sources: Mapping[Cell, str] | None = None,
+    prior_sha256: str | None = None,
     budget_s: float | None = None,
     scheduler: UnifiedPUCTScheduler | None = None,
     ledger: DecisionLedger | None = None,
@@ -1304,6 +1307,9 @@ def run_matched_system(
             baseline_data_id=baseline_data_id,
             expected_costs=expected_costs,
             expected_gains=gains,
+            expected_gain_percentages=expected_gain_percentages,
+            cost_sources=cost_sources,
+            prior_sha256=prior_sha256,
         )
         decisions, observations = run_unified_trajectory(
             task_id=task_id,

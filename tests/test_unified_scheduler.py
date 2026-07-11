@@ -290,6 +290,30 @@ def test_all_matched_system_definitions_are_executable_and_typed():
     }
 
 
+def test_matched_u_retains_frozen_percentage_prior_metadata():
+    percentages = {cell: float(index) for index, cell in enumerate(expected_costs(), 1)}
+    sources = {cell: "frozen_unit_prior" for cell in expected_costs()}
+    result = run_matched_system(
+        system="U",
+        task_id="synthetic",
+        run_id="system-U-percentages",
+        algorithms=ALGORITHMS,
+        data_states=DATA,
+        anchor_algorithm_id="anchor",
+        baseline_data_id="D0",
+        expected_costs=expected_costs(),
+        hidden_outcomes=outcomes(),
+        expected_gain_percentages=percentages,
+        cost_sources=sources,
+        prior_sha256="a" * 64,
+    )
+    assert result.actions
+    for action in result.actions:
+        assert action.metadata["expected_gain_pct"] == percentages[action.target_cell]
+        assert action.metadata["expected_cost_source"] == "frozen_unit_prior"
+        assert action.prior_sha256 == "a" * 64
+
+
 def test_seq_selects_only_from_observed_d0_results():
     adversarial = outcomes()
     adversarial[("a2", "D1")] = HiddenOutcome(loss=-10_000, actual_cost_s=1)

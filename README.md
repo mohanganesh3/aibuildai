@@ -256,6 +256,7 @@ under one OS lock; unlisted or mutated live profiles cannot start. The 104-packa
 Primary results are the defaults:
 
 ```bash
+.venv/bin/python src/run_matched_systems.py
 .venv/bin/python src/replay.py --spec configs/grid_spec_spooky.yaml --n-sim 1000
 .venv/bin/python src/analyze.py --spec configs/grid_spec_spooky.yaml
 ```
