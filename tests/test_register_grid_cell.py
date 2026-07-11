@@ -8,7 +8,7 @@ import pandas as pd
 import yaml
 
 from src import run_grid
-from src.register_grid_cell import register_grid_cell
+from src.register_grid_cell import register_grid_cell, register_grid_matrix
 from src.unified_state import (
     AlgorithmState,
     DataState,
@@ -139,3 +139,7 @@ def test_validated_grid_cell_registers_once_through_executor(tmp_path, monkeypat
     )
     assert execution_manifest["metadata"]["grid_task"] == "tiny_grid"
     assert execution_manifest["metadata"]["grid_oof_sha256"] == first["oof_sha256"]
+    matrix = register_grid_matrix(memory_root=memory_root, spec_path=spec_path)
+    assert matrix["registered_cells"] == 1
+    assert matrix["new_observations"] == 0
+    assert matrix["resumed_observations"] == 1

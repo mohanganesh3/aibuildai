@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -38,6 +39,22 @@ except ImportError:
 
 class GridCellRegistrationError(RuntimeError):
     pass
+
+
+@lru_cache(maxsize=4)
+def _prepare_grid(spec_path_value: str) -> tuple[Any, ...]:
+    spec_path = Path(spec_path_value)
+    spec, spec_hash = load_spec(spec_path)
+    canonical, _, source_hashes = load_sources(spec)
+    manifest, classes, fold_hash = build_fold_manifest(
+        canonical, spec, source_hashes["train"]
+    )
+    audit_cross_fold_duplicates(canonical, manifest, spec)
+    ids_hash = stable_json_hash(canonical["original_id"].astype(str).tolist())
+    y = canonical["label"].map(
+        {label: index for index, label in enumerate(classes)}
+    ).to_numpy()
+    return spec, spec_hash, canonical, source_hashes, classes, fold_hash, ids_hash, y
 
 
 def _one(
@@ -105,21 +122,21 @@ def register_grid_cell(
     col: str,
     seed: int,
 ) -> dict[str, Any]:
-    spec, spec_hash = load_spec(spec_path)
+    (
+        spec,
+        spec_hash,
+        canonical,
+        source_hashes,
+        classes,
+        fold_hash,
+        ids_hash,
+        y,
+    ) = _prepare_grid(str(spec_path.resolve()))
     if row not in spec["rows"] or col not in spec["columns"]:
         raise GridCellRegistrationError("requested row/column is absent from the frozen spec")
     if seed not in {int(value) for value in spec["seeds"]}:
         raise GridCellRegistrationError("requested seed is absent from the frozen spec")
 
-    canonical, _, source_hashes = load_sources(spec)
-    manifest, classes, fold_hash = build_fold_manifest(
-        canonical, spec, source_hashes["train"]
-    )
-    audit_cross_fold_duplicates(canonical, manifest, spec)
-    ids_hash = stable_json_hash(canonical["original_id"].astype(str).tolist())
-    y = canonical["label"].map(
-        {label: index for index, label in enumerate(classes)}
-    ).to_numpy()
     paths = cell_paths(str(spec["task"]), row, col, seed)
     validate_saved_cell(
         paths, len(canonical), classes, ids_hash, fold_hash, spec_hash, y
@@ -198,21 +215,65 @@ def register_grid_cell(
     }
 
 
+def register_grid_matrix(
+    *,
+    memory_root: Path,
+    spec_path: Path,
+) -> dict[str, Any]:
+    spec = _prepare_grid(str(spec_path.resolve()))[0]
+    observations: dict[str, str] = {}
+    new_count = 0
+    resumed_count = 0
+    for row in spec["rows"]:
+        for col in spec["columns"]:
+            for seed_value in spec["seeds"]:
+                seed = int(seed_value)
+                result = register_grid_cell(
+                    memory_root=memory_root,
+                    spec_path=spec_path,
+                    row=str(row),
+                    col=str(col),
+                    seed=seed,
+                )
+                key = f"{row}__{col}__{seed}"
+                observations[key] = str(result["observation_id"])
+                if result["resumed"]:
+                    resumed_count += 1
+                else:
+                    new_count += 1
+    return {
+        "task": str(spec["task"]),
+        "registered_cells": len(observations),
+        "new_observations": new_count,
+        "resumed_observations": resumed_count,
+        "observation_ids": observations,
+        "audit": SharedMemoryStore(memory_root).audit(),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--memory-root", type=Path, default=Path("out/unified_memory/spooky"))
     parser.add_argument("--spec", required=True, type=Path)
-    parser.add_argument("--row", required=True)
-    parser.add_argument("--col", required=True)
-    parser.add_argument("--seed", required=True, type=int)
+    parser.add_argument("--all", action="store_true", help="register the complete frozen matrix")
+    parser.add_argument("--row")
+    parser.add_argument("--col")
+    parser.add_argument("--seed", type=int)
     args = parser.parse_args()
-    result = register_grid_cell(
-        memory_root=args.memory_root,
-        spec_path=args.spec,
-        row=args.row,
-        col=args.col,
-        seed=args.seed,
-    )
+    if args.all:
+        if args.row is not None or args.col is not None or args.seed is not None:
+            parser.error("--all cannot be combined with --row/--col/--seed")
+        result = register_grid_matrix(memory_root=args.memory_root, spec_path=args.spec)
+    else:
+        if args.row is None or args.col is None or args.seed is None:
+            parser.error("single-cell mode requires --row, --col, and --seed")
+        result = register_grid_cell(
+            memory_root=args.memory_root,
+            spec_path=args.spec,
+            row=args.row,
+            col=args.col,
+            seed=args.seed,
+        )
     print(json.dumps(result, indent=2, sort_keys=True))
 
 

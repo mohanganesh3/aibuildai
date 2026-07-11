@@ -101,6 +101,10 @@ OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 \
   --memory-root out/unified_memory/spooky \
   --spec configs/grid_spec_spooky.yaml \
   --row anchor --col D0_baseline --seed 0
+# After a matrix is complete, register it in deterministic spec order:
+.venv/bin/python src/register_grid_cell.py \
+  --memory-root out/unified_memory/spooky \
+  --spec configs/grid_spec_spooky.yaml --all
 ```
 
 The importer independently validates the source/fold/spec identities, recomputes the score from the
