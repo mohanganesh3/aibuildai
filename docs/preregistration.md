@@ -1,7 +1,8 @@
 # Preregistration: AIBuildAI-DataMaster score-matrix mechanism screen
 
-Created before any real-data cell was trained. Status: **protocol frozen; implementation and package
-hashes pending**. Amendments require a dated entry before rerunning an affected cell.
+Created before any real-data cell was trained. Status: **protocol and implementation frozen; STOP 1
+smoke passed; full worker authorization pending**. Amendments require a dated entry before rerunning
+an affected cell.
 
 ## Questions
 
@@ -144,6 +145,23 @@ hashes pending**. Amendments require a dated entry before rerunning an affected 
   `b0785cf6388cee50a89160a17c434d7c6f9af5827773ad7322fa00af74dcc3da`.
 - DataMaster reference-contract evidence SHA-256:
   `ccc56a08812c8d9fb806252c9a626f5b68b149777e6400912e829ebafdae3be0`.
+
+## STOP 1 smoke outcome
+
+The only canonical cell run so far is `anchor × D0_baseline × seed 0`. It completed five-fold OOF
+evaluation at log loss `0.694202836902117` in 31.345 wall seconds and 31.335 CPU seconds, with
+291.574 MiB peak RSS. The OOF array is 19,579 × 3, finite, normalized, class ordered, and hashes to
+`e2d19d4766e319c0bc0325fe5996d8fb7eeba79f31b2177dd26c59aeb432efbf`. A second invocation
+validated and skipped the cell with all five artifacts byte-identical. The independently validated
+unified observation is `obs_35f09f442c5df1dc1d5fbc090085397a111daf522e2109049e8a5523850fc409`;
+the memory chain has 21 events, zero orphans, and terminal hash
+`cd6b06cf0e06ca6301f8d08f8eed5e4beac2a1dab4b955610fca28446db9563b`.
+
+The full suite passes 132 tests; an exact-value scan of 1,043 project files found zero matches for
+either rotated credential and no provider process remained. The complete audit is frozen in
+`artifacts/frozen/spooky_anchor_d0_seed0_smoke.manifest.json`, SHA-256
+`8867bd34795575896b762e6f3fafc0211c61d4c64b070e5132e41385eacc19eb`. STOP 1 remains closed until
+Mohan gives explicit worker authorization.
 
 ## Amendments
 

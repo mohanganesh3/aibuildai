@@ -104,6 +104,8 @@ OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8 \
 
 The importer independently validates the source/fold/spec identities, recomputes the score from the
 OOF array, then publishes and registers one immutable judge observation. Re-import is idempotent.
+The completed STOP 1 audit is frozen at
+`artifacts/frozen/spooky_anchor_d0_seed0_smoke.manifest.json`.
 
 The full launcher is deliberately a separate, reviewable step:
 
