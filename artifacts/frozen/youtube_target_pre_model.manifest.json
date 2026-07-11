@@ -1,0 +1,60 @@
+{
+  "acquisition": {
+    "archive_sha256": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a",
+    "canonical_class_counts": {
+      "ham": 904,
+      "spam": 837
+    },
+    "canonical_row_count": 1741,
+    "canonical_video_counts": {
+      "eminem": 400,
+      "katyperry": 346,
+      "lmfao": 335,
+      "psy": 349,
+      "shakira": 311
+    },
+    "cross_video_duplicate_groups_before_dedup": 21,
+    "manifest_sha256": "33fab6cdda6ac915db7e745a61be3a61d390b051d18d0ec214755ebe0f2b7dc7",
+    "normalized_duplicate_groups_before_dedup": 67,
+    "raw_row_count": 1956,
+    "removed_normalized_duplicate_rows": 215,
+    "test_csv_sha256": "3d957d6d3b4b9e1a200394ef08cac6c65216f33c2b7e58cfb41570892ac4df9e",
+    "train_csv_sha256": "e86a8872a691fbafd59844b46ea8e76be78ab58eb8f843f78f265f5dedf84d82"
+  },
+  "code": {
+    "acquisition_sha256": "8c7d3fca9d9fd40bf0cf6078b4024f12a0ebb07ac854b213652ffd503c552ad9",
+    "analysis_sha256": "16d2cc8ab0f02d690599926b442a68b04574d7778812b830d32ab2ae51864f0c",
+    "live_runner_sha256": "e867e7086f2935ef857bd9f0521c255b7ca428afb9920c4a3c0b32fe3a79a26e",
+    "run_grid_sha256": "94edfaca9d88ce209df355d7917b901005c412763c52fea4b42e0e3a6ef1c06b",
+    "scheduler_sha256": "eb5f61ddf72a415bdcaa42d0c6fddf514566a30f80e1abc3ad3e145194ccb0e6"
+  },
+  "external_selection": {
+    "candidate_id": "uci:228",
+    "catalog_sha256": "848e823741963246b36ba8d30900c857882b202bd83b14d68cf37a2c42727212",
+    "selection_manifest_sha256": "18607abb066249daeaf311c27ada54d1abea424d9556a52f03393005f398b770"
+  },
+  "folds": {
+    "duplicate_audit_sha256": "ffddfe2adddba5fdc39ff16ac7ef413dc2b1e55eacd2ef2022a852e8bc366693",
+    "fold_hash": "eefe1bc94190b8da3d84d26ba6f8bd7239ea7ba3f59456301239561dc732e3e6",
+    "group_to_fold": {
+      "eminem": 4,
+      "katyperry": 1,
+      "lmfao": 0,
+      "psy": 2,
+      "shakira": 3
+    },
+    "manifest_sha256": "d74f8b4a70265a52d084aa6215bc2bed3e843cbcdba5343d498caaa26b29efaf",
+    "normalized_duplicate_groups": 0
+  },
+  "freeze_condition": "created after strict acquisition/fold pin and before any model cell",
+  "grid": {
+    "execution_spec_sha256": "749b60d3bcd19544f51706eceaaeb80d780f7aa4eb9573d7e68a14f20ce9b4a5",
+    "logical_cells": 24,
+    "model_seeds": 3,
+    "physical_cells": 72,
+    "scientific_spec_sha256": "ef1af8473c0464ad789b779bc67df6550faae63012ac25e0191545e05670e528",
+    "spec_file_sha256": "93cee9a89175566de7a68f87e9bcbe2c734832894fec981f16843bb89abd82f1"
+  },
+  "schema_version": 1,
+  "target": "youtube_external_validation"
+}
