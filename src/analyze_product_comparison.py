@@ -262,7 +262,11 @@ def make_figure(summary: Mapping[str, Any], output: Path) -> None:
         color=["steelblue", "darkorange", "seagreen"],
     )
     axes[0].set_ylabel("OOF multiclass log loss (lower is better)")
-    axes[0].set_title("A. preregistered fixed-row product ablation")
+    axes[0].set_title(
+        "A. preregistered controlled data ablation"
+        if summary.get("algorithm_origin") == "controlled_bridge_algorithm"
+        else "A. preregistered fixed-row product ablation"
+    )
     axes[0].grid(axis="y", alpha=0.25)
 
     comparisons = [after["paired_vs_before"], agent["seed_ensemble_paired_vs_before"]]
@@ -326,7 +330,12 @@ def main() -> None:
             f"CI95={summary['after']['paired_vs_before']['paired_stratified_ci95']}"
         ),
         f"frozen data-agent seed ensemble logloss: {summary['frozen_data_agent']['seed_ensemble_logloss']:.6f}",
-        "interpretation: fixed-row causal ablation; not the complete unified scheduler",
+        (
+            "interpretation: controlled bridge data ablation; not AIBuildAI product "
+            "performance or the complete unified scheduler"
+            if summary["algorithm_origin"] == "controlled_bridge_algorithm"
+            else "interpretation: fixed-row causal ablation; not the complete unified scheduler"
+        ),
     ]
     atomic_write_text(text_path, "\n".join(lines) + "\n")
     print("\n".join(lines))
