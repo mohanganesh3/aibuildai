@@ -23,8 +23,9 @@ CLI/artifact adapter; a production in-engine hook requires access from the AIBui
   cells, with five immutable OOF folds.
 - Sensitivity matrix: three same-author Gutenberg states add 45 cells, but only after Mohan personally
   approves the competition-rules gate. It is always labeled noncanonical.
-- Control: Detecting Insults in Social Commentary, with no external data and a preregistered 0.005
-  binary-log-loss equivalence margin.
+- Planned control: Detecting Insults in Social Commentary, with no external data and a preregistered
+  0.005 binary-log-loss equivalence margin. The competition source was unavailable for this run; it
+  is reported as not estimable, and synthetic smoke data is never used as scientific evidence.
 - LLM: `sarvam-105b`, 30 intended nonbaseline priors, 35 total HTTP attempts maximum. Sarvam sees
   only frozen task/configuration metadata before results exist.
 - Compute: CPU-first. The K80 driver is not required for the primary protocol.
@@ -276,7 +277,7 @@ outputs use `--column-scope all`.
 - predeclared data-state versus seed ensemble delta, diversity dividend, and compute;
 - random, prior-free UCB1, additive, Sarvam-greedy, and PUCT-style regret-cost curves;
 - Sarvam sign/rank/calibration quality, token use, and INR estimate;
-- exact hashes, leakage audit, resource use, failures, and the insults negative control.
+- exact hashes, leakage audit, resource use, failures, and the unavailable-control limitation.
 
 Unfavorable outcomes remain in the report. No seeds, cells, metrics, or hypotheses are changed after
 measurement.

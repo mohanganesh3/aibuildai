@@ -167,6 +167,13 @@ on the canonical D0-D3 matrix only. Authorization manifest SHA-256 is
 
 ## Amendments
 
+- 2026-07-11, scope recording before analysis and without changing any Spooky cell: the user had
+  already reported that Detecting Insults in Social Commentary was unavailable and explicitly
+  approved proceeding without it. H5 is therefore `not_estimable_source_unavailable`, not supported,
+  rejected, or silently dropped. The synthetic Insults fixture remains test-only and cannot enter a
+  professor-facing metric. No post-outcome replacement control is promoted into the canonical study;
+  a future accessible negative-control task requires a new preregistration.
+
 - 2026-07-10, after the one-shot DataMaster/Sarvam planner but before any canonical model cell: the
   only allowed call exhausted its 500-token completion ceiling and returned invalid JSON. The
   collector created no loader and its profile is permanently exhausted. This failure is retained in
