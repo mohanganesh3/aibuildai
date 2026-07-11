@@ -51,7 +51,11 @@ def test_validated_grid_cell_registers_once_through_executor(tmp_path, monkeypat
         "class_order": labels,
         "val_hash_file": str(tmp_path / "out" / "tiny_val.sha256"),
         "rows": {"anchor": {"kind": "fake", "params": {}}},
-        "columns": {"D0_baseline": {"op": "none"}},
+        "columns": {
+            "D0_baseline": {"op": "none"},
+            "D4_external": {"op": "gutenberg_external", "ratio": 0.5},
+        },
+        "external_data_confirmed_legal": False,
     }
     spec_path = tmp_path / "grid.yaml"
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False), encoding="utf-8")

@@ -16,6 +16,7 @@ try:
         cell_paths,
         load_sources,
         load_spec,
+        select_cells,
         sha256_file,
         stable_json_hash,
         validate_saved_cell,
@@ -29,6 +30,7 @@ except ImportError:
         cell_paths,
         load_sources,
         load_spec,
+        select_cells,
         sha256_file,
         stable_json_hash,
         validate_saved_cell,
@@ -219,28 +221,27 @@ def register_grid_matrix(
     *,
     memory_root: Path,
     spec_path: Path,
+    column_scope: str = "primary",
 ) -> dict[str, Any]:
     spec = _prepare_grid(str(spec_path.resolve()))[0]
     observations: dict[str, str] = {}
     new_count = 0
     resumed_count = 0
-    for row in spec["rows"]:
-        for col in spec["columns"]:
-            for seed_value in spec["seeds"]:
-                seed = int(seed_value)
-                result = register_grid_cell(
-                    memory_root=memory_root,
-                    spec_path=spec_path,
-                    row=str(row),
-                    col=str(col),
-                    seed=seed,
-                )
-                key = f"{row}__{col}__{seed}"
-                observations[key] = str(result["observation_id"])
-                if result["resumed"]:
-                    resumed_count += 1
-                else:
-                    new_count += 1
+    cells = select_cells(spec, "0/1", None, None, None, column_scope)
+    for row, col, seed in cells:
+        result = register_grid_cell(
+            memory_root=memory_root,
+            spec_path=spec_path,
+            row=str(row),
+            col=str(col),
+            seed=int(seed),
+        )
+        key = f"{row}__{col}__{seed}"
+        observations[key] = str(result["observation_id"])
+        if result["resumed"]:
+            resumed_count += 1
+        else:
+            new_count += 1
     return {
         "task": str(spec["task"]),
         "registered_cells": len(observations),
@@ -256,6 +257,9 @@ def main() -> None:
     parser.add_argument("--memory-root", type=Path, default=Path("out/unified_memory/spooky"))
     parser.add_argument("--spec", required=True, type=Path)
     parser.add_argument("--all", action="store_true", help="register the complete frozen matrix")
+    parser.add_argument(
+        "--column-scope", choices=["primary", "all", "external"], default="primary"
+    )
     parser.add_argument("--row")
     parser.add_argument("--col")
     parser.add_argument("--seed", type=int)
@@ -263,7 +267,11 @@ def main() -> None:
     if args.all:
         if args.row is not None or args.col is not None or args.seed is not None:
             parser.error("--all cannot be combined with --row/--col/--seed")
-        result = register_grid_matrix(memory_root=args.memory_root, spec_path=args.spec)
+        result = register_grid_matrix(
+            memory_root=args.memory_root,
+            spec_path=args.spec,
+            column_scope=args.column_scope,
+        )
     else:
         if args.row is None or args.col is None or args.seed is None:
             parser.error("single-cell mode requires --row, --col, and --seed")
