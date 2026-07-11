@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "status": "complete_and_byte_validated",
+  "task": "spooky_controlled_bridge",
+  "scope": "controlled_bridge_data_ablation_not_aibuildai_performance",
+  "server_git_head_at_launch": "439613886fa8ced3b9c190a1401042c13eed13b2",
+  "grid_runner_sha256": "fc16a1514b14939c0ff01c90f24fa0d89a17f9841fbae75a5c91bb2b4cae7a7f",
+  "grid_file_sha256": "12877d745cab9108196aa4a3724ba862ade0f3607e9dad4592514f6d3b2f17b2",
+  "scientific_spec_sha256": "b16e922888fe6207a9c9f7c32238b892333e2899642ce0221bc566793e23adc3",
+  "execution_spec_sha256": "bc2ec3c4a9c0449f039ab2da986821add69066be025b96a2cf0af95fd7c9ec8b",
+  "fold_identity_sha256": "015f78f268f3c7abe44e6c4ec59316c9f7a77243b8ea24e5950536cddbea683d",
+  "algorithm_sha256": "928b74e3d0a2c540171ca6b08d9fba9f18664958ecb92145456628dd91d69591",
+  "datamaster_loader_sha256": "235f86bfe67f9081f00a5f69131afab1ce762f088d8d5368821208fc555ef472",
+  "completed_at_server_utc": "2026-07-11T04:29:46Z",
+  "matrix": {
+    "algorithm_rows": 1,
+    "data_columns": 4,
+    "model_seeds": 3,
+    "completed_cells": 12,
+    "failed_cells": 0
+  },
+  "mean_cv_logloss": {
+    "D0_baseline": 0.3876917560666817,
+    "D1_clean": 0.3876917560666817,
+    "D3_concat": 0.3868663120019982,
+    "D_datamaster_tree": 0.3879950270476349
+  },
+  "paired_point_deltas_before_bootstrap": {
+    "D3_minus_D0": -0.0008254440646834893,
+    "D_datamaster_tree_minus_D0": 0.0003032709809531742,
+    "direction": "negative_favors_candidate"
+  },
+  "execution": {
+    "workers": 4,
+    "threads_per_worker": 8,
+    "sum_cell_wall_s": 1093.7442065279465,
+    "maximum_peak_rss_mb": 487.984375,
+    "recorded_parent_process_cpu_s": 85.12147700000001,
+    "process_cpu_status": "unavailable_joblib_descendants_excluded_from_RUSAGE_SELF",
+    "cost_reporting_rule": "report controlled wall time; suppress controlled process-CPU comparisons; use canonical primary matrix for scheduler CPU analyses"
+  },
+  "integrity": {
+    "results_rows": 12,
+    "unique_cell_keys": 12,
+    "oof_arrays": 12,
+    "oof_sidecars": 12,
+    "full_resume_skip_count": 12,
+    "resume_byte_exact": true,
+    "log_error_pattern_matches": 0,
+    "artifact_tree_sha256": "f35771c390b2ea0019dd1b52d51e523baee4f057ce4e79e22ce29fb4fbf048bb",
+    "results_csv_sha256": "c3d3965811556e01a9f3122cdb1c0beedf4dc63b9a5990c463965542d4099e86"
+  },
+  "worker_log_sha256": {
+    "pilot_controlled_0": "3f90733454fb9201eeeb41a51da6edb504f1ae904cab1dd9a6e20964a119105a",
+    "pilot_controlled_1": "33229b587d8fe3d7d60124736475dde89bfba036fbcf4946b91ca69734d101ff",
+    "pilot_controlled_2": "6897061dcf08f1c0eb6a5807258ea14bf8057d5e91333968d5165c421fde3922",
+    "pilot_controlled_3": "abd3390dc594d9d25adb61bd04eee4d7c977ea6bda772d53e7dd32ec11f0e9ff"
+  }
+}
