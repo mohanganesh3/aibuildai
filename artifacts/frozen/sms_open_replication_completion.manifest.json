@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "status": "complete_and_byte_validated",
+  "task": "sms_open_replication",
+  "scope": "prospective_open_replication_not_H5_replacement",
+  "server_git_head_at_launch": "7d98cd3",
+  "completed_at_server_utc": "2026-07-11T16:06:13Z",
+  "source": {
+    "name": "UCI SMS Spam Collection",
+    "doi": "10.24432/C5CC84",
+    "license": "CC BY 4.0",
+    "official_rows": 5574,
+    "class_counts": {
+      "ham": 4827,
+      "spam": 747
+    },
+    "archive_sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+    "source_manifest_sha256": "d10752ba63cb732592feba0b9c9a51c27a8919b0d8b9d19705f8561557236767",
+    "train_csv_sha256": "5c8bed79df090faaa2332484b2e4a462629cc8c4faa3c24cbd9caa72fd6b3b88",
+    "test_csv_sha256": "3d957d6d3b4b9e1a200394ef08cac6c65216f33c2b7e58cfb41570892ac4df9e"
+  },
+  "freeze": {
+    "grid_runner_sha256": "fc16a1514b14939c0ff01c90f24fa0d89a17f9841fbae75a5c91bb2b4cae7a7f",
+    "grid_file_sha256": "4b0e8f617179ec32c43626b56c0cb38fcb5d249535d4f73bd07123929ab6c079",
+    "scientific_spec_sha256": "9aabd6ae38c78f94a202e591a5d0caebf1b3bd6f68261024c4c632cda4ad1d8e",
+    "execution_spec_sha256": "776be6977880d02aceec614dce831e860d9eb5ba414c44368fea65d351f38af2",
+    "fold_identity_sha256": "f8eb31b626feaddf63c8afc028f0a6188b553772486ca79d5622f816bde0ba80",
+    "fold_manifest_sha256": "b54082a60dfd46e9dae1592688f63343bc046893bf794e809a378d8090abde37",
+    "duplicate_audit_sha256": "6958096c40bd443fa9b8966f8dd755a9a05a536b4997420880768c8715f29059"
+  },
+  "matrix": {
+    "algorithm_rows": 3,
+    "data_columns": 4,
+    "model_seeds": 3,
+    "completed_cells": 36,
+    "failed_cells": 0
+  },
+  "execution": {
+    "workers": 4,
+    "threads_per_worker": 8,
+    "sum_cell_cpu_s": 425.4488349999999,
+    "sum_cell_wall_s": 185.25078611900017,
+    "maximum_peak_rss_mb": 242.0703125
+  },
+  "best_single_cell": {
+    "row": "tfidf_lr",
+    "column": "D3_rebalance",
+    "seed": 0,
+    "cv_logloss": 0.0464666173969834,
+    "cv_roc_auc": 0.994588948987026,
+    "interpretation": "descriptive post-outcome minimum; not a multiplicity-adjusted claim"
+  },
+  "structural_analysis": {
+    "descriptive_additive_r2": 0.9788762996480679,
+    "leave_one_cell_out_r2": 0.9155051985922714,
+    "cross_completion_rmse": 0.007411242291732151,
+    "cross_completion_selection_regret": 0.002944999492255407,
+    "anchor_transfer_pearson": {
+      "tfidf_lr": -0.34141077745348336,
+      "cnb": -0.5372111976129809
+    },
+    "interpretation": "additivity replicated directionally; cheap-anchor transfer did not"
+  },
+  "fixed_row_paired_analysis": {
+    "row": "tfidf_lr",
+    "D3_minus_D0_logloss": -0.0030675648733828357,
+    "D3_minus_D0_ci95": [
+      -0.004656812808507357,
+      -0.001403465175643323
+    ],
+    "D0_D3_spread": 0.004461417042239117,
+    "spread_ci95": [
+      0.0027253339781436394,
+      0.0060754509877805575
+    ],
+    "equivalence_decision": "inconclusive"
+  },
+  "integrity": {
+    "results_rows": 36,
+    "unique_cell_keys": 36,
+    "oof_arrays": 36,
+    "oof_sidecars": 36,
+    "full_resume_skip_count": 36,
+    "resume_byte_exact": true,
+    "log_error_pattern_matches": 0,
+    "artifact_tree_hash_method": "SHA256 over sorted path NUL file-SHA256 newline records",
+    "artifact_tree_sha256": "456109eb63d2259e0ff25dbb7b74409a5fc30c5899aad5fd6e6cf3283b9d9f47",
+    "results_csv_sha256": "a804ccbc5a10c56a9357057083d8e0f721e52436b5695c6f0e1ed1158b589291",
+    "structural_summary_sha256": "4fe6b2d1e0ba6dcec7dd182020b535b8eab4fd75a61d3e8f2ab3e24c2102f297",
+    "structural_figure_sha256": "50157d7fd8ea05ebbf504f224f7ab53731b1b670ebc5b5ebf0fe94a944759f6e",
+    "binary_summary_sha256": "02544552cb95ebf331b84a5535fd429382ae12598a740c9d1ecdbf2649dd62a8",
+    "binary_figure_sha256": "a3af7e0e425f1c999d1c48a69c081072cfe2afa4e18654dbfa5f6dae512d57bc"
+  },
+  "worker_log_sha256": {
+    "sms_rep_0": "54011f72f28a96aff374be50ff82391e001161d170fac102a75720bb45a421a8",
+    "sms_rep_1": "99186494aece9635f5678275e6f91b0522e43a4029292308b4404f94d910e1a9",
+    "sms_rep_2": "e029f1a07d919bd841ce61ff07623611dca240a7d31caef1436aa7153c2d8af8",
+    "sms_rep_3": "397785e06513af67851ec4e7bf705f041245ad2c8268e2a7384676354386df00"
+  },
+  "claim_boundary": [
+    "This extension does not replace the unavailable Detecting Insults control.",
+    "It does not measure AIBuildAI or DataMaster product performance.",
+    "It is independent mechanism evidence on one additional public task.",
+    "All favorable and adverse transfer results are retained."
+  ]
+}
