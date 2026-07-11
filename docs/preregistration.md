@@ -1,8 +1,8 @@
 # Preregistration: AIBuildAI-DataMaster score-matrix mechanism screen
 
 Created before any real-data cell was trained. Status: **protocol and implementation frozen; STOP 1
-smoke passed; full worker authorization pending**. Amendments require a dated entry before rerunning
-an affected cell.
+smoke passed and full primary workers authorized; external-data gate remains closed**. Amendments
+require a dated entry before rerunning an affected cell.
 
 ## Questions
 
@@ -160,8 +160,10 @@ the memory chain has 21 events, zero orphans, and terminal hash
 The full suite passes 132 tests; an exact-value scan of 1,043 project files found zero matches for
 either rotated credential and no provider process remained. The complete audit is frozen in
 `artifacts/frozen/spooky_anchor_d0_seed0_smoke.manifest.json`, SHA-256
-`8867bd34795575896b762e6f3fafc0211c61d4c64b070e5132e41385eacc19eb`. STOP 1 remains closed until
-Mohan gives explicit worker authorization.
+`8867bd34795575896b762e6f3fafc0211c61d4c64b070e5132e41385eacc19eb`. Mohan explicitly authorized
+completion after reviewing this status; STOP 1 opened at `2026-07-11T03:59:15Z` for five CPU workers
+on the canonical D0-D3 matrix only. Authorization manifest SHA-256 is
+`ebb0a074e7e83947a7ee329a36a753c65e4046c30f6be6dd47fe5ae63c73f3bb`; D4-D6 remain unauthorized.
 
 ## Amendments
 
