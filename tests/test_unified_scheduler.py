@@ -17,6 +17,7 @@ from src.unified_scheduler import (
     UnifiedPUCTScheduler,
     build_frozen_lattice_actions,
     decision_bytes,
+    run_live_unified_trajectory,
     run_matched_system,
     run_unified_trajectory,
 )
@@ -142,6 +143,75 @@ def test_decisions_are_byte_exact_on_deterministic_replay():
     first, _ = run()
     second, _ = run()
     assert decision_bytes(first) == decision_bytes(second)
+
+
+def test_live_trajectory_materializes_only_committed_cells(tmp_path: Path):
+    calls = []
+    hidden = outcomes()
+
+    def evaluate(cell):
+        calls.append(cell)
+        return hidden[cell]
+
+    ledger = DecisionLedger(tmp_path / "live-ledger")
+    decisions, observations = run_live_unified_trajectory(
+        task_id="synthetic",
+        run_id="live-u3-v1",
+        algorithms=ALGORITHMS,
+        data_states=DATA,
+        anchor_algorithm_id="anchor",
+        baseline_data_id="D0",
+        actions=actions(),
+        root_outcome=hidden[ROOT],
+        evaluate=evaluate,
+        scheduler=UnifiedPUCTScheduler(),
+        max_steps=3,
+        ledger=ledger,
+    )
+
+    selected_cells = {
+        action.action_id: action.target_cell for action in actions()
+    }
+    committed = [
+        selected_cells[decision.selected_action_id]
+        for decision in decisions
+        if decision.selected_action_id is not None
+    ]
+    assert calls == committed
+    assert len(calls) == 3
+    assert {observation.cell for observation in observations} == {ROOT, *calls}
+    assert decisions[-1].stop_reason == "explicit_stop"
+    assert ledger.audit()["event_count"] == len(decisions)
+
+
+def test_live_trajectory_first_decision_cannot_observe_callback_outcomes():
+    first_calls = []
+    second_calls = []
+
+    def first_evaluator(cell):
+        first_calls.append(cell)
+        return HiddenOutcome(loss=0.0, actual_cost_s=1)
+
+    def adversarial_evaluator(cell):
+        second_calls.append(cell)
+        return HiddenOutcome(loss=1_000_000.0, actual_cost_s=99_999)
+
+    kwargs = dict(
+        task_id="synthetic",
+        run_id="live-no-oracle-v1",
+        algorithms=ALGORITHMS,
+        data_states=DATA,
+        anchor_algorithm_id="anchor",
+        baseline_data_id="D0",
+        actions=actions(),
+        root_outcome=HiddenOutcome(loss=0.8, actual_cost_s=1),
+        scheduler=UnifiedPUCTScheduler(),
+        max_steps=1,
+    )
+    first, _ = run_live_unified_trajectory(evaluate=first_evaluator, **kwargs)
+    second, _ = run_live_unified_trajectory(evaluate=adversarial_evaluator, **kwargs)
+    assert first[0].to_dict() == second[0].to_dict()
+    assert first_calls == second_calls
 
 
 def test_percentage_prior_is_converted_only_from_an_observed_baseline():

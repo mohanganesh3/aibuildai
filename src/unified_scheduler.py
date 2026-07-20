@@ -18,7 +18,7 @@ import os
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 import numpy as np
 
@@ -1162,6 +1162,120 @@ def run_unified_trajectory(
             if ledger is not None:
                 ledger.append(terminal)
             break
+    return decisions, list(observations.values())
+
+
+def run_live_unified_trajectory(
+    *,
+    task_id: str,
+    run_id: str,
+    algorithms: Sequence[str],
+    data_states: Sequence[str],
+    anchor_algorithm_id: str,
+    baseline_data_id: str,
+    actions: Sequence[SchedulerAction],
+    root_outcome: HiddenOutcome,
+    evaluate: Callable[[Cell], HiddenOutcome],
+    scheduler: UnifiedPUCTScheduler,
+    budget_s: float | None = None,
+    max_steps: int | None = None,
+    ledger: DecisionLedger | None = None,
+) -> tuple[list[SchedulerDecision], list[OnlineObservation]]:
+    """Run the unified policy against an on-demand physical evaluator.
+
+    Unlike :func:`run_unified_trajectory`, this entry point never receives a
+    completed outcome matrix.  The scheduler commits one decision using only
+    purchased observations; only then is ``evaluate`` called for that selected
+    cell.  This is the executable boundary used by JSMB Track A.
+    """
+
+    algorithm_order = tuple(algorithms)
+    data_order = tuple(data_states)
+    if len(set(algorithm_order)) != len(algorithm_order) or not algorithm_order:
+        raise SchedulerError("live trajectory algorithms must be nonempty and unique")
+    if len(set(data_order)) != len(data_order) or not data_order:
+        raise SchedulerError("live trajectory data states must be nonempty and unique")
+    if anchor_algorithm_id not in algorithm_order or baseline_data_id not in data_order:
+        raise SchedulerError("live trajectory anchor/baseline is absent")
+    if not callable(evaluate):
+        raise SchedulerError("live trajectory evaluator must be callable")
+    if max_steps is not None and (isinstance(max_steps, bool) or max_steps < 0):
+        raise SchedulerError("max_steps must be a nonnegative integer or None")
+
+    root = (anchor_algorithm_id, baseline_data_id)
+    root_outcome.validate()
+    if root_outcome.status != "complete":
+        raise SchedulerError("live root outcome must be complete")
+    root_observation = OnlineObservation.create(
+        cell=root,
+        status="complete",
+        loss=root_outcome.loss,
+        actual_cost_s=root_outcome.actual_cost_s,
+    )
+    root_observation.validate()
+
+    ordered_actions = tuple(actions)
+    action_lookup = {action.action_id: action for action in ordered_actions}
+    if len(action_lookup) != len(ordered_actions):
+        raise SchedulerError("live trajectory action IDs are not unique")
+    for action in ordered_actions:
+        action.validate()
+        if action.target_cell[0] not in algorithm_order or action.target_cell[1] not in data_order:
+            raise SchedulerError("live action target is outside the frozen lattice")
+
+    observations: dict[Cell, OnlineObservation] = {root: root_observation}
+    attempted: set[str] = set()
+    spent = float(root_outcome.actual_cost_s)
+    decisions: list[SchedulerDecision] = []
+    step = 0
+
+    while True:
+        force_stop = max_steps is not None and len(attempted) >= max_steps
+        view = SchedulerView(
+            task_id=task_id,
+            run_id=run_id,
+            step=step,
+            algorithms=algorithm_order,
+            data_states=data_order,
+            anchor_algorithm_id=anchor_algorithm_id,
+            baseline_data_id=baseline_data_id,
+            actions=ordered_actions,
+            observations=dict(observations),
+            attempted_action_ids=frozenset(attempted),
+            spent_s=spent,
+            budget_s=budget_s,
+            explicit_stop=force_stop,
+        )
+        decision = scheduler.decide(view)
+        decisions.append(decision)
+        if ledger is not None:
+            ledger.append(decision)
+        if decision.selected_action_id is None:
+            break
+
+        selected = action_lookup.get(decision.selected_action_id)
+        if selected is None:
+            raise SchedulerError("scheduler selected an unknown live action")
+        # This is the sole outcome-reveal point.  No unselected cell is passed
+        # to the evaluator, materialized, or exposed to the policy.
+        outcome = evaluate(selected.target_cell)
+        if not isinstance(outcome, HiddenOutcome):
+            raise SchedulerError("live evaluator returned an invalid outcome type")
+        outcome.validate()
+        observation = OnlineObservation.create(
+            cell=selected.target_cell,
+            action_id=selected.action_id,
+            status=outcome.status,
+            loss=outcome.loss,
+            actual_cost_s=outcome.actual_cost_s,
+            failure_kind=outcome.failure_kind,
+        )
+        observation.validate()
+        observations[selected.target_cell] = observation
+        attempted.add(selected.action_id)
+        spent += float(outcome.actual_cost_s)
+        step += 1
+
     return decisions, list(observations.values())
 
 

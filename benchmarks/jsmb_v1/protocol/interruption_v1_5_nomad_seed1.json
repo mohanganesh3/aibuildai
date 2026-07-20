@@ -1,0 +1,146 @@
+{
+  "campaign": {
+    "campaign_file_sha256": "330401f40be6cf1c3194896823d0d7dfe233c8e653bfe2aa9b3d06f719122a6a",
+    "campaign_id": "jsmb-8-track-a-v1.5-complete-runtime-freeze",
+    "campaign_block_file_sha256": "44e086ca737f3b40a52707ec51f86da5e2ab0f4305d9a9a8159994b9c349764c",
+    "campaign_receipt_file_sha256": "0374563fbaec4fd7a14ead33c9973705de5e88ff2f9fe573538c6349cf53c01d",
+    "campaign_receipt_sha256": "888f3be563920b79766fc3b263220db019eb896035be0eac5e19ae7278a1f622",
+    "block_invocation_file_sha256": "781bb98ad394da3ba19fb479d2bdeeab528b65da09ac32e8bbc9ac920bad06e4",
+    "closed_runs_file_sha256": "2de0b8c02f7911bc07ea6421ffe47073c6b0a114744932b9deff25b16091666c",
+    "execution_order_file_sha256": "1298ce1c1bc9e6a6efe84239a4b3a7f2ac20830653a3a6a8328e360aaffb4cad",
+    "observations_file_sha256": "159c8eae34eb22c7db9be6f9a04b69966b52865cb8b738c9b3d67fe3bdffbf6d",
+    "output_root": "/var/tmp/mohanganesh_jsmb/aibuildai/pilot/out/jsmb_track_a_cpu_v9"
+  },
+  "control_transport_failure": {
+    "adapter_identity": "datamaster_compatible_deterministic_control_adapter_v2",
+    "binding_mismatch_responses": 4,
+    "completed_http_200_calls": 12,
+    "completion_cap_tokens": 4000,
+    "gateway_budget_forwarder_sha256": "ec4ce8d2adf941eef68033a784c6898e5bd45fe8ffdb33a0ad4e073e5fb9bbe2",
+    "gateway_reasoning_effort_forced_null": true,
+    "inference_boundary": "The six exact-cap responses strongly support output truncation or incomplete tool arguments, but v2 did not retain finish_reason, so truncation is an inference rather than a directly observed finish reason. The frozen gateway already forced reasoning_effort=null; hidden reasoning is not claimed as the cause.",
+    "missing_tool_responses": 6,
+    "paid_transform_identity": "jsmb_sarvam_forced_loader_write_v1",
+    "supported_repair_targets": [
+      "Six responses reached the exact 4,000-token completion cap without a parseable tool call. Because v2 retained neither finish_reason nor response content, this supports a bounded code-only transport repair but does not prove truncation or that a generated loader exceeded a specific length.",
+      "Four responses carried incorrect model-generated node_id or workspace values even though node_id, workspace, and override are deterministic router-owned controls rather than research decisions."
+    ],
+    "valid_loader_writes": 2
+  },
+  "datamaster_trees": {
+    "D": {
+      "protocol_errors": {
+        "paid_response_node_binding_mismatch": 1,
+        "paid_response_requires_one_tool_call": 2
+      },
+      "released_result_file_sha256": "2f1bea2209e7a547193d0e9524da95b85bb5e96d4b89ddeaeef96ae226ec27af",
+      "valid_loader_writes": 1
+    },
+    "JOINT": {
+      "protocol_errors": {
+        "paid_response_node_binding_mismatch": 1,
+        "paid_response_requires_one_tool_call": 3
+      },
+      "released_result_file_sha256": "e0b48c9e44b90619a999abb34c8b374233052707b117e8d34925ea3ca6dd7ee3",
+      "valid_loader_writes": 0
+    },
+    "SEQ": {
+      "protocol_errors": {
+        "paid_response_node_binding_mismatch": 2,
+        "paid_response_requires_one_tool_call": 1
+      },
+      "released_result_file_sha256": "4a9e48ce8078c8cce50562b21a8250b046e3fc7da370f969dafbbe06699583b6",
+      "valid_loader_writes": 1
+    }
+  },
+  "dispatcher": {
+    "backend": "systemd-user-transient-unit",
+    "campaign_process_completed_without_operator_interruption": true,
+    "disconnect_survival_verified": true,
+    "dispatcher_invocation_file_sha256": "f01afb0667558a0a1ad2c1ca8443dbfe03a44259af4812cdda459aa9919498b9",
+    "dispatcher_invocation_sha256": "fb4710bc41cf87a64f2e96d1dcc45d86754ddff953fa82d7ebfaa7d249468ae8",
+    "dispatcher_exit_file_sha256": "54778d88a5ec696446a508d4a54e05a55da836fd17a56779f9dc732a5c5f5404",
+    "dispatcher_status_file_sha256": "5c9b19c71e0ad30e822fa07b619d655b4e44b5947a16d2c7d5ee463f94d6ae63",
+    "exec_main_status": 0,
+    "linger_enabled": true,
+    "memory_limit_bytes": 34359738368,
+    "physical_gpu": null,
+    "result": "success",
+    "threads": 8
+  },
+  "execution": {
+    "actual_execution_order": [
+      "D",
+      "M",
+      "JOINT",
+      "B0",
+      "SEQ"
+    ],
+    "agent_seed": 1,
+    "arm_outcomes": {
+      "B0": {
+        "closure_file_sha256": "904e7ed655f54cd09c2d163577d04fb5285bbd59d812039e48145cdb6aac445a",
+        "metric_value": 0.060526,
+        "status": "complete"
+      },
+      "D": {
+        "closure_file_sha256": "bf39a6bc21116f362ee7fa87045b0127fa320e8beae52a2b3fe2f540b0a72092",
+        "failure_class": "GatewayLeaseError",
+        "metric_value": null,
+        "status": "failed"
+      },
+      "JOINT": {
+        "closure_file_sha256": "75f1fc31d9e73a8e5cd2d1785d664821a42b1b766350977504837ede0b77aefa",
+        "metric_value": 0.06241350969061924,
+        "selected_data_state": "original",
+        "status": "complete_with_datamaster_cell_failure"
+      },
+      "M": {
+        "closure_file_sha256": "7ebb04d4a937eeaa4d7ca1852aec7fc0fef8bcfee3da55a172544a44a89b3a9a",
+        "metric_value": 0.06241350969061924,
+        "status": "complete"
+      },
+      "SEQ": {
+        "closure_file_sha256": "b3baf4069b13d495e53d80784d94cc013bb20a63b2daa52fe88724b79c46a065",
+        "failure_class": "GatewayLeaseError",
+        "metric_value": null,
+        "status": "failed"
+      }
+    },
+    "metric_direction": "minimize",
+    "metric_name": "mean_columnwise_rmsle",
+    "dependencies_sha256": "3d33aca3a051c2686361e83f0f3e265c1295ae51147c80b2f1a2468fc8404557",
+    "environment_sha256": "182477c3a1e0ea47cd031a3861eca5aab6aa356bdcebc8776e33c249c25cb9e9",
+    "private_grades_seen": 0,
+    "state": "completed_failed_campaign",
+    "task_id": "nomad2018-predict-transparent-conductors"
+  },
+  "protocol_decision": {
+    "all_public_metrics_disclosed_before_repair": true,
+    "algorithm_candidate_set_frozen_for_successor": true,
+    "campaign_counted_as_engineering_failure": true,
+    "campaign_included_in_v1_6_confirmatory_denominator": false,
+    "new_campaign_output_snapshot_and_budget_profile_required": true,
+    "private_feedback_used": false,
+    "rerun_under_same_campaign": false,
+    "score_optimization_authorized": false,
+    "reasoning_diagnosis_corrected_before_successor_freeze": true,
+    "v1_5_artifacts_retained": true
+  },
+  "reservation": {
+    "attempts_started": 12,
+    "committed_charge_inr": "1.798808000",
+    "ledger_file_sha256": "00d861229a29a818b81844c4dc5c579ba46f5e02e835a31976b341fbeaf3cc82",
+    "profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v4",
+    "treatment": "Retained and charged; never refunded, deleted, or reused as the v1.6 profile."
+  },
+  "schema_version": 1,
+  "secret_scan": {
+    "kaggle_secret_hits": 0,
+    "sarvam_secret_hits": 0
+  },
+  "source_artifacts": {
+    "amendment_v1_5_file_sha256": "180b209536935fb66697edd3f29ff258aba81180ca58b34c97f2992cbd095ff9"
+  },
+  "receipt_sha256": "96bbba6a2c1416c1e9254b22ec491b9ec6f45a506a217dbb98341536464578e5"
+}

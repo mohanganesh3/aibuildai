@@ -1,0 +1,66 @@
+{
+  "amendment_id": "jsmb-track-a-v1.5-complete-runtime-freeze",
+  "changes": [
+    {
+      "boundary": "Complete local runtime dependency commitment",
+      "change": "Replace the src/jsmb_*.py dependency rule with src/*.py, include benchmarks/jsmb_v1/__init__.py, and require the shared unified scheduler/state modules. Add a clean-interpreter regression that imports Track A, Track B, finalization, evidence export, dispatcher, released baseline, and integrity modules and proves every loaded repository Python file is in the frozen manifest.",
+      "trigger": "An independent prelaunch audit found that v1.4 used src/unified_scheduler.py and src/unified_state.py at runtime without binding them into dependencies.json; the benchmark package initializer was also omitted."
+    },
+    {
+      "boundary": "Immediate fail-closed interruption",
+      "change": "Stop and retain the v1.4 Nomad seed-1 block before any arm closed, mark it score-ineligible, record the dispatcher and ledger receipts, and prohibit resume under its campaign identity.",
+      "trigger": "Professor-facing evidence must not rely on code outside the immutable dependency root, even when no drift was observed."
+    },
+    {
+      "boundary": "Failure-reserve accounting",
+      "change": "Retain the v1, v2, and interrupted v3 Nomad seed-1 DataMaster ledgers, add a fresh 16-attempt/INR-4 active v4 profile, raise the DataMaster group cap from INR 488 to INR 492, and reduce unallocated contingency from INR 52 to INR 48. The global INR 900 cap and clean-block per-profile ceiling remain unchanged.",
+      "trigger": "The v1.4 preflight consumed one completed and one conservatively reserved v3 attempt in addition to its earlier score-blind smoke, leaving only one spare call for a clean twelve-call block."
+    }
+  ],
+  "decision": {
+    "algorithm_or_hyperparameter_changed": false,
+    "arm_order_changed": false,
+    "candidate_set_changed": false,
+    "global_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "public_metric_feedback_used": false,
+    "rerun_requires_new_campaign_id_output_root_snapshot_and_profile": true,
+    "same_locked_tasks_agent_seeds_metrics_and_budgets_per_clean_block": true,
+    "task_replacement": false,
+    "v1_4_score_eligible": false
+  },
+  "failure_reserve": {
+    "active_retry_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v4",
+    "active_retry_profile_max_attempts": 16,
+    "active_retry_profile_max_inr": "4",
+    "budget_config_sha256": "1fc543aee5baa4ad987fd481fd93bcdbd708336555dbe2172aa5ae1eb0a3e580",
+    "datamaster_group_inr_after": "492",
+    "global_max_inr": "900",
+    "interrupted_v3_attempts_retained": 3,
+    "interrupted_v3_conservative_charge_inr_retained": "0.291684000",
+    "interrupted_v3_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v3",
+    "legacy_v1_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v1",
+    "unallocated_contingency_inr_after": "48"
+  },
+  "frozen_at_utc": "2026-07-16T12:10:15Z",
+  "frozen_protocol_identities": {
+    "arm_order_salt": "jsmb-track-a-v3-public-transport-fix",
+    "campaign_id": "jsmb-8-track-a-v1.5-complete-runtime-freeze",
+    "datamaster_control_adapter_id": "datamaster_compatible_deterministic_control_adapter_v2",
+    "paid_request_transform_id": "jsmb_sarvam_forced_loader_write_v1",
+    "track_a_version": "jsmb-track-a-v7-complete-runtime-freeze"
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "v1_4_arms_closed": 0,
+    "v1_4_public_metrics_observed": 0
+  },
+  "schema_version": 1,
+  "scientific_scope": "Reproducibility-manifest repair after a disclosed, score-ineligible preflight interruption; before any private grading and before any score-eligible v1.5 run",
+  "source_artifacts": {
+    "amendment_v1_4_file_sha256": "867dec4530e3c7f5b1eb9d150438d23f571a617c57fd39919e4cd9d352b5c317",
+    "interruption_v1_4_file_sha256": "1c63841def9514d3cdd94850a458f5dbef856817c761aa78b615248be40c3d90"
+  },
+  "amendment_sha256": "bdf82a9137bd81f3b8eb89b7d0b506b9f8403b776190cbcf5c850beb4dfe3ab8"
+}

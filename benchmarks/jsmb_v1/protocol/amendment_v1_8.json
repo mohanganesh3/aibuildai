@@ -1,0 +1,71 @@
+{
+  "amendment_id": "jsmb-track-a-v1.8-whole-fence-normalization",
+  "changes": [
+    {
+      "boundary": "Prelaunch campaign invalidation",
+      "change": "Invalidate v1.7 before any score-bearing block, preserve both paid score-blind qualification calls, and start the successor with a fresh output root, ledger, runtime snapshot, smoke receipt, and campaign identity.",
+      "trigger": "The mandatory live four-call quorum failed on its first proposal; a separate content-free diagnostic reproduced the failure without reading task rows, labels, metrics, or prior outcomes."
+    },
+    {
+      "boundary": "DataMaster code transport",
+      "change": "Permit one deterministic normalization only: remove a single whole Markdown Python fence surrounding the provider-owned code argument. Reject partial fences, prose mixed with a fence, nested fences, invalid Python, and any source missing exactly one top-level MyDataLoader class with a direct setup method. No semantic source repair is permitted.",
+      "trigger": "The diagnostic response was an HTTP-200 single released DataMaster write-tool call with no assistant content, but its 47-token code argument failed Python AST parsing."
+    },
+    {
+      "boundary": "Failure evidence",
+      "change": "Persist static protocol-error identifiers and fixed-schema response-shape metadata in score-blind smoke receipts. Continue to prohibit provider text, generated code, tool arguments, task data, labels, metrics, paths, and credentials from receipts.",
+      "trigger": "The first v1.7 receipt intentionally retained too little content-free metadata to classify its exact post-forward failure."
+    },
+    {
+      "boundary": "Budget accounting",
+      "change": "Charge both failed qualification calls in the historical total, then use a new INR-891 successor ledger. The project worst case remains below the locked INR-900 ceiling.",
+      "trigger": "The two provider calls cost INR 0.004708 in total and scientific accounting cannot erase failed qualification spend."
+    }
+  ],
+  "decision": {
+    "algorithm_or_hyperparameter_changed": false,
+    "arm_order_changed": false,
+    "candidate_generation_protocol_changed": false,
+    "full_frame_rerun_required": true,
+    "global_project_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "released_datamaster_tree_or_uct_logic_changed": false,
+    "score_bearing_task_metric_seed_or_split_changed": false,
+    "semantic_generated_code_repair_allowed": false,
+    "task_replacement": false,
+    "transport_envelope_normalization_changed": true,
+    "v1_7_in_successor_confirmatory_denominator": false,
+    "v1_7_retained_as_engineering_failure": true
+  },
+  "frozen_at_utc": "2026-07-18T08:10:00Z",
+  "frozen_protocol_identities": {
+    "campaign_id": "jsmb-8-track-a-v1.8-whole-fence-normalization",
+    "datamaster_control_adapter_id": "datamaster_compatible_deterministic_control_adapter_v5",
+    "paid_request_transform_id": "jsmb_sarvam_code_only_loader_write_v4",
+    "score_blind_smoke_id": "jsmb-datamaster-sarvam-loader-contract-smoke-v4-quorum4",
+    "track_a_version": "jsmb-track-a-v10-whole-fence-normalization"
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "aerial_seed_2_M_roc_auc": 0.9785047906074236,
+    "nomad_seed_1_B0_mean_columnwise_rmsle": 0.060526,
+    "nomad_seed_1_JOINT_mean_columnwise_rmsle": 0.06241350969061924,
+    "nomad_seed_1_M_mean_columnwise_rmsle": 0.06241350969061924
+  },
+  "resource_and_budget_lock": {
+    "historical_committed_inr": "8.515980000",
+    "maximum_combined_inr": "899.515980000",
+    "maximum_concurrent_blocks": 3,
+    "memory_gib_per_block": 32,
+    "successor_global_max_inr": "891",
+    "threads_per_block": 8
+  },
+  "schema_version": 1,
+  "scientific_scope": "Score-blind provider-envelope repair before campaign launch; all eight tasks, three agent seeds, five arms, metrics, splits, arm randomization, candidate generation, search policy, and analysis gates remain frozen.",
+  "source_artifacts": {
+    "amendment_v1_7_file_sha256": "8df1763ec97fc8e8d15a07d7f16342297c98c10362c6ff4a4de83844d3347bcf",
+    "invalidation_v1_7_file_sha256": "23b48d3bd409b3d748a6065d58941d652b828e7bc98767a6fc618b40a3fe5559"
+  },
+  "amendment_sha256": "84a6767c5299143765ec6a154ed73d787a263b38d851a27186b79e603ad47a5e"
+}

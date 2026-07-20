@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "grammar_id": "a-open-allowlist-v1",
+  "candidate_count": 5,
+  "roles": ["cheap_anchor", "linear", "tree_or_boosting", "neural_if_supported", "diversity_candidate"],
+  "allowed_plan_fields": ["family", "features", "preprocessing", "validation", "hyperparameters", "resource_class", "capabilities"],
+  "forbidden_behaviors": ["arbitrary_shell", "network_access", "private_label_access", "dynamic_import", "unbounded_code_generation", "competition_solution_lookup"],
+  "compiler_rule": "Sarvam emits typed plans only; deterministic allowlisted templates emit executable code",
+  "tuning_rule": "frozen finite ladder evaluated on public validation only",
+  "final_artifacts": ["plan", "code", "config", "oof_predictions", "inference_entrypoint", "submission_entrypoint", "manifest", "optional_checkpoint"]
+}
+

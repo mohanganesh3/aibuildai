@@ -1,0 +1,124 @@
+{
+    "archive": {
+        "archived_file_count": 105909,
+        "evidence_root": "bec01a998ed076f8667754c33b0410cece289f848567d274506653460eea9825",
+        "evidence_root_file_sha256": "8e6dd36fc76d0b959497eb2d7f0c2ea69c952af665f4ffe1709b07cc2f367b50",
+        "persistent_path": "/home/mohanganesh/aibuildai/archives/track-a-v13-denoising-canvas-failed-20260718T1713Z"
+    },
+    "budget_audit": {
+        "charged_inr_in_v2_1_ledger": "0.126448000",
+        "historical_charged_inr_before_v2_1_ledger": "11.960368000",
+        "private_grades_seen": 0,
+        "v2_1_attempts_started": 34,
+        "v2_1_completed_attempts": 34,
+        "v2_1_ledger_profiles": 13,
+        "v2_1_reserved_attempts_at_stop": 0
+    },
+    "campaign": {
+        "campaign_id": "jsmb-8-track-a-v2.1-source-use-contract-hardened",
+        "completed_confirmatory_blocks": 0,
+        "dispatcher_jobs_failed": 3,
+        "dispatcher_jobs_launched": 3,
+        "output_root": "out/jsmb_track_a_cpu_v13",
+        "score_bearing_blocks_entered": 3,
+        "state": "invalidated_after_denoising_materialization_crash",
+        "terminal_blocks": 3
+    },
+    "evidence": {
+        "corpus_page_shapes": {
+            "test": {
+                "540x258": 9,
+                "540x420": 20
+            },
+            "train": {
+                "540x258": 39,
+                "540x420": 76
+            },
+            "train_cleaned": {
+                "540x258": 39,
+                "540x420": 76
+            }
+        },
+        "crash_point": "build_production_bundle before any arm or paid call of the block",
+        "failed_task_id": "denoising-dirty-documents",
+        "failing_component": "src/jsmb_datasets.py single-shape image stack in _load_denoising",
+        "failure_class": "DatasetMaterializationError",
+        "failure_message_constant": "dirty train images do not share one shape",
+        "paid_attempts_for_denoising_blocks": 0,
+        "provider_response_or_generated_code_persisted": false,
+        "terminal_aerial_blocks": {
+            "0": {
+                "fail": [
+                    "B0",
+                    "D",
+                    "SEQ"
+                ],
+                "ok": [
+                    "JOINT",
+                    "M"
+                ],
+                "status": "failed"
+            },
+            "1": {
+                "fail": [
+                    "B0",
+                    "D",
+                    "SEQ"
+                ],
+                "ok": [
+                    "JOINT",
+                    "M"
+                ],
+                "status": "failed"
+            },
+            "2": {
+                "fail": [
+                    "B0",
+                    "D",
+                    "SEQ"
+                ],
+                "ok": [
+                    "JOINT",
+                    "M"
+                ],
+                "status": "failed"
+            }
+        },
+        "worker_exits": {
+            "0": {
+                "finished_at": "2026-07-18T17:07:14.960Z",
+                "returncode": 1,
+                "state": "failed"
+            },
+            "1": {
+                "finished_at": "2026-07-18T17:00:45.389Z",
+                "returncode": 1,
+                "state": "failed"
+            },
+            "2": {
+                "finished_at": "2026-07-18T17:02:30.313Z",
+                "returncode": 1,
+                "state": "failed"
+            }
+        }
+    },
+    "invalidation_sha256": "73edfa0429a44593f9cae08018c5c4922a227b1ea998691442061c309ae5b33a",
+    "protocol_decision": {
+        "campaign_used_for_confirmatory_claims": false,
+        "failed_and_partial_outputs_retained": true,
+        "private_feedback_used": false,
+        "resume_permitted": false,
+        "score_optimization_authorized": false,
+        "successor_requires_fresh_campaign_output_ledger_snapshot_and_production_context_smoke": true,
+        "successor_requires_shared_canvas_denoising_materialization": true
+    },
+    "reason": "Every worker shard crashed at its second block: the JSMB tensor materializer for denoising-dirty-documents required one page shape while the hash-pinned corpus ships two page heights (258 and 420 at width 540) across train, cleaned, and test alike. The crash happened inside bundle materialization before any arm or paid call, so the campaign can never reach its 24-block frame under the frozen v2.1 source. The released reference stack handles mixed pages natively (per-page patch training, pad-and-crop inference); the defect and its fix are JSMB-side materialization only. The three terminal aerial blocks are retained as invalidated-campaign evidence and no private grade was read.",
+    "schema_version": 1,
+    "structural_findings": {
+        "hash_pinned_corpus_ships": "two page heights (258, 420) at width 540 in every split",
+        "jsmb_materializer_required": "one shared page shape across train, cleaned, and test",
+        "materialization_error_killed_worker_shard_before_any_arm": true,
+        "released_reference_loader_handles_mixed_pages": true,
+        "v2_1_full_suite_used_uniform_synthetic_pages": true
+    }
+}

@@ -1,0 +1,67 @@
+{
+  "amendment_id": "jsmb-track-a-v1.9-single-line-suite-normalization",
+  "changes": [
+    {
+      "boundary": "Prelaunch campaign invalidation",
+      "change": "Invalidate v1.8 before any score-bearing block, preserve its three paid score-blind diagnostics, and require a fresh successor output, ledger, snapshot, smoke receipt, and identity.",
+      "trigger": "The v1.8 live quorum failed before campaign launch and its bounded diagnostics isolated the exact source-layout defect."
+    },
+    {
+      "boundary": "DataMaster code transport",
+      "change": "When and only when the complete provider code has no newline and begins with the exact class MyDataLoader(BaseDataLoader): followed by the exact def setup(self): suite, insert one newline and four spaces between those two compound statements. Preserve every provider-owned token and its order; then require normal Python AST parsing and the unchanged exact loader contract. All other invalid source fails closed.",
+      "trigger": "The provider repeatedly emitted both required signatures in the right order on one line. Python permits a function simple suite on one line but forbids a nested def after a class colon on that same line."
+    },
+    {
+      "boundary": "Budget accounting",
+      "change": "Charge all prior failed qualification calls in the historical total and use a new INR-891 successor ledger, retaining a worst-case total below INR 900.",
+      "trigger": "The v1.8 qualification and diagnostics cost INR 0.007172 and remain part of the project audit."
+    }
+  ],
+  "decision": {
+    "algorithm_or_hyperparameter_changed": false,
+    "arm_order_changed": false,
+    "candidate_generation_protocol_changed": false,
+    "full_frame_rerun_required": true,
+    "global_project_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "provider_owned_non_whitespace_tokens_changed": false,
+    "released_datamaster_tree_or_uct_logic_changed": false,
+    "score_bearing_task_metric_seed_or_split_changed": false,
+    "semantic_generated_code_repair_allowed": false,
+    "task_replacement": false,
+    "transport_whitespace_normalization_changed": true,
+    "v1_8_in_successor_confirmatory_denominator": false,
+    "v1_8_retained_as_engineering_failure": true
+  },
+  "frozen_at_utc": "2026-07-18T08:21:00Z",
+  "frozen_protocol_identities": {
+    "campaign_id": "jsmb-8-track-a-v1.9-single-line-suite-normalization",
+    "datamaster_control_adapter_id": "datamaster_compatible_deterministic_control_adapter_v6",
+    "paid_request_transform_id": "jsmb_sarvam_code_only_loader_write_v5",
+    "score_blind_smoke_id": "jsmb-datamaster-sarvam-loader-contract-smoke-v5-quorum4",
+    "track_a_version": "jsmb-track-a-v11-single-line-suite-normalization"
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "aerial_seed_2_M_roc_auc": 0.9785047906074236,
+    "nomad_seed_1_B0_mean_columnwise_rmsle": 0.060526,
+    "nomad_seed_1_JOINT_mean_columnwise_rmsle": 0.06241350969061924,
+    "nomad_seed_1_M_mean_columnwise_rmsle": 0.06241350969061924
+  },
+  "resource_and_budget_lock": {
+    "historical_committed_inr": "8.523152000",
+    "maximum_combined_inr": "899.523152000",
+    "maximum_concurrent_blocks": 3,
+    "memory_gib_per_block": 32,
+    "successor_global_max_inr": "891",
+    "threads_per_block": 8
+  },
+  "schema_version": 1,
+  "scientific_scope": "Score-blind whitespace-only transport repair before campaign launch; all eight tasks, three agent seeds, five arms, metrics, splits, arm randomization, candidate generation, search policy, and analysis gates remain frozen.",
+  "source_artifacts": {
+    "amendment_v1_8_file_sha256": "b379e7d1863ad43dd7210fd7dc51eb0c1ca77ae378c80272ae3389f31ae2dd64",
+    "invalidation_v1_8_file_sha256": "35d9df54c5165d254f0938671382984cc9220d242590aabe5a92395733b35932"
+  },
+  "amendment_sha256": "ba80321fabdffa6f632488cc7d56c99a101bfc03cad4769a54a47fbd17ff5541"
+}

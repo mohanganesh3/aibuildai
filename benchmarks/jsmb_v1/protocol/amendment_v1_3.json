@@ -1,0 +1,94 @@
+{
+  "amendment_id": "jsmb-track-a-v1.3-order-domain-storage-fix",
+  "changes": [
+    {
+      "boundary": "Frozen paired-arm randomization",
+      "change": "Decouple ARM_ORDER_SALT from implementation-version changes, pin it to jsmb-track-a-v3-public-transport-fix, bind it into campaign and block evidence, and restore the originally frozen per-block order.",
+      "trigger": "The v1.2 maintenance version changed the hashed arm-order salt. Nomad seed 1 consequently changed from D,M,JOINT,B0,SEQ to JOINT,SEQ,D,B0,M, which was consequential because D, SEQ, and JOINT share one capped DataMaster budget profile."
+    },
+    {
+      "boundary": "Task-metric output-domain contract",
+      "change": "Apply and hash-bind jsmb-task-metric-output-domain-v1 at the single physical prediction seam. Regression predictions for exact RMSLE-family metrics are required finite and clipped to the mathematical lower bound 0.0 for OOF scoring, final inference, and submission serialization; all other locked metrics use identity.",
+      "trigger": "A no-API replay proved that the frozen scaled_linear JOINT anchor emitted negative OOF predictions and failed before scheduler evidence or a DataMaster purchase. The same mismatch affected all scaled_linear and robust_linear rungs."
+    },
+    {
+      "boundary": "Durable mutable-state volume",
+      "change": "Move dispatcher state, output roots, snapshots, temporary/cache roots, and the full content-free budget-ledger directory to the 2.3-TB /var/tmp volume. Keep project code, references, public data, and the private environment file read-only on /home. All new jobs remain detached user-systemd services.",
+      "trigger": "The v1.2 supervisor was terminated after /home returned ENOSPC while fsyncing a heartbeat and could not write its terminal receipt."
+    },
+    {
+      "boundary": "Failure-reserve accounting",
+      "change": "Retain the legacy Nomad seed-1 DataMaster v1 profile and its reserved call, add a separately metered 16-attempt/INR-4 active v2 retry profile, raise the DataMaster allocation from INR 480 to INR 484, and reduce unallocated contingency from INR 60 to INR 56. The global INR 900 cap is unchanged.",
+      "trigger": "Reusing the legacy 16-attempt profile would leave only 15 calls and silently give this paired block one fewer complete four-call DataMaster tree than every other seed. The predeclared failure reserve is used to restore equal experimental capacity without refunding or deleting the failed call."
+    },
+    {
+      "boundary": "Historical ledger-prefix accounting",
+      "change": "Capture validated DataMaster accounting before a block, require the post-block request hashes to preserve the exact historical prefix, validate 8/12/16 newly purchased calls from the delta rather than the lifetime total, and bind before/after/delta to the terminal receipt.",
+      "trigger": "Lifetime counters can contain conservatively charged infrastructure failures and must not be mistaken for calls purchased by the fresh block."
+    }
+  ],
+  "decision": {
+    "algorithm_output_behavior_changed": true,
+    "global_budget_cap_changed": false,
+    "hyperparameters_or_candidate_set_changed": false,
+    "model_family_changed": false,
+    "outcome_driven_score_optimization": false,
+    "partial_v1_2_block_score_eligible": false,
+    "private_feedback_used": false,
+    "public_failure_used_to_repair_a_general_metric_contract": true,
+    "rerun_requires_new_campaign_id_and_output_root": true,
+    "same_locked_tasks_and_agent_seeds": true,
+    "task_replacement": false
+  },
+  "failure_reserve": {
+    "active_retry_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v2",
+    "active_retry_profile_max_attempts": 16,
+    "active_retry_profile_max_inr": "4",
+    "budget_config_sha256": "fad35735f70053db389a8ec7bb9548e04dab7f41c924c6084f37f6bbb0fe75db",
+    "datamaster_group_inr_after": "484",
+    "global_max_inr": "900",
+    "legacy_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v1",
+    "legacy_reserved_inr_retained": "0.192000000",
+    "unallocated_contingency_inr_after": "56"
+  },
+  "frozen_at_utc": "2026-07-16T10:56:21Z",
+  "frozen_protocol_identities": {
+    "aopen_physical_bridge_version": "jsmb-aopen-physical-bridge-v2-output-domain",
+    "arm_order_salt": "jsmb-track-a-v3-public-transport-fix",
+    "campaign_id": "jsmb-8-track-a-v1.3-order-domain-storage-fix",
+    "output_domain_adapter_id": "jsmb-task-metric-output-domain-v1",
+    "production_composition_version": "jsmb-production-composition-v4-output-domain",
+    "track_a_version": "jsmb-track-a-v5-frozen-order-output-domain"
+  },
+  "inference_sensitivity": {
+    "primary_prespecified_confirmatory_frame_retained": true,
+    "repair_affected_task": "nomad2018-predict-transparent-conductors",
+    "required_additional_analysis": "Report the original seven-task confirmatory analysis and a stricter leave-Nomad-out six-task sensitivity analysis. A superiority claim requires the direction to agree in both; Nomad is never silently replaced.",
+    "spooky_remains_development_overlap": true
+  },
+  "no_api_replay_diagnosis": {
+    "candidate_id": "anchor",
+    "candidate_preset": "scaled_linear",
+    "failure": "RMSLE predictions must be nonnegative",
+    "failure_stage": "JOINT anchor public OOF evaluation before DataMaster purchase",
+    "plan_sha256": "24d88f5913d129fb81939929f870154bab5e89d3388b7b8a87b6fdde329e16e8",
+    "training_seed": 1026295895
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "v1_1_nomad_scores_already_disclosed_in_amendment_v1_2": true,
+    "v1_2_joint_metric": null,
+    "v1_2_joint_status": "failed",
+    "v1_2_seq_released_initial_metric": 0.06064762501567961,
+    "v1_2_seq_status": "interrupted_before_arm_closure"
+  },
+  "schema_version": 1,
+  "scientific_scope": "Public protocol/compiler/storage repair after one disclosed partial v1.2 block, before any private grading and before any score-eligible v1.3 run",
+  "source_artifacts": {
+    "amendment_v1_2_file_sha256": "d80f4b2a4f1927ebe1202e4419ea6786aa6c42b8f4adff4f03ff63f3b3e8b50e",
+    "interruption_v1_2_file_sha256": "d1b2956697b9cb8868aec41a830cc53d10cdeac37ec85ee91e4be8938b57ebca",
+    "ledger_migration_manifest_sha256": "396e8e30a0ac6f55311abaabd23f1c00a2e78c2ceb9fe2d682a1a396dbd9f513",
+    "ledger_migration_receipt_file_sha256": "3dd7e71acfad422a7378a6e53c54e106628d1ccea22b01a20b80cd3dbc38ac59"
+  },
+  "amendment_sha256": "0641b482ec00436af8f0a3c81a4e58392bb83bcd651b1a579869ac68bec5894a"
+}

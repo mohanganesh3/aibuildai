@@ -1,0 +1,37 @@
+{
+  "archive": {
+    "evidence_root": "0417f74c52cf2caefb7c6a8aaead582ae3a004d6babbade69ea57929d89b735c",
+    "evidence_root_file_sha256": "9f788b3d44f1ccfcb4ee2e692a9712db28fa53a647bd69969f947ae5a12d0b7f",
+    "persistent_path": "/home/mohanganesh/aibuildai/archives/track-a-v18-contract-qualification-failed-20260718T081830Z"
+  },
+  "campaign": {
+    "campaign_id": "jsmb-8-track-a-v1.8-whole-fence-normalization",
+    "score_bearing_block_jobs_launched": 0,
+    "state": "prelaunch_score_blind_contract_qualification_failed"
+  },
+  "evidence": {
+    "attempts": 3,
+    "committed_inr": "0.007172000",
+    "final_content_free_classification": "paid_response_loader_syntax_invalid_invalid_syntax_exact_class_single_line_setup_present",
+    "private_labels_used": false,
+    "provider_response_or_generated_code_persisted": false,
+    "public_metric_read_by_wrapper": false,
+    "receipt_file_sha256": {
+      "attempt1": "d5867eaa438401b36fcd2411e5baec2d8da0c9ba933c603acea6d60df16ad0e6",
+      "diagnostic_attempt2": "41d2597c6e051281d191b19a85f57e4c37c3164d53c199caa7d736c243ae0796",
+      "diagnostic_attempt3": "bba5fbba1236229d4ef71e64022a3376419e0bb8d4b61dc1cc420060dec0ec33"
+    },
+    "task_rows_used": false
+  },
+  "protocol_decision": {
+    "campaign_used_for_confirmatory_claims": false,
+    "failed_calls_retained_and_charged": true,
+    "private_feedback_used": false,
+    "resume_permitted": false,
+    "score_optimization_authorized": false,
+    "successor_requires_fresh_campaign_output_ledger_snapshot_and_smoke": true
+  },
+  "reason": "Whole-fence normalization did not address the provider's actual transport defect. Three independent score-blind responses contained the required single write-tool call but invalid Python; bounded diagnostics established that the exact class and setup signatures were compressed onto one line, which Python forbids for a nested def.",
+  "schema_version": 1,
+  "invalidation_sha256": "45329e8d2e121599c8b7d9ecfba843e23fa0f21f7f27cf4b46b3952c0ec27d91"
+}

@@ -1,0 +1,88 @@
+{
+  "campaign": {
+    "campaign_file_sha256": "6e02c4b585814b5943a5a7eccab33cc643b4919d80d6a5a685b705804d4cec45",
+    "campaign_id": "jsmb-8-track-a-v1.4-sarvam-tool-log-isolation",
+    "campaign_block_file_sha256": "8cc1ead9b300a5099edac954ef329f133dcf6bf6bd53607ce3ce62911a304f68",
+    "execution_order_file_sha256": "1298ce1c1bc9e6a6efe84239a4b3a7f2ac20830653a3a6a8328e360aaffb4cad",
+    "output_root": "/var/tmp/mohanganesh_jsmb/aibuildai/pilot/out/jsmb_track_a_cpu_v8"
+  },
+  "dependency_freeze_gap": {
+    "detected_before_any_arm_closed": true,
+    "frozen_dependency_sha256": "acabd84762fb26ef837de463a4ad1333bdabc07c29782e35a3704087eca48770",
+    "omitted_runtime_files": [
+      "benchmarks/jsmb_v1/__init__.py",
+      "src/unified_scheduler.py",
+      "src/unified_state.py"
+    ],
+    "root_cause": "The v1 dependency manifest selected src/jsmb_*.py and benchmark leaf modules instead of the complete local runtime import closure.",
+    "runtime_unified_scheduler_sha256": "e80ee5b07a4b8c009700e3d0073b45186d13d0004afc2f715f3746d0d52c6998",
+    "scientific_risk": "A later edit to an omitted module could have changed scheduler decisions without changing the dependency commitment.",
+    "silent_drift_observed": false
+  },
+  "dispatcher": {
+    "backend": "systemd-user-transient-unit",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "disconnect_survival_verified": true,
+    "dispatcher_invocation_file_sha256": "b4fb12eb881a431372de035a374b26a5fbeb0a189f63a2f514cbd6b6cd204a84",
+    "dispatcher_invocation_sha256": "1af14977039101976a0640f28c3082e6365587ea6afd865cf3b0c4a6c24747c0",
+    "linger_enabled": true,
+    "memory_limit_bytes": 34359738368,
+    "orphan_processes_after_stop": 0,
+    "physical_gpu": null,
+    "returncode": -15,
+    "state": "operator_stopped_for_reproducibility",
+    "status_file_sha256": "4374d4ddfd28d180884806a9e53196d69f01e6abc1392441c89cc255b6128c01",
+    "stopped_at_utc": "2026-07-16T12:10:14.764Z"
+  },
+  "execution": {
+    "actual_execution_order": [
+      "D",
+      "M",
+      "JOINT",
+      "B0",
+      "SEQ"
+    ],
+    "agent_seed": 1,
+    "arms_closed": [],
+    "private_grades_seen": 0,
+    "public_metrics_observed": [],
+    "state": "interrupted_preflight",
+    "task_id": "nomad2018-predict-transparent-conductors"
+  },
+  "protocol_decision": {
+    "campaign_receipt_fabricated": false,
+    "new_campaign_output_snapshot_and_budget_profile_required": true,
+    "private_feedback_used": false,
+    "rerun_under_same_campaign": false,
+    "score_eligible": false,
+    "v1_4_artifacts_retained": true
+  },
+  "reservation": {
+    "attempts_started_in_ledger_total": 3,
+    "completed_attempts_in_v1_4_run": 1,
+    "completed_charge_in_v1_4_run_inr": "0.096608000",
+    "conservative_v1_4_run_charge_inr": "0.288608000",
+    "ledger_conservative_charge_total_inr": "0.291684000",
+    "ledger_file_sha256": "5a11f2a6325fe9b500171ac441dd8801bf17f1fe07a4a568a1fc1f06d9d2208b",
+    "profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v3",
+    "reserved_attempts_in_v1_4_run": 1,
+    "reserved_charge_in_v1_4_run_inr": "0.192000000",
+    "score_blind_smoke_charge_inr": "0.003076000",
+    "treatment": "Retained and conservatively charged; never refunded, deleted, or reused as the clean v1.5 profile."
+  },
+  "schema_version": 1,
+  "secret_scan": {
+    "kaggle_secret_hits": 0,
+    "sarvam_secret_hits": 0
+  },
+  "receipt_sha256": "cead88d3ed54f2deb9bd21b417d22424394f37f1c4fafcdbac3d7536d63e107e"
+}

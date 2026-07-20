@@ -1,0 +1,170 @@
+{
+  "exclusions": [
+    {
+      "reason": "competition unavailable",
+      "task_id": "detecting-insults-in-social-commentary"
+    },
+    {
+      "reason": "MLE-Bench documents target leakage",
+      "task_id": "random-acts-of-pizza"
+    }
+  ],
+  "frozen_at": "2026-07-13T00:00:00Z",
+  "materialization_rule": "rules_sha256 and public_split_sha256 must be recorded before a task can execute",
+  "schema_version": 1,
+  "selection_rule": {
+    "benchmark": "MLE-Bench Lite",
+    "excludes_documented_target_leakage": true,
+    "maximum_raw_gb": 0.1,
+    "replacement_after_outcome_observation": false,
+    "requires_official_grader": true
+  },
+  "tasks": [
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "maximize",
+      "metric_name": "roc_auc",
+      "modality": "image_classification",
+      "public_split_sha256": "f5540c773ecbbf0521101099cb034d8c7e81655f669a99a6aebf763b26f31ad8",
+      "raw_gb_reference": 0.0254,
+      "rules_sha256": "1b912685fd6bd7a206b57198d2658a81120ae1ed0b068749c9bc7435dfd127ed",
+      "submission_schema": {
+        "columns": [
+          "id",
+          "has_cactus"
+        ],
+        "kind": "csv"
+      },
+      "task_id": "aerial-cactus-identification"
+    },
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "minimize",
+      "metric_name": "rmse",
+      "modality": "image_to_image",
+      "public_split_sha256": "911924407a2faf8a39d6036602fbdd19616a8cd27170fbe1f5ce2980de7b85e8",
+      "raw_gb_reference": 0.06,
+      "rules_sha256": "c333e6e4311a8a82087c4cfe44754a7fb2bf7444853ef985b059c58c88799748",
+      "submission_schema": {
+        "contract": "official sample submission and grader",
+        "kind": "image_archive"
+      },
+      "task_id": "denoising-dirty-documents"
+    },
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "maximize",
+      "metric_name": "mean_columnwise_roc_auc",
+      "modality": "text",
+      "public_split_sha256": "04dfd07b631dab25ccc407139b135f475197515186b93755bb07b5e9f8e12ac8",
+      "raw_gb_reference": 0.0759,
+      "rules_sha256": "079cf3a46e99d152e8278c7d2941e6d77de6eb6ba28cf59a6de3b1194011e128",
+      "submission_schema": {
+        "columns": [
+          "id",
+          "toxic",
+          "severe_toxic",
+          "obscene",
+          "threat",
+          "insult",
+          "identity_hate"
+        ],
+        "kind": "csv"
+      },
+      "task_id": "jigsaw-toxic-comment-classification-challenge"
+    },
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "minimize",
+      "metric_name": "multiclass_log_loss",
+      "modality": "tabular",
+      "public_split_sha256": "73e8353188dc456f7560ec1a98e3393e658f86fcff87c7aa257ef43c7dc7d7fd",
+      "raw_gb_reference": 0.036,
+      "rules_sha256": "bbd26383a9ec41d2517bfc2c29073d0e753a2a1fbf64aff728b5262fdc7558b5",
+      "submission_schema": {
+        "contract": "id plus sample-submission species columns in exact order",
+        "kind": "csv"
+      },
+      "task_id": "leaf-classification"
+    },
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "minimize",
+      "metric_name": "mean_columnwise_rmsle",
+      "modality": "tabular",
+      "public_split_sha256": "5fb5d1092c0f174cb14a3da6075d43dec9e1f677245c7c35a817a0fe1517a434",
+      "raw_gb_reference": 0.00624,
+      "rules_sha256": "7f85803fd09ffae2f2e23c072780859e9f68b48ac2854a3ddd6476a7fa7a1812",
+      "submission_schema": {
+        "columns": [
+          "id",
+          "formation_energy_ev_natom",
+          "bandgap_energy_ev"
+        ],
+        "kind": "csv"
+      },
+      "task_id": "nomad2018-predict-transparent-conductors"
+    },
+    {
+      "confirmatory": false,
+      "development_overlap": true,
+      "metric_direction": "minimize",
+      "metric_name": "multiclass_log_loss",
+      "modality": "text",
+      "public_split_sha256": "7edc8feae7e58fc6ab6700fe3a235bd950692251b114d03c475f638df7be5f70",
+      "raw_gb_reference": 0.0019,
+      "rules_sha256": "13908e7451b617db8457c6a1ca453d063bb4b7f46a926a033ba0672883d167da",
+      "submission_schema": {
+        "columns": [
+          "id",
+          "EAP",
+          "HPL",
+          "MWS"
+        ],
+        "kind": "csv"
+      },
+      "task_id": "spooky-author-identification"
+    },
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "maximize",
+      "metric_name": "token_accuracy",
+      "modality": "seq2seq",
+      "public_split_sha256": "bca910022df8f42dd0fdcbdbaaf2a06f8db95d4984a5b69940c687f268775a15",
+      "raw_gb_reference": 0.01,
+      "rules_sha256": "59caa2e7c87b87a38bd20768129487564d68b73a395d0e3494a5a47c0fb9401a",
+      "submission_schema": {
+        "columns": [
+          "id",
+          "after"
+        ],
+        "kind": "csv"
+      },
+      "task_id": "text-normalization-challenge-english-language"
+    },
+    {
+      "confirmatory": true,
+      "development_overlap": false,
+      "metric_direction": "maximize",
+      "metric_name": "token_accuracy",
+      "modality": "seq2seq",
+      "public_split_sha256": "05b68b9eabe5269eaa6e5b5979ee48d01457ccac4e503f0b5ce3dca3beb7549d",
+      "raw_gb_reference": 0.017,
+      "rules_sha256": "b8a352aee3937478ebca7f0d1a45ecf67ea02c4316f3ab6c9ecc471bf23e2278",
+      "submission_schema": {
+        "columns": [
+          "id",
+          "after"
+        ],
+        "kind": "csv"
+      },
+      "task_id": "text-normalization-challenge-russian-language"
+    }
+  ]
+}

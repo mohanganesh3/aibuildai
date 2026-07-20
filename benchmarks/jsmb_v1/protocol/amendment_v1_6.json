@@ -1,0 +1,106 @@
+{
+  "amendment_id": "jsmb-track-a-v1.6-sarvam-control-transport",
+  "changes": [
+    {
+      "boundary": "Bounded loader-code transport",
+      "change": "Expose the released loader-write tool with code as its only model-owned argument, set an 8,000-character JSON-schema and local semantic maximum plus a 32,000-byte UTF-8 transport-safety ceiling, and instruct the model to emit concise complete code while retaining the frozen 4,000-token completion ceiling and one-call-per-node rule.",
+      "trigger": "Six of twelve HTTP-200 responses consumed exactly 4,000 completion tokens and emitted no parseable tool call. Because the v2 response record omitted finish_reason and response content, this is a supported transport repair target, not proof that any one response was truncated or exceeded a particular code-length bound."
+    },
+    {
+      "boundary": "Authoritative control binding",
+      "change": "Validate exactly one allowed code-only model-generated loader, then construct node_id, workspace, and override=true inside the router before crossing the released MCP write boundary.",
+      "trigger": "Four responses contained incorrect model-generated node/workspace bindings even though those values are deterministic router-owned controls, not research decisions."
+    },
+    {
+      "boundary": "Defense-in-depth reasoning lock",
+      "change": "Set reasoning_effort to null explicitly in the router request transform in addition to the existing immutable budget-gateway enforcement.",
+      "trigger": "Audit of the v1.5 dependency root proved the gateway already forced reasoning_effort=null; this duplicate assertion makes the adapter contract independently inspectable and is not represented as a causal repair."
+    },
+    {
+      "boundary": "Content-free transport diagnostics",
+      "change": "Retain only allowlisted finish-reason class, choice/tool counts, content/reasoning presence booleans, bounded usage counts, hashes, and errors; continue to prohibit prompts, code, response bodies, and credentials in evidence.",
+      "trigger": "The v2 adapter did not retain finish_reason, so exact-cap truncation could only be inferred from the immutable budget ledger."
+    },
+    {
+      "boundary": "Failure preservation and successor campaign",
+      "change": "Retain v1.5 as an engineering failure, disclose every observed public metric, prohibit resume, freeze its A-open planner artifacts and randomized arm order for the successor, and allow no algorithm, data, hyperparameter, metric, seed, or private-grade change.",
+      "trigger": "D and SEQ failed and JOINT used only original data because ten of twelve paid responses were invalid at the control transport boundary."
+    },
+    {
+      "boundary": "Planner-artifact launch binding",
+      "change": "Permit reuse only for the repaired Nomad seed-1 block, require the migration receipt to root the unchanged outcome-blind manager and designer records in the exact retained v1.5 campaign, block, failed receipt, evidence root, v4 budget, and copied-file commitments, and bind that receipt plus its exact file hash into the successor block invocation and terminal receipt before any gateway starts.",
+      "trigger": "The successor must not silently regenerate paid A-open proposals or substitute a different cache while claiming the v1.5 candidate set remained frozen."
+    },
+    {
+      "boundary": "Score-blind live compatibility gate",
+      "change": "Before the successor block, run exactly one task-row-free and metric-free live provider shape check through the v3 adapter using only the dedicated one-attempt smoke profile; bind the passed receipt and exact file hash into the successor invocation without exposing generated code or provider content.",
+      "trigger": "Mock tests cannot prove that the live provider accepts the final code-only tool schema, while spending a call from the active v5 campaign profile would weaken the frozen sixteen-call DataMaster allowance."
+    },
+    {
+      "boundary": "Failure-reserve accounting",
+      "change": "Retain the v1 through v4 Nomad seed-1 DataMaster ledgers, add a fresh 16-attempt/INR-4 active v5 profile, and add a distinct one-attempt/INR-1 score-blind control-shape smoke profile that cannot consume v5. Raise the DataMaster group cap from INR 492 to INR 497 and reduce unallocated contingency from INR 48 to INR 43. The global INR 900 cap is unchanged.",
+      "trigger": "The completed v1.5 failed campaign irreversibly used twelve v4 attempts and INR 1.798808."
+    }
+  ],
+  "decision": {
+    "algorithm_or_hyperparameter_changed": false,
+    "arm_order_changed": false,
+    "candidate_set_changed": false,
+    "global_budget_cap_changed": false,
+    "model_generated_loader_code_remains_research_decision": true,
+    "outcome_driven_score_optimization": false,
+    "planner_cache_migration_bound_by_receipt": true,
+    "private_feedback_used": false,
+    "proposal_transport_schema_changed": true,
+    "public_metrics_disclosed": true,
+    "released_datamaster_search_logic_changed": false,
+    "rerun_requires_new_campaign_id_output_root_snapshot_and_profile": true,
+    "same_locked_task_agent_seed_metric_training_seed_and_planner_artifacts": true,
+    "score_blind_smoke_required_before_successor_launch": true,
+    "task_replacement": false,
+    "transport_control_only": true,
+    "v1_5_in_v1_6_confirmatory_denominator": false,
+    "v1_5_retained_as_engineering_failure": true
+  },
+  "failure_reserve": {
+    "active_retry_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v5",
+    "active_retry_profile_max_attempts": 16,
+    "active_retry_profile_max_inr": "4",
+    "budget_config_sha256": "95c9984fd2de8175460066f612d61a669e444c74837acac0b32ce115bec75af6",
+    "control_shape_smoke_profile_id": "jsmb-datamaster-control-shape-smoke-v1",
+    "control_shape_smoke_profile_max_attempts": 1,
+    "control_shape_smoke_profile_max_inr": "1",
+    "datamaster_group_inr_after": "497",
+    "failed_v4_attempts_retained": 12,
+    "failed_v4_charge_inr_retained": "1.798808000",
+    "failed_v4_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v4",
+    "global_max_inr": "900",
+    "unallocated_contingency_inr_after": "43"
+  },
+  "frozen_at_utc": "2026-07-16T13:47:04Z",
+  "frozen_protocol_identities": {
+    "arm_order_salt": "jsmb-track-a-v3-public-transport-fix",
+    "campaign_id": "jsmb-8-track-a-v1.6-sarvam-control-transport",
+    "datamaster_control_adapter_id": "datamaster_compatible_deterministic_control_adapter_v3",
+    "paid_request_transform_id": "jsmb_sarvam_code_only_loader_write_v2",
+    "track_a_version": "jsmb-track-a-v8-sarvam-control-transport"
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "metric_direction": "minimize",
+    "v1_5_arm_metrics": {
+      "B0": 0.060526,
+      "D": null,
+      "JOINT": 0.06241350969061924,
+      "M": 0.06241350969061924,
+      "SEQ": null
+    }
+  },
+  "schema_version": 1,
+  "scientific_scope": "Disclosed control-transport repair after a failed, pre-private-grade campaign; the successor cannot change score-bearing choices and must retain v1.5 as failure evidence.",
+  "source_artifacts": {
+    "amendment_v1_5_file_sha256": "180b209536935fb66697edd3f29ff258aba81180ca58b34c97f2992cbd095ff9",
+    "interruption_v1_5_file_sha256": "1dc2911bd460f4ed28f9c5d1a4ebeef632434606519c9f5a66b3450568fd6950"
+  },
+  "amendment_sha256": "2af0fb8155287cc5b98928423f28eab1740886dd5e7a0ba0770f31572f461a0b"
+}

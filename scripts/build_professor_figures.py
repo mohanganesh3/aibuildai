@@ -255,6 +255,150 @@ def transfer_reliability(root: Path, output: Path) -> None:
     save(figure, output / "transfer_reliability.png")
 
 
+def youtube_matrix(root: Path, output: Path) -> None:
+    figure, ax = plt.subplots(figsize=(12.4, 5.8))
+    score_matrix(
+        root / "out/youtube_external_validation_results.csv",
+        "youtube",
+        ax,
+        "Prospective YouTube validation · leave-one-video-out log loss",
+        ["anchor", "aibuildai_controlled", "cnb", "lgbm_svd"],
+        [
+            "D0_baseline",
+            "D1_clean",
+            "D2_lenfilter",
+            "D3_rebalance",
+            "D4_external_025",
+            "D5_external_075",
+        ],
+    )
+    figure.text(
+        0.07,
+        0.91,
+        "The external effect is interaction-specific: D5 is best for the controlled row and LightGBM, but harms ComplementNB.",
+        fontsize=10.5,
+        color=MUTED,
+    )
+    figure.tight_layout(rect=[0.04, 0.03, 0.98, 0.87])
+    save(figure, output / "youtube_matrix.png")
+
+
+def youtube_external_effect(root: Path, output: Path) -> None:
+    analysis = load_json(root / "out/youtube_external_validation_analysis.json")
+    effect = analysis["primary_external_effect"]
+    groups = list(effect["per_group"])
+    display = {
+        "eminem": "Eminem",
+        "katyperry": "Katy Perry",
+        "lmfao": "LMFAO",
+        "psy": "Psy",
+        "shakira": "Shakira",
+    }
+    labels = [display.get(value, value.title()) for value in groups] + ["Pooled"]
+    values = [effect["per_group"][value]["logloss_delta"] for value in groups] + [
+        effect["logloss_delta"]
+    ]
+    colors = [TEAL] * len(groups) + [BLUE]
+    figure, ax = plt.subplots(figsize=(10.8, 5.5))
+    y = np.arange(len(labels))[::-1]
+    ax.axvline(0, color=INK, linewidth=1.2)
+    ax.scatter(values, y, s=[70] * len(groups) + [105], color=colors, zorder=3)
+    pooled = values[-1]
+    interval = effect["bootstrap"]["logloss_delta_ci95"]
+    ax.errorbar(
+        pooled,
+        y[-1],
+        xerr=[[pooled - interval[0]], [interval[1] - pooled]],
+        fmt="none",
+        ecolor=BLUE,
+        capsize=6,
+        linewidth=2.4,
+        zorder=2,
+    )
+    for yi, value in zip(y, values):
+        ax.text(value - 0.00045, yi + 0.18, f"{value:+.4f}", ha="right", fontsize=9.5, color=INK)
+    ax.set_yticks(y, labels)
+    ax.set_xlabel("D5 external-data change in log loss (negative is better)", color=MUTED)
+    ax.set_title(
+        "External data improved every held-out video domain",
+        fontsize=19,
+        fontweight="bold",
+        color=NAVY,
+        loc="left",
+        pad=18,
+    )
+    ax.text(
+        0,
+        1.03,
+        "Pooled paired hierarchical 95% interval: [−0.0243, −0.0080]",
+        transform=ax.transAxes,
+        fontsize=10.5,
+        color=MUTED,
+    )
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    save(figure, output / "youtube_external_effect.png")
+
+
+def youtube_systems(root: Path, output: Path) -> None:
+    analysis = load_json(root / "out/youtube_external_validation_analysis.json")
+    systems = analysis["systems"]
+    order = ["C0", "A", "D", "ADD", "SEQ", "U2", "X"]
+    colors = {
+        "C0": MUTED,
+        "A": BLUE,
+        "D": TEAL,
+        "ADD": ORANGE,
+        "SEQ": NAVY,
+        "U2": RED,
+        "X": INK,
+    }
+    figure, ax = plt.subplots(figsize=(10.8, 5.8))
+    for name in order:
+        item = systems[name]
+        x = item["process_cost_s"]
+        y = item["selection_regret_vs_X"]
+        size = 45 + 12 * item["cells_evaluated"]
+        ax.scatter(x, y, s=size, color=colors[name], edgecolor="white", linewidth=1.2, zorder=3)
+        offset_y = 7 if name not in {"SEQ", "U2", "X"} else (9 if name == "U2" else -15)
+        ax.annotate(
+            f"{name} · {item['cells_evaluated']} cells",
+            (x, y),
+            xytext=(7, offset_y),
+            textcoords="offset points",
+            fontsize=9.5,
+            color=colors[name],
+            fontweight="bold",
+        )
+    ax.axhline(0.002, color=ORANGE, linestyle="--", linewidth=1.2, label="Frozen regret target")
+    ax.set_xscale("log")
+    ax.set_xlabel("Measured process CPU cost (s, log scale)", color=MUTED)
+    ax.set_ylabel("Selection regret vs exhaustive X", color=MUTED)
+    ax.set_title(
+        "U2 passed its absolute gate; SEQ was the stronger baseline",
+        fontsize=19,
+        fontweight="bold",
+        color=NAVY,
+        loc="left",
+        pad=18,
+    )
+    ax.text(
+        0,
+        1.03,
+        "Both found the oracle cell; SEQ used 9 cells / 86.0s versus U2's 13 cells / 103.7s.",
+        transform=ax.transAxes,
+        fontsize=10.5,
+        color=MUTED,
+    )
+    ax.grid(color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    save(figure, output / "youtube_systems.png")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
@@ -267,6 +411,9 @@ def main() -> None:
     policy_cost(root, output)
     paired_effects(root, output)
     transfer_reliability(root, output)
+    youtube_matrix(root, output)
+    youtube_external_effect(root, output)
+    youtube_systems(root, output)
     for path in sorted(output.glob("*.png")):
         print(path)
 

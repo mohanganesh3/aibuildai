@@ -1,0 +1,46 @@
+{
+  "archive": {
+    "evidence_root": "626f7d572ac0e01cefd208150b5d5ec4ef0374be9c245e5e0457172c1b8ad8bd",
+    "evidence_root_file_sha256": "ae208eead2d04f27dd5f39894756bebfa80ce06eeb9c28549bd2a928a9ce4ca1",
+    "persistent_path": "/home/mohanganesh/aibuildai/archives/track-a-v17-contract-qualification-failed-20260718T080641Z"
+  },
+  "campaign": {
+    "campaign_id": "jsmb-8-track-a-v1.7-clean-runtime-qualification",
+    "score_bearing_block_jobs_launched": 0,
+    "state": "prelaunch_score_blind_contract_qualification_failed"
+  },
+  "diagnostic_evidence": {
+    "attempts": 1,
+    "committed_inr": "0.002464000",
+    "failure_class": "ProtocolRouterError",
+    "finish_reason": "tool_calls",
+    "private_labels_used": false,
+    "protocol_error": "paid_response_loader_syntax_invalid",
+    "provider_response_or_generated_code_persisted": false,
+    "public_metric_read_by_wrapper": false,
+    "receipt_file_sha256": "37a8cf09d8bb9c31cd9a56ddbd6712cff7339c7a5d10b1f83f922efd01b53f15",
+    "task_rows_used": false,
+    "tool_call_count": 1
+  },
+  "failed_quorum_evidence": {
+    "attempts": 1,
+    "committed_inr": "0.002244000",
+    "failure_class": "ProtocolRouterError",
+    "private_labels_used": false,
+    "provider_response_or_generated_code_persisted": false,
+    "public_metric_read_by_wrapper": false,
+    "receipt_file_sha256": "cda78b163cb06a315c5dcfbd58307a12959934859ba615dbc1097f4a3af572eb",
+    "task_rows_used": false
+  },
+  "protocol_decision": {
+    "campaign_used_for_confirmatory_claims": false,
+    "failed_calls_retained_and_charged": true,
+    "private_feedback_used": false,
+    "resume_permitted": false,
+    "score_optimization_authorized": false,
+    "successor_requires_fresh_campaign_output_ledger_snapshot_and_smoke": true
+  },
+  "reason": "The mandatory four-call, score-blind provider-contract quorum failed before any score-bearing block launched. A second content-free diagnostic reproduced the post-forward failure and identified a syntactically invalid Python transport envelope despite an otherwise correct single released DataMaster write-tool call.",
+  "schema_version": 1,
+  "invalidation_sha256": "bf0d9e7a106d047108bca56c652c5e9e7b4ff0310e90a24901cea5924e434f04"
+}

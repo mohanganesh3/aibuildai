@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "primary": {
+    "normalized_gain": "direction * (system_score - B0_score) / abs(gold_threshold - median_threshold)",
+    "task_unit": "mean of three paired agent-seed deltas",
+    "confirmatory_tasks": 7,
+    "co_primary_comparisons": ["JOINT-M", "JOINT-SEQ"],
+    "test": "exact paired sign-flip",
+    "multiplicity": "Holm correction",
+    "alpha": 0.05
+  },
+  "secondary": [
+    "raw_private_score",
+    "medal",
+    "gold",
+    "valid_submission_rate",
+    "public_private_rank_correlation",
+    "process_cpu_seconds",
+    "gpu_seconds",
+    "wall_seconds",
+    "peak_rss_mb",
+    "sarvam_tokens",
+    "sarvam_inr",
+    "source_provenance"
+  ],
+  "track_b": {
+    "metrics": ["normalized_regret", "regret_cell_area", "epsilon_best_probability", "exact_best_probability", "win_tie_loss_vs_SEQ"],
+    "epsilon": 0.1,
+    "random_replays": 10000,
+    "random_replay_matching": "one count-matched binding for each task x training-seed x live-policy trajectory (72 bindings); identical purchase counts may reuse one deterministic calculation",
+    "efficiency_axis": "purchased cells under the frozen 16-purchase budget on the 40-cell lattice",
+    "cost_quote_boundary": "all low-fidelity physical cells carry one outcome-blind fixed unit; cost normalization in U3 and GP-EI is therefore degenerate and no regret-compute claim is made",
+    "oracle_visibility": "X exhaustive outcomes are unavailable to policies and hidden until Track A closes"
+  },
+  "descriptive_uncertainty": "hierarchical task-to-seed bootstrap; not substituted for confirmatory sign-flip tests",
+  "failure_policy": {
+    "terminal_attempt_denominator": "all 120 preregistered Track-A attempts remain present with status and full measured cost",
+    "score_imputation": "none",
+    "paired_performance": "use every available valid paired seed; require at least one valid pair in each of seven confirmatory tasks or the comparison is not evaluable and its gate fails",
+    "paired_efficiency": "use every paired attempt with a positive SEQ cost denominator; require at least one pair in each confirmatory task or the comparison is not evaluable",
+    "validity_reporting": "all failures, censored attempts, and official-grader-invalid submissions remain in validity-rate denominators"
+  }
+}

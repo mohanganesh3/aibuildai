@@ -1,0 +1,86 @@
+{
+  "files": [
+    {
+      "bytes": 4227,
+      "path": "description.md",
+      "role": "rules",
+      "sha256": "7eb0b4ccac0ded8aeefe02d148f1fdb9ad6fea2eff0552217fcaf07b5f0b5d65"
+    },
+    {
+      "bytes": 6279782,
+      "path": "sample_submission.csv",
+      "role": "sample_submission",
+      "sha256": "81dc6e1f9eeb89ebb9e651a9ea6a3c971980ae9d12e29c687adcadfe610813b5"
+    },
+    {
+      "bytes": 59981181,
+      "path": "test.csv",
+      "role": "test",
+      "sha256": "c31ef2c52864c3305e3dd82b7ac643b90b5d2f4c39a041480c3835379e93101d"
+    },
+    {
+      "bytes": 68427961,
+      "path": "train.csv",
+      "role": "train",
+      "sha256": "36e730b9b0852edced41616b0fb53962939d678ac54f170f6d5b1a6a35af1bfd"
+    }
+  ],
+  "manifest_sha256": "a7f0286ecad48efbe486af2f4db7888c09dc85552816a70a61e07ddca52d9ee6",
+  "metric_direction": "maximize",
+  "metric_name": "mean_columnwise_roc_auc",
+  "modality": "text",
+  "public_root": "jigsaw-toxic-comment-classification-challenge/prepared/public",
+  "public_tree_sha256": "04dfd07b631dab25ccc407139b135f475197515186b93755bb07b5e9f8e12ac8",
+  "rules_files": [
+    "description.md"
+  ],
+  "rules_sha256": "079cf3a46e99d152e8278c7d2941e6d77de6eb6ba28cf59a6de3b1194011e128",
+  "sample": {
+    "archive_member": null,
+    "columns": [
+      "id",
+      "toxic",
+      "severe_toxic",
+      "obscene",
+      "threat",
+      "insult",
+      "identity_hate"
+    ],
+    "csv_sha256": "81dc6e1f9eeb89ebb9e651a9ea6a3c971980ae9d12e29c687adcadfe610813b5",
+    "id_column": "id",
+    "id_order_sha256": "a67ded52eba3e2d89829a1e7522d21c42ddfdb2b373e8bb436adc7ebe8f5dcad",
+    "id_set_sha256": "a67ded52eba3e2d89829a1e7522d21c42ddfdb2b373e8bb436adc7ebe8f5dcad",
+    "row_count": 153164,
+    "source_path": "sample_submission.csv",
+    "target_columns": [
+      "toxic",
+      "severe_toxic",
+      "obscene",
+      "threat",
+      "insult",
+      "identity_hate"
+    ]
+  },
+  "schema_version": 1,
+  "submission_family": "multilabel",
+  "task_frame_sha256": "55f5028d2e9951b48bb7bd50049afb288908a762817a84088d4c09a8d237aa71",
+  "task_id": "jigsaw-toxic-comment-classification-challenge",
+  "task_spec_sha256": "0bf8743049799780b1a2fd30c6589972bac384dbb2143e135f2d65d72e960416",
+  "test_csv_headers": [
+    {
+      "columns": [
+        "id",
+        "comment_text"
+      ],
+      "columns_sha256": "4cc39296102d25ca3300ffb8f21d2e3bb72d811282e6116cfba549a4a0c14cf7",
+      "member": null,
+      "path": "test.csv"
+    }
+  ],
+  "test_inventory": [
+    "test.csv"
+  ],
+  "train_inventory": [
+    "train.csv"
+  ]
+}

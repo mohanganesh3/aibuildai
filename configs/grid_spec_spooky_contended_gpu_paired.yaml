@@ -1,0 +1,36 @@
+# Three-seed paired engineering replication on shared K80s.  Performance can
+# diagnose data-state effects; contended timing is never final efficiency data.
+task: spooky_contended_gpu_paired
+scientific_role: contended_engineering_paired_replication_not_jsmb_track_a
+professor_evidence_eligible: false
+contention_expected: true
+data_dir: data/spooky
+metric: logloss
+n_folds: 5
+seeds: [0, 1, 2]
+fold_seed: 42
+fold_grouping: normalized_text
+data_seed: 20260710
+data_seed_namespace: spooky
+text_column: text
+label_column: author
+id_column: id
+class_order: [EAP, HPL, MWS]
+torch_device: cuda
+val_hash_file: out/spooky_contended_gpu_paired_val.sha256
+baseline_column: D0_baseline
+anchor_row: mlp_svd
+bootstrap_resamples: 2000
+
+rows:
+  mlp_svd:
+    kind: mlp_svd
+    params: {svd_dim: 256, hidden: 256, epochs: 25, lr: 0.001, batch: 256}
+
+columns:
+  D0_baseline: {op: none}
+  D1_clean: {op: clean_dedup}
+  D2_lenfilter: {op: length_filter, min_chars: 25, max_chars: 700}
+  D3_concat: {op: within_author_concat, pairs_frac: 0.5}
+
+external_data_confirmed_legal: false

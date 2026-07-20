@@ -1,0 +1,83 @@
+{
+  "campaign": {
+    "campaign_content_sha256": "e259e8cba4e573d3acb5045b8d26af9442260879fa9ab232483855eab072c48a",
+    "campaign_file_sha256": "c39f32e5b87cc712754c86d000dd1b6b1a58bdd211b5d541bb2511fc2b50ff62",
+    "campaign_id": "jsmb-8-track-a-v1.2-runtime-snapshot-binding",
+    "campaign_block_file_sha256": "9490317d826822f4d07da987ad675042028d15a96e073722ed21e73ff172711c",
+    "output_root": "/var/tmp/mohanganesh_jsmb/aibuildai/pilot/out/jsmb_track_a_cpu_v5"
+  },
+  "closed_arms": [
+    {
+      "arm": "JOINT",
+      "artifact_sha256": "d1e998263aa66b50b6d2448b2a171036d9eb32e497392cfc8c9c531ba57c505c",
+      "closure_file_sha256": "a994b1d749261078160427e10faf8415efbd9902e17e22c08ca6803c81c217ad",
+      "failure_class": "PhysicalExecutionError",
+      "failure_diagnosis": "The frozen scaled_linear anchor emitted negative OOF predictions for an RMSLE-family metric before any JOINT DataMaster purchase.",
+      "metric_value": null,
+      "status": "failed"
+    }
+  ],
+  "dispatcher": {
+    "backend": "systemd-user-transient-unit",
+    "dispatcher_invocation_file_sha256": "7280c86bf1c462df52da0804997a0676563ba945fd7cdc401309b23fefa4fbc0",
+    "dispatcher_invocation_sha256": "5f67fb29f2fddd45a347649155448c694ab2fc0f2245ce2cc61e53235367f94e",
+    "dispatcher_stale_file_sha256": "0384f4e4a3da7d28fc075f38cbc71520f409549a4a60209476ca2c278bfe5303",
+    "systemd_exec_main_status": 1,
+    "systemd_failure": "ENOSPC while fsyncing dispatcher heartbeat; terminal exit receipt could not be persisted on the same full volume.",
+    "systemd_unit": "jsmb-5f67fb29f2fddd45a347-a0001.service"
+  },
+  "execution": {
+    "actual_execution_order": [
+      "JOINT",
+      "SEQ",
+      "D",
+      "B0",
+      "M"
+    ],
+    "agent_seed": 1,
+    "environment_sha256": "182477c3a1e0ea47cd031a3861eca5aab6aa356bdcebc8776e33c249c25cb9e9",
+    "dependencies_sha256": "f43bd7118178a62079fdb5a79285b40c42be47e534e2d7962d7778adacf7de51",
+    "partial_arms": [
+      "SEQ"
+    ],
+    "public_intermediate_metric_observed": {
+      "arm": "SEQ",
+      "metric_name": "mean_columnwise_rmsle",
+      "metric_value": 0.06064762501567961,
+      "released_datamaster_stage": "initial",
+      "score_eligible": false
+    },
+    "state": "interrupted_infrastructure",
+    "task_id": "nomad2018-predict-transparent-conductors",
+    "unstarted_arms": [
+      "D",
+      "B0",
+      "M"
+    ]
+  },
+  "partial_block_inventory": {
+    "entry_count": 80,
+    "file_count": 73,
+    "inventory_schema": "sorted-relative-path-file-sha256-size-or-symlink-target-v1",
+    "inventory_sha256": "7f7734869e03e3a9d4e45a4d091cb0c7420eb4a31b3f7e85e24431dcf96ff77c",
+    "symlink_count": 7,
+    "total_regular_bytes": 750592
+  },
+  "protocol_decision": {
+    "campaign_receipt_fabricated": false,
+    "partial_datamaster_tree_resumed": false,
+    "private_feedback_used": false,
+    "private_grades_seen": 0,
+    "score_eligible": false,
+    "v1_2_artifacts_retained": true
+  },
+  "reservation": {
+    "attempts_started": 1,
+    "ledger_file_sha256": "4e012ffece7565d27c17f22888afc953e7ef770e968925b54589ff476de5e35f",
+    "reserved_inr": "0.192000000",
+    "status": "reserved",
+    "treatment": "Retained and conservatively charged; never refunded or deleted."
+  },
+  "schema_version": 1,
+  "receipt_sha256": "b98f2d53bd4e92ae13542259a590f528711475d7839763eef43deeca182cb509"
+}

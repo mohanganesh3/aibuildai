@@ -1,0 +1,100 @@
+{
+  "campaign": {
+    "campaign_file_sha256": "aef4cecaa05dd4940b08f2c4dc503945fde8a0c11b8295e0bac29e85363750a1",
+    "campaign_id": "jsmb-8-track-a-v1.3-order-domain-storage-fix",
+    "campaign_block_file_sha256": "6c5e28b2f6507fd9b51fc7f6e1f877d46ba0159587367c9fee762b856e23711b",
+    "execution_order_file_sha256": "1298ce1c1bc9e6a6efe84239a4b3a7f2ac20830653a3a6a8328e360aaffb4cad",
+    "output_root": "/var/tmp/mohanganesh_jsmb/aibuildai/pilot/out/jsmb_track_a_cpu_v7"
+  },
+  "closed_arms": [
+    {
+      "arm": "D",
+      "closure_file_sha256": "d37b50d954750981275404ae571e6e73757dbb07bcbbf24e5cc346318a9f2557",
+      "failure_class": "GatewayLeaseError",
+      "metric_value": null,
+      "status": "failed"
+    },
+    {
+      "arm": "M",
+      "closure_file_sha256": "3d0b093a9fe24dae80ad50b8e354bdf9295babe12cdc89be32a2b06eed3fae29",
+      "metric_name": "mean_columnwise_rmsle",
+      "metric_value": 0.06241350969061924,
+      "status": "complete"
+    }
+  ],
+  "datamaster_control_failure": {
+    "D_released_result_file_sha256": "56da69ae709dfab3232edd9e8f9b77a6628ce8f0fffbc98096e793fe73497fdb",
+    "D_router_errors": {
+      "paid_response_unsafe_tool": 4
+    },
+    "JOINT_released_result_file_sha256": "409e9937c5e616cbee3d2cefdd0ca653ca16c4d69bc8e64f62a58f554df51e6a",
+    "JOINT_router_errors": {
+      "paid_response_mixed_content_and_tool": 2,
+      "paid_response_unsafe_tool": 2
+    },
+    "finished_nodes_per_tree": 1,
+    "provider_http_successes": 8,
+    "released_red_black_nodes_score_eligible": false,
+    "root_cause": "The v1 adapter forwarded the released multi-tool prompt but accepted only an immediate loader-write call. Sarvam legally selected other exposed tools or returned text beside a tool call, so the fail-closed adapter rejected every paid red/black proposal.",
+    "upstream_outage": false
+  },
+  "dispatcher": {
+    "backend": "systemd-user-transient-unit",
+    "disconnect_survival_verified": true,
+    "dispatcher_invocation_file_sha256": "b14ae70054b43b7f813e4a6a9cb9d23a721b535bca3d229fc6125ed297618b53",
+    "dispatcher_invocation_sha256": "b143cc2f78b6c1d3ca7f6c06e0f83a2d3c1a732610691bb5fae34f401bfe81f7",
+    "exit_file_sha256": "f4124b0b05f79e016b4d237f4852b4c7a9b1ed1acbda08955cb7c5c37388c69d",
+    "failure_class": "child_nonzero_exit",
+    "failure_preserved": true,
+    "linger_enabled": true,
+    "returncode": 1,
+    "status_file_sha256": "e6af074363223fadd1545b7790adfecbfde5400ab77bbec6f0c408e100495723"
+  },
+  "execution": {
+    "actual_execution_order": [
+      "D",
+      "M",
+      "JOINT",
+      "B0",
+      "SEQ"
+    ],
+    "agent_seed": 1,
+    "dependencies_sha256": "4aacf62b6f1f5a25e6ff76042a986714728ac261349ed780792815274a338b26",
+    "environment_sha256": "182477c3a1e0ea47cd031a3861eca5aab6aa356bdcebc8776e33c249c25cb9e9",
+    "partial_arms": [
+      "JOINT"
+    ],
+    "state": "failed_protocol_integration",
+    "task_id": "nomad2018-predict-transparent-conductors",
+    "unstarted_arms": [
+      "B0",
+      "SEQ"
+    ]
+  },
+  "isolation_failure": {
+    "detected_by": "ArmIsolationError",
+    "foreign_arm": "D",
+    "foreign_file": "arms/D/production/data/datamaster/run/logs/nomad2018-predict-transparent-conductors.log",
+    "root_cause": "The released in-process runner attached a root FileHandler and did not remove it. JOINT log records later appended to D's closed log.",
+    "silent_cross_arm_mutation_prevented": true
+  },
+  "protocol_decision": {
+    "campaign_receipt_fabricated": false,
+    "private_feedback_used": false,
+    "private_grades_seen": 0,
+    "rerun_under_same_campaign": false,
+    "score_eligible": false,
+    "v1_3_artifacts_retained": true,
+    "versioned_public_protocol_repair_required": true
+  },
+  "reservation": {
+    "attempts_started": 8,
+    "charged_inr": "1.536000000",
+    "ledger_file_sha256": "8c86eca3327bb1f4197f8eb931371e6074b1a66d36ba27ce6204c922e07f48f8",
+    "profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v2",
+    "status": "success_invalid_usage",
+    "treatment": "Retained and conservatively charged; never refunded, deleted, or reused for the v1.4 capacity frame."
+  },
+  "schema_version": 1,
+  "receipt_sha256": "ee912e82b07a6b6f6f52638a0af53ab398bda4f00f88a956020818db14616190"
+}

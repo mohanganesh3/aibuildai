@@ -1,0 +1,275 @@
+{
+  "agent_seed": 0,
+  "algorithm_integrity": {
+    "algorithm_invocation_path_recorded_by_source_result": false,
+    "algorithm_preserved": true,
+    "algorithm_sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c",
+    "all_template_hashes_equal_algorithm": true,
+    "hash_equivalent_algorithm_source_path": "out/jsmb_smoke/spooky/algorithm.py",
+    "template_count": 5,
+    "template_files": [
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/workspaces/spooky-author-identification/code_2e7be28a14814913aca79df5d689e796_template.py",
+        "sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/workspaces/spooky-author-identification/code_73c10e3f05a44abd88d71e49495f6719_template.py",
+        "sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/workspaces/spooky-author-identification/code_808cb73632554d76912384a348ec71a8_template.py",
+        "sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/workspaces/spooky-author-identification/code_96b1544b39cf4b91b2004b253aac6f71_template.py",
+        "sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/workspaces/spooky-author-identification/code_d799364471e344679f0a6fb724eee468_template.py",
+        "sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c"
+      }
+    ]
+  },
+  "benchmark_result": false,
+  "bounded_tree": {
+    "bookkeeping_root_snapshot_count": 1,
+    "completed_node_cap": 5,
+    "completed_node_count": 5,
+    "depth_gate_passed": true,
+    "memory_manifest_note": "All five released memory_tree manifest.md files are zero bytes; they were not copied or treated as provenance evidence.",
+    "minimum_completed_node_count": 5,
+    "node_executions_all_zero_exit_successful_non_bug_with_submission": true,
+    "released_memory_file_count": 25,
+    "released_memory_manifest_count": 5,
+    "snapshot_file_count": 6,
+    "snapshot_files": [
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/2e7be28a14814913aca79df5d689e796.json",
+        "sha256": "062b4d62c3814f3e770c38fc25b54e00392472cc68e821e64168f560efa43508"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/73c10e3f05a44abd88d71e49495f6719.json",
+        "sha256": "d3eb8d6ec89c748662e8dd75aa6da564777b92569ae201a16c6c53133b8e2b58"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/808cb73632554d76912384a348ec71a8.json",
+        "sha256": "77e5d3986368fc05088072563d3462c90096203b102900cd9b5020527b4759b1"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/96b1544b39cf4b91b2004b253aac6f71.json",
+        "sha256": "d1fa61dd0160d7c5552924bc33a75a9c10e040372fe1d32256f9f2755e5ec09e"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/d68fe9918cfe4df8bf29620cb5758374.json",
+        "sha256": "769009afadfab2aa306167db2f7e5cb184fc5cdd18a790033dcaba63eb6f4287"
+      },
+      {
+        "path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/d799364471e344679f0a6fb724eee468.json",
+        "sha256": "fd30a0632cbc43fcc7c5a2d1a3a97eacf3e6e6dd540ec5631111571cbc7dc593"
+      }
+    ],
+    "stage_counts": {
+      "black": 2,
+      "initial": 1,
+      "red": 2
+    },
+    "tree_path": "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/node.json",
+    "tree_sha256": "a862ae2348b120a168e5738cdb34ac784b591b14d2d06348787accf4919a70cd",
+    "zero_byte_released_memory_manifest_count": 5
+  },
+  "claim_boundary": "Engineering-only proof of a bounded released DataTreePlayground/UCT/loader/router path. It is not a JSMB result, not a DataMaster paper run, and carries no benchmark denominator or performance claim.",
+  "content_policy": {
+    "copied_artifacts": [
+      "this derived content-free receipt"
+    ],
+    "excluded_source_content": [
+      "result payload",
+      "prompts",
+      "provider responses",
+      "logs",
+      "trajectories",
+      "generated code",
+      "submissions",
+      "predictions",
+      "raw dataset files"
+    ],
+    "note": "The released run artifacts contain content-bearing raw_response/code/log/trajectory fields. The router evidence flag is scoped to the router evidence object; those source artifacts are hash-bound here but were not copied into package provenance."
+  },
+  "data_state_hash_closure": {
+    "algorithm_code_sha256": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c",
+    "content_address_valid": true,
+    "data_artifact_sha256": "7cbfee5de80ab3e0f5702705d84fbe3755f060aafcbe56b540fbb3465f0d6d5c",
+    "data_state_id": "data_c2fc2240f89d887f382e944700191c507d551a35f966e82bc417fe51d2f3d6b2",
+    "selected_loader_sha256": "7cbfee5de80ab3e0f5702705d84fbe3755f060aafcbe56b540fbb3465f0d6d5c",
+    "selection_provenance_sha256": "954dc0fe956088ff937181c1cbb0b4b23f6aa72d57200d84e37035daf9255334"
+  },
+  "integrity_checks": {
+    "algorithm_template_hashes_valid": true,
+    "audit_canonical_hash_valid": true,
+    "config_hash_valid": true,
+    "data_state_content_address_valid": true,
+    "public_only_gate_valid": true,
+    "released_loader_hash_valid": true,
+    "released_reference_hashes_valid": true,
+    "result_and_audit_router_records_equal": true,
+    "router_evidence_canonical_hash_valid": true,
+    "runtime_config_byte_equal": true,
+    "tree_hash_valid": true
+  },
+  "local_integration_code": {
+    "project_git_head": "e27f3e7972457c620ed0048cf539d246034ef77c",
+    "source_files_tracked_by_project_commit": false,
+    "source_sha256": {
+      "gateway/jsmb_datamaster_mock.py": "273c756d7b6a59deb944191bb10c4815b710fe5931df04351732427092de4a93",
+      "gateway/jsmb_datamaster_router.py": "9694bab71ddaf8e8830ae892ea61bd3c3ea5a63f1f3626fc41186cc97e9a5099",
+      "src/jsmb_datamaster.py": "b4f8c3a337b32b6262e39fc50f3165aae6ab11d17fd263ba7c0c79e019e24ab2"
+    }
+  },
+  "paid_request_semantics": "Four unique paid-path proposal request bodies reached a local mock upstream; this is not evidence of four billed Sarvam requests.",
+  "profile_id": "jsmb-datamaster-spooky-smoke",
+  "protocol_router": {
+    "declared_stage_schedule_identity": "datamaster_compatible_exact_global_1_initial_2_red_2_black_v1",
+    "deterministic_counts": {
+      "finish": 5,
+      "initial": 1,
+      "metric": 5
+    },
+    "evidence_sha256": "551b9ee7f3c7af5414b275357e0fe7cdec9ed90c4f9fc66a5ea342b5303e241a",
+    "finished_node_count": 5,
+    "observed_paid_stage_order": [
+      "black",
+      "black",
+      "red",
+      "red"
+    ],
+    "ordered_red_before_black_observed": false,
+    "paid_proposal_count": 4,
+    "paid_records": [
+      {
+        "http_status": 200,
+        "node_id_sha256": "986c9f22d0e5e061dbf60c5ebf346e18c4d054db526ff93f711a2bb129188850",
+        "ordinal": 1,
+        "request_sha256": "dbe7121c8680884f2b831fbdb6cb0c0c8c05ab67836a03a3eee1b963c00fec6a",
+        "response_sha256": "8331210003f62a13f64a7b22f58882f247b048ca9c59bec61c082292a78109ff",
+        "stage": "black"
+      },
+      {
+        "http_status": 200,
+        "node_id_sha256": "26873b86bf96132aa7d534a132dabf4c637dcf66c7063dff62a87470c082ff92",
+        "ordinal": 2,
+        "request_sha256": "5248fb30db4a4d57c08a9319d59dc93f6bef62c3532b1b324c8324af5acbc8eb",
+        "response_sha256": "9ed92bec4c63e44ec9a82c12aebdc1dd43c7f3235ade3fceafb197f49ea1b1a9",
+        "stage": "black"
+      },
+      {
+        "http_status": 200,
+        "node_id_sha256": "e43657afdaf375ca9803b3b70c1fb7f4ecb2ef48aa66271c7e772c791f88b295",
+        "ordinal": 3,
+        "request_sha256": "618f2046592bfa6cb003240faeb0a58a61aea3aa6d93064ae079737a2328a428",
+        "response_sha256": "808d53247d81065ea5fb9429be8f5612d850d6fba7072ebb7dee54526f338209",
+        "stage": "red"
+      },
+      {
+        "http_status": 200,
+        "node_id_sha256": "8e84a16d2ffcb032b5c722c41e29432eadac5efc9662a00fc6981f0c3006c29a",
+        "ordinal": 4,
+        "request_sha256": "801ce0046bb9b5944ffc3f1f5fc4eb26f3f07e5eaa3a29db46d85e4ef47a15c9",
+        "response_sha256": "ded5679cc29af2d10ca5012063e17afe5d43e8401c9a67659a69cef89a010dc5",
+        "stage": "red"
+      }
+    ],
+    "paid_request_sha256": [
+      "dbe7121c8680884f2b831fbdb6cb0c0c8c05ab67836a03a3eee1b963c00fec6a",
+      "5248fb30db4a4d57c08a9319d59dc93f6bef62c3532b1b324c8324af5acbc8eb",
+      "618f2046592bfa6cb003240faeb0a58a61aea3aa6d93064ae079737a2328a428",
+      "801ce0046bb9b5944ffc3f1f5fc4eb26f3f07e5eaa3a29db46d85e4ef47a15c9"
+    ],
+    "paid_stage_counts": {
+      "black": 2,
+      "red": 2
+    },
+    "pending_finish_count": 0,
+    "protocol_error_count": 0,
+    "request_or_response_content_persisted_in_router_evidence": false,
+    "role": "datamaster_compatible_deterministic_control_adapter_v1",
+    "stage_schedule_note": "The current audit proves exact counts, not temporal red-before-black order. Paid-stage arrival order was black, black, red, red despite the declared schedule identity.",
+    "unique_node_count": 5,
+    "unique_paid_request_count": 4
+  },
+  "provider_mode": "local_mock",
+  "provider_mode_evidence": {
+    "mock_log_copied": false,
+    "mock_log_path": "out/jsmb_router_smoke.GvLkM7/mock.log",
+    "mock_log_sha256": "c0882eb50dd5fb77d95e9947e05be12bb66c8862d80818aaa382a0fc1e62c3b6",
+    "mock_server_source_path": "gateway/jsmb_datamaster_mock.py",
+    "mock_server_source_sha256": "273c756d7b6a59deb944191bb10c4815b710fe5931df04351732427092de4a93"
+  },
+  "public_only": {
+    "input_symlinks_resolve_only_within_public_root": true,
+    "prepared_private_absent": true,
+    "prepared_public_present": true,
+    "private_labels_present": false,
+    "public_file_hashes_match_frozen_task_manifest": true,
+    "public_file_sha256": {
+      "description.md": "35d7de46d74377f997bdc7f5859e36ca3311fb4ae2e37ab63491a9d7c72661bd",
+      "sample_submission.csv": "5a9d701524a2659476f62e30fa4e61ecfbeb754e0e9c11a8528a7486992ad1f6",
+      "test.csv": "3f68bfa593154a031ee549899f150ccdf2e7a5ed88083e4d9c3ea2fe2cd3dfd5",
+      "train.csv": "87a02befe9c415b976486e4a59b96da0cc907b8645efbb7052256307715ecdbf"
+    }
+  },
+  "receipt_sha256": "cde5d339e56f66158286cb31357fa695a57ac244fd229ad142d11eab30def334",
+  "released_execution": {
+    "playground_class": "DataTreePlayground",
+    "reference_commit": "bdecba346277bdad43c63e5003d4f9fe13689803",
+    "reference_files": {
+      "assembly": {
+        "path": "references/DataMaster/playground/search_dataset_tools/operate_submission/_submission_utils.py",
+        "sha256": "6d2adaab09ecc5ea17ab4a578b5ce262666371ad98c028599b955ba1ff653996"
+      },
+      "datanode_tool": {
+        "path": "references/DataMaster/playground/search_dataset_tools/operate_submission/for_datanode.py",
+        "sha256": "5c96b379318225084792516aaaca6001b1a7f5ea550fdf5352130571105710d3"
+      },
+      "playground": {
+        "path": "references/DataMaster/playground/data_master/core/playground.py",
+        "sha256": "1a85678f0259881a02fabb80df6c77e7b0ebe1b249ac1fc1b2b04c740e88aaca"
+      },
+      "released_loader": {
+        "path": "references/DataMaster/initial_code/data_loader_format/spooky-author-identification/data_loader.py",
+        "sha256": "7cbfee5de80ab3e0f5702705d84fbe3755f060aafcbe56b540fbb3465f0d6d5c"
+      },
+      "runner": {
+        "path": "references/DataMaster/run.py",
+        "sha256": "a0f519e96291450dbc4615dc66286c42b63ecfd95256c38f43c4f0da21a53912"
+      }
+    },
+    "reference_path": "references/DataMaster",
+    "released_path_executed": true,
+    "tracked_checkout_clean": true
+  },
+  "role": "engineering_smoke_receipt",
+  "schema_version": 1,
+  "scientific_result": false,
+  "scope": "content_free_remote_released_datamaster_router_smoke",
+  "source_artifact_sha256": {
+    "gateway/jsmb_datamaster_mock.py": "273c756d7b6a59deb944191bb10c4815b710fe5931df04351732427092de4a93",
+    "gateway/jsmb_datamaster_router.py": "9694bab71ddaf8e8830ae892ea61bd3c3ea5a63f1f3626fc41186cc97e9a5099",
+    "out/jsmb_router_smoke.GvLkM7/bounded.yaml": "91b9d0dac6e3ba8536b3fb506e4b52f6ec23750414530e91500a8d06d3849d06",
+    "out/jsmb_router_smoke.GvLkM7/mock.log": "c0882eb50dd5fb77d95e9947e05be12bb66c8862d80818aaa382a0fc1e62c3b6",
+    "out/jsmb_router_smoke.GvLkM7/result.json": "1d6724bc665b424e55c16292653aa75e2af542c6fc158cd24420dd4ec14816a4",
+    "out/jsmb_router_smoke.GvLkM7/run/config.yaml": "91b9d0dac6e3ba8536b3fb506e4b52f6ec23750414530e91500a8d06d3849d06",
+    "out/jsmb_router_smoke.GvLkM7/run/logs/uct_nodes/node.json": "a862ae2348b120a168e5738cdb34ac784b591b14d2d06348787accf4919a70cd",
+    "out/jsmb_smoke/spooky/algorithm.py": "1803248225914a6c3d6853a1f003724e8c6a99fd759a9cf79d08d19a675a143c",
+    "src/jsmb_datamaster.py": "b4f8c3a337b32b6262e39fc50f3165aae6ab11d17fd263ba7c0c79e019e24ab2"
+  },
+  "source_run": {
+    "embedded_audit_json_pointer": "/audit",
+    "embedded_audit_sha256": "fe8857863324941431e390ca337bc7c4ef0721cde5e0216aa40e258eb2eb221c",
+    "host_identity": "iiitsgpu",
+    "project_relative_directory": "out/jsmb_router_smoke.GvLkM7",
+    "result_path": "out/jsmb_router_smoke.GvLkM7/result.json",
+    "result_sha256": "1d6724bc665b424e55c16292653aa75e2af542c6fc158cd24420dd4ec14816a4",
+    "standalone_audit_file_present": false
+  },
+  "task_id": "spooky-author-identification"
+}

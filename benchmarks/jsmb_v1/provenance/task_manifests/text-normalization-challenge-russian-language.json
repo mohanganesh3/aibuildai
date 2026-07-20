@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "bytes": 5295,
+      "path": "description.md",
+      "role": "rules",
+      "sha256": "fb6eff07eae86287a6bf6d76bf7d79f3b3d2db4f2d1d6a2579bcaf1fbc602710"
+    },
+    {
+      "bytes": 23892951,
+      "path": "ru_sample_submission_2.csv.zip",
+      "role": "sample_submission",
+      "sha256": "dd0fcb520b29469dcb79dea2d53086f2c03cc14063900fd32677147d55bdfe97"
+    },
+    {
+      "bytes": 21774564,
+      "path": "ru_test_2.csv.zip",
+      "role": "test",
+      "sha256": "6a272dd23aa546d16fdd6103e6e45870d16f4e019e66af0f8aba122447abe29b"
+    },
+    {
+      "bytes": 443635723,
+      "path": "ru_train.csv.zip",
+      "role": "train",
+      "sha256": "2cacc2c73144834666160ba90bf79ab43bc8b63c7fbdc5f2d609f93882c8d66f"
+    }
+  ],
+  "manifest_sha256": "70c821c56a6402373b66b9579f284d9416d9e3489441d19e8a95919f9bd3bc0e",
+  "metric_direction": "maximize",
+  "metric_name": "token_accuracy",
+  "modality": "seq2seq",
+  "public_root": "text-normalization-challenge-russian-language/prepared/public",
+  "public_tree_sha256": "05b68b9eabe5269eaa6e5b5979ee48d01457ccac4e503f0b5ce3dca3beb7549d",
+  "rules_files": [
+    "description.md"
+  ],
+  "rules_sha256": "b8a352aee3937478ebca7f0d1a45ecf67ea02c4316f3ab6c9ecc471bf23e2278",
+  "sample": {
+    "archive_member": "ru_sample_submission_2.csv",
+    "columns": [
+      "id",
+      "after"
+    ],
+    "csv_sha256": "e7de66155848a6a9d67d0508e77f3c06362acb27f4944231709d4759d11e8ad7",
+    "id_column": "id",
+    "id_order_sha256": "befc036404b78c0fd3aabea1e950ff0d3b5bea8570c59992cb1246303d41957e",
+    "id_set_sha256": "37baa72fb866b2cd7a077bacc5d5c6269fcff08ccb39348f00742453d42456ed",
+    "row_count": 1059191,
+    "source_path": "ru_sample_submission_2.csv.zip",
+    "target_columns": [
+      "after"
+    ]
+  },
+  "schema_version": 1,
+  "submission_family": "seq2seq",
+  "task_frame_sha256": "55f5028d2e9951b48bb7bd50049afb288908a762817a84088d4c09a8d237aa71",
+  "task_id": "text-normalization-challenge-russian-language",
+  "task_spec_sha256": "2aca9dadff2e95ed1aaaea5fa42807c98b35b4da6605016fd10875d0fe2f9f6b",
+  "test_csv_headers": [
+    {
+      "columns": [
+        "sentence_id",
+        "token_id",
+        "before"
+      ],
+      "columns_sha256": "3aa6bcb027edeaa00c403153dbbab553e21cea77edcca124b8841201fe384986",
+      "member": "ru_test_2.csv",
+      "path": "ru_test_2.csv.zip"
+    }
+  ],
+  "test_inventory": [
+    "ru_test_2.csv.zip"
+  ],
+  "train_inventory": [
+    "ru_train.csv.zip"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+    "amendment_id": "jsmb-track-a-v2.2-denoising-shared-canvas-materialization",
+    "amendment_sha256": "b7c8446a2a82384025b58f4f580453c6c1fe5e16361e0f43dc277d028ce3f6fb",
+    "changes": [
+        {
+            "boundary": "Public denoising materialization",
+            "change": "Decode every train, cleaned, and test page, derive one shared canvas as the elementwise maximum page size, and anchor each page top-left on a white (1.0) canvas padded on the bottom/right edges only, so every original pixel keeps the one-based (row, column) coordinate that submission IDs reference. Require dirty/clean pages to be shape-exact pairs and validate every sample pixel against its own page's true bounds rather than the shared canvas.",
+            "trigger": "The first production denoising block crashed all three worker shards: the hash-pinned corpus ships 258- and 420-pixel page heights while the v2.1 materializer required one shape. See invalidation_v2_1_denoising_materialization.json."
+        }
+    ],
+    "claim_boundary": {
+        "datamaster_compatible_components": [
+            "exact global count frame of one initial, two red, and two black nodes",
+            "exact-batch stage composition with descendant expansion disabled",
+            "enum-only provider adapter and deterministic loader compiler",
+            "approved-source catalog seeding and selected-node use verifier"
+        ],
+        "label": "A-open plus DataMaster-compatible typed-plan compiler and bounded released-tree adapter",
+        "not_claimed": [
+            "official AIBuildAI product behavior",
+            "released DataMaster free-form code-generation behavior",
+            "unmodified released DataMaster tree control",
+            "positive scientific superiority before measurement"
+        ],
+        "retained_released_components": [
+            "DataTreePlayground",
+            "released node score, heap, and UCT selection implementation",
+            "red and black agents up to the local authority seam",
+            "released MCP loader writer",
+            "released BaseDataLoader assembly",
+            "physical node execution",
+            "public validation parser"
+        ]
+    },
+    "decision": {
+        "algorithm_or_hyperparameter_changed_from_observed_scores": false,
+        "arm_order_changed": false,
+        "confirmatory_run_started_under_v2_1": true,
+        "cross_stage_execution_order_claimed": false,
+        "full_frame_rerun_required": true,
+        "global_project_budget_cap_changed": false,
+        "materialization_changed_for_one_task_family": true,
+        "outcome_driven_score_optimization": false,
+        "private_feedback_used": false,
+        "released_stage_control_changed": false,
+        "released_uct_scoring_or_heap_logic_changed": false,
+        "score_bearing_task_metric_seed_split_or_budget_changed": false,
+        "task_replacement": false,
+        "v2_1_status": "invalidated_after_first_denoising_block"
+    },
+    "frozen_at_utc": "2026-07-18T17:17:07Z",
+    "frozen_protocol_identities": {
+        "campaign_id": "jsmb-8-track-a-v2.2-denoising-shared-canvas",
+        "datamaster_control_adapter_id": "datamaster_compatible_typed_plan_control_adapter_v8",
+        "datamaster_loader_compiler_id": "jsmb-datamaster-loader-allowlist-v2",
+        "paid_request_transform_id": "jsmb_sarvam_outcome_blind_typed_loader_plan_v7",
+        "production_context_smoke_id": "jsmb-datamaster-production-context-smoke-v7-nomad-seed1",
+        "proposal_schema_id": "jsmb-datamaster-loader-proposal-v2",
+        "source_usage_marker_producer": "jsmb_compiled_spooky_source_adapter_v1",
+        "track_a_version": "jsmb-track-a-v14-denoising-shared-canvas"
+    },
+    "implementation_commitments": {
+        "budget_config_file_sha256": "7177d99f887f7605af092a5c6696fc99ddb7d11a777cbad585e04e4513f1f824",
+        "catalog_seed_source_file_sha256": "5b9f4e9b2b0ec21b9ef397f6e1aa6b2e02010a5c6d67ccea17c3c027556092af",
+        "compiler_source_file_sha256": "e700c4225c8f37934b20c35ad3723419b39ec136401c1c78bb6ab464dff6bcb5",
+        "datamaster_adapter_source_file_sha256": "a18c36a33e4567e50e58d0ca55ee3b7aa9390d34edd878c36f42e37c300ebbbb",
+        "datasets_source_file_sha256": "51fc0e4b976afb1aad3b02a1880c84baf1a115918d8672bc8392930baf5f76b9",
+        "provider_code_accepted": false,
+        "provider_request_or_response_content_persisted": false,
+        "router_source_file_sha256": "4bfeac15f0301799fdabe0b07e98977dca0c22cf3fcd6e9f83f16281372262d8",
+        "schema_is_enum_only": true,
+        "selected_source_use_requires_runtime_marker": true,
+        "writer_source_file_sha256": "5c96b379318225084792516aaaca6001b1a7f5ea550fdf5352130571105710d3"
+    },
+    "private_grades_seen": 0,
+    "public_information_seen_before_freeze": {
+        "aerial_seed_2_M_roc_auc": 0.9785047906074236,
+        "nomad_seed_1_B0_mean_columnwise_rmsle": 0.060526,
+        "nomad_seed_1_JOINT_mean_columnwise_rmsle": 0.06241350969061924,
+        "nomad_seed_1_M_mean_columnwise_rmsle": 0.06241350969061924,
+        "v1_9_partial_outputs_retained_as_engineering_failures_only": true,
+        "v2_1_aerial_three_seed_arm_statuses_seen_scores_unread": true
+    },
+    "resource_and_budget_lock": {
+        "historical_worst_case_committed_inr": "12.086816000",
+        "maximum_combined_inr": "902.086816000",
+        "maximum_concurrent_blocks": 3,
+        "memory_gib_per_block": 32,
+        "successor_global_max_inr": "890",
+        "threads_per_block": 8
+    },
+    "schema_version": 1,
+    "scientific_scope": "Materialization correction for one task family only. All eight tasks, three agent seeds, five causal arms, public/private splits, metrics, fold assignment, arm randomization, A-open generation, U3 policy, private grading isolation, statistical tests, research gates, and the INR 900 project ceiling remain frozen.",
+    "source_artifacts": {
+        "amendment_v2_1_file_sha256": "9c57faeb8dff1a598f1e348c011e3d9663ba04e7567d16f5544d89e090011651",
+        "invalidation_v2_1_file_sha256": "3ccf64be4a485e2296f9620ffe369947b4e371c42c29d6437671676d781d56c9"
+    }
+}

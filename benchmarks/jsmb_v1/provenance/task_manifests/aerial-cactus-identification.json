@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "bytes": 3111,
+      "path": "description.md",
+      "role": "rules",
+      "sha256": "4d89ec66b6f100519a552c5be47b128b21d4b857ba076576970606d29e25c778"
+    },
+    {
+      "bytes": 136339,
+      "path": "sample_submission.csv",
+      "role": "sample_submission",
+      "sha256": "1c85c903c5dd02909cc561bd2ba1db9071104bebdf49237c05a11494dd6b9462"
+    },
+    {
+      "bytes": 3528345,
+      "path": "test.zip",
+      "role": "test",
+      "sha256": "a4727603669e09a24723fd4e38ce409549704cadc623d787d542dcee9991e2c5"
+    },
+    {
+      "bytes": 552839,
+      "path": "train.csv",
+      "role": "train",
+      "sha256": "47f902f289a1630e5e1b5a8cf2d6e22e6cce480d7b41075cdfdce501890d7b0a"
+    },
+    {
+      "bytes": 15009665,
+      "path": "train.zip",
+      "role": "train",
+      "sha256": "6fa246d831af9491a4290291d1895b25f4645f0902b1fc974020b1733411bc26"
+    }
+  ],
+  "manifest_sha256": "30b07139973d0e0b59937dc9022a9e5c4bb292c02c8b46662b5a9fb562656643",
+  "metric_direction": "maximize",
+  "metric_name": "roc_auc",
+  "modality": "image_classification",
+  "public_root": "aerial-cactus-identification/prepared/public",
+  "public_tree_sha256": "f5540c773ecbbf0521101099cb034d8c7e81655f669a99a6aebf763b26f31ad8",
+  "rules_files": [
+    "description.md"
+  ],
+  "rules_sha256": "1b912685fd6bd7a206b57198d2658a81120ae1ed0b068749c9bc7435dfd127ed",
+  "sample": {
+    "archive_member": null,
+    "columns": [
+      "id",
+      "has_cactus"
+    ],
+    "csv_sha256": "1c85c903c5dd02909cc561bd2ba1db9071104bebdf49237c05a11494dd6b9462",
+    "id_column": "id",
+    "id_order_sha256": "14439342aac2dba863ee45e288eb152cceffdb25125c5f1d72e39149703a99ac",
+    "id_set_sha256": "00956b1355447e984fad37167e07c9d13e311ac08bc471535c4050e75c0e018b",
+    "row_count": 3325,
+    "source_path": "sample_submission.csv",
+    "target_columns": [
+      "has_cactus"
+    ]
+  },
+  "schema_version": 1,
+  "submission_family": "binary",
+  "task_frame_sha256": "55f5028d2e9951b48bb7bd50049afb288908a762817a84088d4c09a8d237aa71",
+  "task_id": "aerial-cactus-identification",
+  "task_spec_sha256": "a80e22da6ddfbebb276c881e887e683c686e931209022880f7f4b1241aa92d8f",
+  "test_csv_headers": [],
+  "test_inventory": [
+    "test.zip"
+  ],
+  "train_inventory": [
+    "train.csv",
+    "train.zip"
+  ]
+}

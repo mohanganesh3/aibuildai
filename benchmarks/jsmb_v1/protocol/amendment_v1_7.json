@@ -1,0 +1,85 @@
+{
+  "amendment_id": "jsmb-track-a-v1.7-clean-runtime-qualification",
+  "changes": [
+    {
+      "boundary": "Campaign invalidation",
+      "change": "Retain v1.6 unchanged as a stopped engineering-qualification run and exclude it from confirmatory claims. Start a full 24-block successor with fresh output, ledgers, runtime snapshot, control smoke, and campaign identity.",
+      "trigger": "The run exposed missing declared dependencies, inadequate provider-contract qualification, incorrect worker isolation, and deterministic loader complexity before any private grading."
+    },
+    {
+      "boundary": "Released baseline runtime",
+      "change": "Add the CPU-compatible torchvision build matching the already frozen CPU torch version, then require image-modality import and execution preflights.",
+      "trigger": "The released Aerial baseline failed before training with ModuleNotFoundError for torchvision."
+    },
+    {
+      "boundary": "DataMaster provider-contract qualification",
+      "change": "Strengthen the code-only writer schema with an exact MyDataLoader(BaseDataLoader).setup interface, validate generated source with the Python AST, and require four of four score-blind live proposals across two red and two black nodes before campaign launch.",
+      "trigger": "The prior one-call smoke passed, while production later produced eleven loader-contract failures and one explicit truncation across retained Nomad and Aerial calls."
+    },
+    {
+      "boundary": "Failure classification",
+      "change": "Classify a healthy paid gateway whose released result fails the protocol postcondition as DataMasterProtocolControlError rather than GatewayLeaseError; retain the original v1.6 labels unchanged in its archive.",
+      "trigger": "Forensics proved the gateway returned HTTP 200 and accounted correctly; the failure occurred at the downstream protocol-control gate."
+    },
+    {
+      "boundary": "Worker isolation",
+      "change": "Launch 24 durable run-block jobs through the global three-lease dispatcher. Each concurrent block receives its own eight-CPU, 32-GiB, TasksMax=512 service; run-all is prohibited for the successor.",
+      "trigger": "The prior run-all placed all three block processes in one service and later exhausted its task ceiling."
+    },
+    {
+      "boundary": "Prepared-public image materialization",
+      "change": "Replace per-image linear asset resolution and repeated ZIP central-directory scans with content-equivalent indexed resolution and one validated archive open per ordered asset set; require byte-exact loaded-data hashes and constant-scan regression tests.",
+      "trigger": "A 15-MB Aerial archive caused approximately 34 GB of logical reads per worker before arm execution."
+    },
+    {
+      "boundary": "Budget accounting",
+      "change": "Use a fresh successor ledger with an INR 891 hard cap and a four-attempt/INR-4 control-smoke allowance. Preserve historical charged ledgers and prove the historical INR 8.511272 plus the successor worst case remains below INR 900.",
+      "trigger": "Stopped and failed qualification calls remain charged and cannot be erased or refunded in scientific accounting."
+    }
+  ],
+  "decision": {
+    "algorithm_or_hyperparameter_changed": false,
+    "arm_order_changed": false,
+    "candidate_generation_protocol_changed": false,
+    "full_frame_rerun_required": true,
+    "global_project_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "released_datamaster_tree_or_uct_logic_changed": false,
+    "score_bearing_task_metric_seed_or_split_changed": false,
+    "task_replacement": false,
+    "transport_interface_qualification_changed": true,
+    "v1_6_in_successor_confirmatory_denominator": false,
+    "v1_6_retained_as_engineering_failure": true
+  },
+  "frozen_at_utc": "2026-07-18T07:30:00Z",
+  "frozen_protocol_identities": {
+    "campaign_id": "jsmb-8-track-a-v1.7-clean-runtime-qualification",
+    "datamaster_control_adapter_id": "datamaster_compatible_deterministic_control_adapter_v4",
+    "paid_request_transform_id": "jsmb_sarvam_code_only_loader_write_v3",
+    "score_blind_smoke_id": "jsmb-datamaster-sarvam-loader-contract-smoke-v3-quorum4",
+    "track_a_version": "jsmb-track-a-v9-clean-runtime-qualification"
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "aerial_seed_2_M_roc_auc": 0.9785047906074236,
+    "nomad_seed_1_B0_mean_columnwise_rmsle": 0.060526,
+    "nomad_seed_1_JOINT_mean_columnwise_rmsle": 0.06241350969061924,
+    "nomad_seed_1_M_mean_columnwise_rmsle": 0.06241350969061924
+  },
+  "resource_and_budget_lock": {
+    "historical_committed_inr": "8.511272000",
+    "maximum_combined_inr": "899.511272000",
+    "maximum_concurrent_blocks": 3,
+    "memory_gib_per_block": 32,
+    "successor_global_max_inr": "891",
+    "threads_per_block": 8
+  },
+  "schema_version": 1,
+  "scientific_scope": "Score-blind operational repair after an invalid runtime qualification; all eight tasks, three agent seeds, five arms, metrics, splits, arm randomization, and analysis gates remain frozen.",
+  "source_artifacts": {
+    "amendment_v1_6_file_sha256": "accba9d3686550d2b2441eed9d5ab57d8c6130db00ff5fcc24756743e09d2cb0",
+    "invalidation_v1_6_file_sha256": "b9d32ec812d230e018f9f5a2afd4e882a6f52ec7be4e2cac6918dfb714c64f0e"
+  },
+  "amendment_sha256": "ae61ceb78544fcf5a666b3cc4cc3505867c2fc046441dd44e970d9dae6e96d84"
+}

@@ -1,0 +1,90 @@
+{
+  "amendment_id": "jsmb-track-a-v1.2-runtime-snapshot-binding",
+  "changes": [
+    {
+      "boundary": "Production interpreter and execution-snapshot binding",
+      "change": "Require validate, run-block, and run-all to rebuild the live environment and dependency manifests with the current interpreter, compare their canonical bytes with the supplied frozen snapshot, and bind the canonical snapshot-receipt hash into campaign and block evidence.",
+      "trigger": "The v1.1 CPU snapshot was frozen with the full CPU environment, but the detached seed-1 block was invoked with the CUDA-only environment. The supplied dependency commitment therefore did not describe the process that executed the block."
+    },
+    {
+      "boundary": "Released DataMaster control-plane preflight",
+      "change": "Before any paid request, run a no-network subprocess under the selected interpreter with the exact production path overlay; import the pinned released DataMaster control plane, require DataTreePlayground registration, and bind a bounded preflight-record hash into campaign and block evidence.",
+      "trigger": "The CUDA-only environment passed the model-import preflight but failed when released DataMaster imported its control plane because pydantic was absent."
+    },
+    {
+      "boundary": "Outcome-blind paid planner-cache reuse",
+      "change": "Permit only a byte-exact manager/designer cache migration whose task, seed, profile, reconstructed request hashes, response hashes, source failed-block evidence root, destination campaign, and outcome-free receipt all validate. Never copy arm results, observations, scores, submissions, or closures.",
+      "trigger": "The invalid seed-1 block legitimately consumed both frozen A-open planning calls before the runtime mismatch was diagnosed; repeating those outcome-blind calls would waste budget and violate the two-attempt profile."
+    }
+  ],
+  "decision": {
+    "failed_v1_1_block_retained": true,
+    "model_or_hyperparameter_change": false,
+    "planner_cache_reuse_requires_hash_rooted_receipt": true,
+    "private_feedback_used": false,
+    "public_scores_observed_before_repair": true,
+    "public_scores_used_to_select_or_modify_models": false,
+    "rerun_requires_new_campaign_id": true,
+    "rerun_uses_same_task_and_agent_seed": true,
+    "shared_budget_ledgers_retain_prior_spend": true,
+    "task_metric_seed_or_budget_change": false
+  },
+  "failed_public_block": {
+    "agent_seed": 1,
+    "aopen_attempts_started": 2,
+    "aopen_committed_inr": "0.008108000",
+    "block_evidence_root": "58b464cc2f5368889e188433e853d785e984b0abd511e1e2e0e5685ef4c83700",
+    "campaign_block_file_sha256": "bdbb3c67352fa08ca00d00dcde32b46e25825675444cea2208934020f0a86f7e",
+    "campaign_id": "jsmb-8-track-a-v1.1-public-transport-fix",
+    "campaign_manifest_file_sha256": "9f3a6092698794ee64d1b1b4eda6da097c8733d080ecf554b6c5801d7eaa5047",
+    "campaign_receipt_file_sha256": "8ba50757bbf16640323119a52262090bfd18189d983dbced172ef274c29149ac",
+    "campaign_receipt_sha256": "95d9f3737e9a6fe0a6f8faa1af5bcd9576482aafe4835f917693974dd60cabd6",
+    "datamaster_attempts_started": 0,
+    "dispatcher_invocation_file_sha256": "731590cbe3a0393c569382cb5448e5bccf5a2bb3850bb4e102b130d04ea34bbf",
+    "failed_arms": [
+      "D",
+      "JOINT",
+      "SEQ"
+    ],
+    "public_arm_results_seen": {
+      "B0": {
+        "metric_name": "mean_columnwise_rmsle",
+        "metric_value": 0.060526,
+        "status": "complete"
+      },
+      "D": {
+        "failure_class": "ModuleNotFoundError",
+        "status": "failed"
+      },
+      "JOINT": {
+        "failure_class": "PhysicalExecutionError",
+        "status": "failed"
+      },
+      "M": {
+        "metric_name": "mean_columnwise_rmsle",
+        "metric_value": 0.06241350969061924,
+        "status": "complete"
+      },
+      "SEQ": {
+        "failure_class": "ModuleNotFoundError",
+        "status": "failed"
+      }
+    },
+    "successful_arms": [
+      "B0",
+      "M"
+    ],
+    "task_id": "nomad2018-predict-transparent-conductors"
+  },
+  "frozen_at_utc": "2026-07-16T10:10:32Z",
+  "private_grades_seen": 0,
+  "runtime_mismatch": {
+    "first_missing_control_plane_module": "pydantic",
+    "frozen_cpu_dependencies_sha256": "d189198b23658fb695d77194d49295a4913478919850338504222a9649860ec2",
+    "frozen_snapshot_receipt_file_sha256": "97f5108f5be2051c297f084fe4b070112261c2c9630221e313b769d76d39ba21",
+    "launched_cuda_environment_dependencies_sha256": "9395187b1fb02440043bd0e9de4b98e0932a81f93a9026246895c270115eada4"
+  },
+  "schema_version": 1,
+  "scientific_scope": "Public infrastructure repair after one disclosed v1.1 public block and before any private grading or cross-task outcome review",
+  "source_v1_1_amendment_file_sha256": "080bff53ce317de82741cfb6dd9f209070a51185dbda15a6c42189970dea7f50"
+}

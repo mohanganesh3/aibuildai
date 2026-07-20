@@ -1,0 +1,351 @@
+{
+  "files": [
+    {
+      "bytes": 4432,
+      "path": "README.md",
+      "sha256": "abf8f921336c43ff4df9773b5a97ba28ed1806e03189f5ac3ed00c3cad298bfa"
+    },
+    {
+      "bytes": 83,
+      "path": "__init__.py",
+      "sha256": "9643106d65c07c17071c4058459b9452ef88628d8d9d817777fd6f8b44467333"
+    },
+    {
+      "bytes": 1106,
+      "path": "jsmb/__init__.py",
+      "sha256": "7f40ebd1be90db5ffd0e486b609626156d6b956297e085628c08732cd08a435d"
+    },
+    {
+      "bytes": 2479,
+      "path": "jsmb/cli.py",
+      "sha256": "7ed413c8af3d545f38917fb3d2e722a8c8bde8e72be5b4a67a834e45ce5d6fde"
+    },
+    {
+      "bytes": 5935,
+      "path": "jsmb/common.py",
+      "sha256": "b3de493881d08d51087d6d984c08153daafac42774602a90240f0861dd26dc3c"
+    },
+    {
+      "bytes": 56000,
+      "path": "jsmb/integrity.py",
+      "sha256": "4effa6bd8bf3b0f860ec72847a395bf8693093d85823d7634fadff9b1929db48"
+    },
+    {
+      "bytes": 5676,
+      "path": "jsmb/ledger.py",
+      "sha256": "46ae906ab572e0dbbd435cbde0edb193d14f776073830c43ad4ce51c9fea8a20"
+    },
+    {
+      "bytes": 26787,
+      "path": "jsmb/models.py",
+      "sha256": "ff6158e30bb6e2cd583cfe8996c94e33729f61ecb2e17c44f732f7760e89fd7f"
+    },
+    {
+      "bytes": 2685,
+      "path": "protocol/amendment_v1_1.json",
+      "sha256": "080bff53ce317de82741cfb6dd9f209070a51185dbda15a6c42189970dea7f50"
+    },
+    {
+      "bytes": 4828,
+      "path": "protocol/amendment_v1_2.json",
+      "sha256": "d80f4b2a4f1927ebe1202e4419ea6786aa6c42b8f4adff4f03ff63f3b3e8b50e"
+    },
+    {
+      "bytes": 6557,
+      "path": "protocol/amendment_v1_3.json",
+      "sha256": "acd8363b30ae299a0d14f341f9072353285218356f3e59e8d4d5974bada07bac"
+    },
+    {
+      "bytes": 7177,
+      "path": "protocol/amendment_v1_4.json",
+      "sha256": "867dec4530e3c7f5b1eb9d150438d23f571a617c57fd39919e4cd9d352b5c317"
+    },
+    {
+      "bytes": 4181,
+      "path": "protocol/amendment_v1_5.json",
+      "sha256": "180b209536935fb66697edd3f29ff258aba81180ca58b34c97f2992cbd095ff9"
+    },
+    {
+      "bytes": 7503,
+      "path": "protocol/amendment_v1_6.json",
+      "sha256": "accba9d3686550d2b2441eed9d5ab57d8c6130db00ff5fcc24756743e09d2cb0"
+    },
+    {
+      "bytes": 5451,
+      "path": "protocol/amendment_v1_7.json",
+      "sha256": "8df1763ec97fc8e8d15a07d7f16342297c98c10362c6ff4a4de83844d3347bcf"
+    },
+    {
+      "bytes": 4376,
+      "path": "protocol/amendment_v1_8.json",
+      "sha256": "b379e7d1863ad43dd7210fd7dc51eb0c1ca77ae378c80272ae3389f31ae2dd64"
+    },
+    {
+      "bytes": 3966,
+      "path": "protocol/amendment_v1_9.json",
+      "sha256": "5d8c69d62963c7822d092f4a7b65b8f5dffb0cdc1154f4d4f47c179fc055dccc"
+    },
+    {
+      "bytes": 6190,
+      "path": "protocol/amendment_v2_0.json",
+      "sha256": "59ca9b022ca14fdf7e386fe8f2c516dff3607a15205f5560b3060777be5b3180"
+    },
+    {
+      "bytes": 8510,
+      "path": "protocol/amendment_v2_1.json",
+      "sha256": "9c57faeb8dff1a598f1e348c011e3d9663ba04e7567d16f5544d89e090011651"
+    },
+    {
+      "bytes": 6121,
+      "path": "protocol/amendment_v2_2.json",
+      "sha256": "a17e9e30b1b9ec24067698ba0591b474949e559a80947b4c9fbdc623e79edda4"
+    },
+    {
+      "bytes": 1667,
+      "path": "protocol/budgets.json",
+      "sha256": "772cc746a41b4e99e5839fffb6fd36d2a3623199b372600ffe593e7660b516ea"
+    },
+    {
+      "bytes": 833,
+      "path": "protocol/compiler_grammar.json",
+      "sha256": "49904bc2a4c142cfdc0033738788e0b47a9bde75675e58d0bfeb96d529ed46fd"
+    },
+    {
+      "bytes": 3349,
+      "path": "protocol/interruption_v1_2_nomad_seed1.json",
+      "sha256": "d1b2956697b9cb8868aec41a830cc53d10cdeac37ec85ee91e4be8938b57ebca"
+    },
+    {
+      "bytes": 4248,
+      "path": "protocol/interruption_v1_3_nomad_seed1.json",
+      "sha256": "02dc14180dd12f0a91a8828201037d040d9b34a168a5918c3c5ed52d5fa7fd4b"
+    },
+    {
+      "bytes": 3535,
+      "path": "protocol/interruption_v1_4_nomad_seed1.json",
+      "sha256": "1c63841def9514d3cdd94850a458f5dbef856817c761aa78b615248be40c3d90"
+    },
+    {
+      "bytes": 6971,
+      "path": "protocol/interruption_v1_5_nomad_seed1.json",
+      "sha256": "1dc2911bd460f4ed28f9c5d1a4ebeef632434606519c9f5a66b3450568fd6950"
+    },
+    {
+      "bytes": 2037,
+      "path": "protocol/invalidation_v1_6_track_a.json",
+      "sha256": "b9d32ec812d230e018f9f5a2afd4e882a6f52ec7be4e2cac6918dfb714c64f0e"
+    },
+    {
+      "bytes": 2212,
+      "path": "protocol/invalidation_v1_7_prelaunch.json",
+      "sha256": "23b48d3bd409b3d748a6065d58941d652b828e7bc98767a6fc618b40a3fe5559"
+    },
+    {
+      "bytes": 2006,
+      "path": "protocol/invalidation_v1_8_prelaunch.json",
+      "sha256": "35d9df54c5165d254f0938671382984cc9220d242590aabe5a92395733b35932"
+    },
+    {
+      "bytes": 3284,
+      "path": "protocol/invalidation_v1_9_production_context.json",
+      "sha256": "0b2323ab83b26549e096c82524086b75164e2e00dc7fe2ae54d6f7426107f946"
+    },
+    {
+      "bytes": 5111,
+      "path": "protocol/invalidation_v2_1_denoising_materialization.json",
+      "sha256": "3ccf64be4a485e2296f9620ffe369947b4e371c42c29d6437671676d781d56c9"
+    },
+    {
+      "bytes": 1248,
+      "path": "protocol/ledger_migration_v1.json",
+      "sha256": "3dd7e71acfad422a7378a6e53c54e106628d1ccea22b01a20b80cd3dbc38ac59"
+    },
+    {
+      "bytes": 2291,
+      "path": "protocol/metrics.json",
+      "sha256": "afb864062b7823eabdc27a7f4f21dbb6edb3c729e81c6955a1ef3043fc7010a2"
+    },
+    {
+      "bytes": 3456,
+      "path": "protocol/preregistration.json",
+      "sha256": "b83a9810165c6af53d41a562af8a739df6d5e6661fd3a7f54235eb30cd6a0b0c"
+    },
+    {
+      "bytes": 1571,
+      "path": "protocol/systems.json",
+      "sha256": "b2c963c17efe10092b79ff1a4c3b11a40f13be64aff356b54cdf3f843e4c3336"
+    },
+    {
+      "bytes": 5574,
+      "path": "protocol/tasks.json",
+      "sha256": "9ee66ef6fa6f4fe984ae1486d717c4975bf95332f1857715918929216dcfd34a"
+    },
+    {
+      "bytes": 46799,
+      "path": "provenance/dependencies.json",
+      "sha256": "4d5a466bf7a3d9cd69709f4e1c4accd9dc1a2afc468f94b43e5bddba954d69bb"
+    },
+    {
+      "bytes": 1297,
+      "path": "provenance/engineering_smokes/nomad_seed1_datamaster_sarvam_tool_shape_v14.json",
+      "sha256": "a87ecaeda30837664922fcbf9005dbe41694dfe24c261e40777c875b54185462"
+    },
+    {
+      "bytes": 13487,
+      "path": "provenance/engineering_smokes/spooky_seed0_released_datamaster_router_local_mock.json",
+      "sha256": "e170e7039068c018105a5cb364c4b6aae16ad4fcabe8d3e82cf1a09a3b0cb671"
+    },
+    {
+      "bytes": 1061,
+      "path": "provenance/environment.json",
+      "sha256": "182477c3a1e0ea47cd031a3861eca5aab6aa356bdcebc8776e33c249c25cb9e9"
+    },
+    {
+      "bytes": 12273,
+      "path": "provenance/qualification/track_a_v19_prelaunch.json",
+      "sha256": "da7e986a9e097292cfd4674c5a6c639938d9c0261efe838898de6fb751c77be6"
+    },
+    {
+      "bytes": 3669,
+      "path": "provenance/released_b0_preflight/aerial-cactus-identification.json",
+      "sha256": "e64ff6e94d9e3395cf9ee454d7d52ddf25b0b8ef69998cc831f6a12ac638c476"
+    },
+    {
+      "bytes": 3249,
+      "path": "provenance/released_b0_preflight/denoising-dirty-documents.json",
+      "sha256": "17874f34e80886d1162d9cf980faf1c358e20a47005ba21670467ea444277a36"
+    },
+    {
+      "bytes": 1454,
+      "path": "provenance/released_b0_preflight/index.json",
+      "sha256": "51265b49cabc5e77480216255db29b89d12ea9078f3c8daf90860457f13abdb7"
+    },
+    {
+      "bytes": 5373,
+      "path": "provenance/released_b0_preflight/jigsaw-toxic-comment-classification-challenge.json",
+      "sha256": "90939797c025deef691d51fa495a57341688032cfa749da1dce3e9b4988c26cf"
+    },
+    {
+      "bytes": 3869,
+      "path": "provenance/released_b0_preflight/leaf-classification.json",
+      "sha256": "86508992496919c98907e144861077eead47d31625d71f13936deed339049182"
+    },
+    {
+      "bytes": 2894,
+      "path": "provenance/released_b0_preflight/nomad2018-predict-transparent-conductors.json",
+      "sha256": "81038af4cec15d01d9dbf9fb125b28a01e423fb0048b1583cd63b0ae64ec05b4"
+    },
+    {
+      "bytes": 5375,
+      "path": "provenance/released_b0_preflight/spooky-author-identification.json",
+      "sha256": "6fc4f4537ae1d833474c7ed588e040a269b71d5a61318a25a812948a6187f25d"
+    },
+    {
+      "bytes": 2978,
+      "path": "provenance/released_b0_preflight/text-normalization-challenge-english-language.json",
+      "sha256": "483fd23434198ea7edad5e957c6411a0f8b23385ba6134bb740d4a1969ca0c7e"
+    },
+    {
+      "bytes": 3271,
+      "path": "provenance/released_b0_preflight/text-normalization-challenge-russian-language.json",
+      "sha256": "4abbb7d6b73ff95b35a899b03773f626590e9a110e93715d3d054a5ae50be888"
+    },
+    {
+      "bytes": 287,
+      "path": "provenance/snapshot.json",
+      "sha256": "0ed9011a17c610cd9c3a1ada59490285fb17a1ca66dd51ca8128f68133472cac"
+    },
+    {
+      "bytes": 2288,
+      "path": "provenance/task_manifests/aerial-cactus-identification.json",
+      "sha256": "2bc6190a965b3a0e57c0e9ebff1e8a295180d66a46a52a730acdacba0d1a753c"
+    },
+    {
+      "bytes": 53301,
+      "path": "provenance/task_manifests/denoising-dirty-documents.json",
+      "sha256": "76caa3f5ae7b08fef12d176a67d92c9ee630c1ece4f73d605cf69a7f431d0262"
+    },
+    {
+      "bytes": 2541,
+      "path": "provenance/task_manifests/jigsaw-toxic-comment-classification-challenge.json",
+      "sha256": "9a8d33f1f5b88168c0496d7b499350cb27de25330dd1f78e7356604d26d4b1ee"
+    },
+    {
+      "bytes": 184857,
+      "path": "provenance/task_manifests/leaf-classification.json",
+      "sha256": "4e923e4a93a508b45a14637f36792d941e5dc8699fac4a493aaf635af1e49799"
+    },
+    {
+      "bytes": 507918,
+      "path": "provenance/task_manifests/nomad2018-predict-transparent-conductors.json",
+      "sha256": "8ccac571f77a9331dc5456c83d15c6f5cf6a9dabee7af3160c696013cf27a077"
+    },
+    {
+      "bytes": 2349,
+      "path": "provenance/task_manifests/spooky-author-identification.json",
+      "sha256": "25575b2301f7b454c05aa9ef84a68c71f35ca01de82006cebdea580f10fe4ec2"
+    },
+    {
+      "bytes": 2463,
+      "path": "provenance/task_manifests/text-normalization-challenge-english-language.json",
+      "sha256": "a69184bbffbf8f418dac631ca48b82ef2ff2db3a4a99de7a569167f10017470e"
+    },
+    {
+      "bytes": 2464,
+      "path": "provenance/task_manifests/text-normalization-challenge-russian-language.json",
+      "sha256": "a1113bfc69313369f0bd0a8cf687e94bf186021144090f72d03cc70fcf855f02"
+    },
+    {
+      "bytes": 671,
+      "path": "provenance/task_specs/aerial-cactus-identification.json",
+      "sha256": "c5172ac134dbe5e98dc3024ac1bbcb7093c2777abac9bb4e731f705ace42c279"
+    },
+    {
+      "bytes": 687,
+      "path": "provenance/task_specs/denoising-dirty-documents.json",
+      "sha256": "6ace4b027e869efa34169e3c78a54e4cd8f191475c6f30eedec015361a6ebcff"
+    },
+    {
+      "bytes": 759,
+      "path": "provenance/task_specs/jigsaw-toxic-comment-classification-challenge.json",
+      "sha256": "18fdec1d791a37f16c45fbb8c18ea5d4c4dc659d186aaebd6009b20991929361"
+    },
+    {
+      "bytes": 692,
+      "path": "provenance/task_specs/leaf-classification.json",
+      "sha256": "3c71a29ad11f82a5e9edd691e8fa0f82b7625c8a0a4f1d9d1563656aa8f3d3b6"
+    },
+    {
+      "bytes": 731,
+      "path": "provenance/task_specs/nomad2018-predict-transparent-conductors.json",
+      "sha256": "1a0e43c35b9c125f410113c1347eb0509bf88332e786e6edd57f120df3b31aed"
+    },
+    {
+      "bytes": 671,
+      "path": "provenance/task_specs/spooky-author-identification.json",
+      "sha256": "365ecee6f7796aadfe186da2b67ec7e036bd25662db69eb615333132879fbbdf"
+    },
+    {
+      "bytes": 694,
+      "path": "provenance/task_specs/text-normalization-challenge-english-language.json",
+      "sha256": "73216291070bc57f8e8ba4f65a42002b0040cab5f1ee99d53b19fb618baa1a6e"
+    },
+    {
+      "bytes": 694,
+      "path": "provenance/task_specs/text-normalization-challenge-russian-language.json",
+      "sha256": "459bf1b02dff4719c92537273006844077473f5e3127277eabcab010fd3971c5"
+    },
+    {
+      "bytes": 306,
+      "path": "scripts/smoke.py",
+      "sha256": "d606b120b215f8c6081c71414174f2f9f2161f3e8a397fd7c9e6e25a234eaf8e"
+    },
+    {
+      "bytes": 351,
+      "path": "scripts/verify.py",
+      "sha256": "7f8be61bf1be59f74ef7b9279754f4236d5fd6c81809b02196bff5bfc02f01ec"
+    }
+  ],
+  "hash_algorithm": "sha256",
+  "schema_version": 1
+}

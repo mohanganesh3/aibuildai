@@ -195,7 +195,7 @@ def configure_document(doc: Document, title: str):
     run = p.add_run("AIBuildAI × DataMaster")
     set_run_font(run, size=9, bold=True, color=NAVY)
     p.add_run("\t")
-    run = p.add_run("AUDITABLE RESEARCH PILOT · 11 JULY 2026")
+    run = p.add_run("AUDITABLE RESEARCH PILOT · 13 JULY 2026")
     set_run_font(run, size=8.5, color=MUTED)
     tabs = p.paragraph_format.tab_stops
     tabs.add_tab_stop(Inches(6.5))
@@ -251,7 +251,7 @@ def add_cover(doc: Document):
     table.style = "Table Grid"
     set_table_geometry(table, [3120, 3120, 3120])
     repeat_table_header(table.rows[0])
-    values = [("108 / 108", "REAL OOF CELLS"), ("2", "MEASURED TASKS"), ("₹2.61", "PAID SARVAM COST")]
+    values = [("180 / 180", "REAL OOF CELLS"), ("3", "MEASURED TASKS"), ("₹2.62", "PAID SARVAM COST")]
     for index, (value, label) in enumerate(values):
         cell = table.cell(0, index)
         set_cell_shading(cell, "17324D")
@@ -278,7 +278,7 @@ def add_cover(doc: Document):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(0)
-    run = p.add_run("11 July 2026  ·  CPU-first reproducible pilot")
+    run = p.add_run("13 July 2026  ·  CPU-first reproducible pilot")
     set_run_font(run, size=9.5, italic=True, color=MUTED)
     doc.add_page_break()
 
@@ -302,7 +302,7 @@ def add_brief_masthead(doc: Document):
     set_table_geometry(metadata, [1800, 7560])
     repeat_table_header(metadata.rows[0])
     for row, values in enumerate(
-        [("Prepared by", "Mohan Ganesh"), ("Date", "11 July 2026"), ("Decision", "Approve a multi-task calibrated structural-acquisition extension")]
+        [("Prepared by", "Mohan Ganesh"), ("Date", "13 July 2026"), ("Decision", "Approve a multi-task calibrated structural-acquisition extension")]
     ):
         metadata.cell(row, 0).text = values[0]
         metadata.cell(row, 1).text = values[1]
@@ -503,12 +503,18 @@ def parse_markdown(
         lines = lines[1:]
     figures = {
         "Architecture": ("architecture.png", "Figure 1. Enforced model/data edge ownership and the common evidence loop."),
-        "R1 — The Spooky score lattice is nearly additive": ("score_matrices.png", "Figure 2. Complete primary score lattices for Spooky and the prospective SMS replication."),
-        "R2 — Anchor transfer works on Spooky, not universally": ("transfer_reliability.png", "Figure 3. Replication retained additivity but rejected universal anchor transfer."),
-        "R3 — Simple structural acquisition beats the LLM prior": ("policy_cost.png", "Figure 4. Median measured cost to the exact best Spooky cell across 1,000 simulations."),
-        "R4 — Data ensembles can help, but the effect is small and task-dependent": ("paired_effects.png", "Figure 5. Paired OOF log-loss effects with class-stratified 95% intervals."),
+        "R1 — A legal external-data edge improved every held-out domain": ("youtube_external_effect.png", "Figure 2. Prospectively fixed D5 effect by held-out YouTube video; the pooled interval resamples videos and comments."),
+        "R2 — U2 found the oracle best, but SEQ was more efficient": ("youtube_systems.png", "Figure 3. Matched system cost and selection regret on the complete hidden-then-revealed YouTube lattice."),
+        "R3 — The gain was interaction-specific, not a generic data boost": ("youtube_matrix.png", "Figure 4. Complete 4 × 6 YouTube score lattice after the live policy had stopped."),
+        "R4 — Earlier tasks explain why the new test was necessary": ("transfer_reliability.png", "Figure 5. Earlier replication retained additivity but rejected universal anchor transfer."),
+        "R5 — The original LLM prior remains a rejected hypothesis": ("policy_cost.png", "Figure 6. Median measured cost to the exact best Spooky cell across 1,000 simulations."),
     }
-    page_break_before = {"Results", "What the project proves—and what it does not", "Recommended next study", "References"}
+    page_break_before = {
+        "Results",
+        "What the project proves—and what it does not",
+        "Recommended next study",
+        "Reproducibility snapshot",
+    }
     index = 0
     while index < len(lines):
         line = lines[index].rstrip()

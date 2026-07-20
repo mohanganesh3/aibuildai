@@ -1,0 +1,71 @@
+{
+  "archive": {
+    "evidence_root": "5e4256acfcc6da17ef6fe0292e965cd4b38ebcd79a47010ec25516ffd100854d",
+    "evidence_root_file_sha256": "169d75f0d6a6917f068493de895b5925a472de2fff04be58670b1ea59ff4c291",
+    "persistent_path": "/home/mohanganesh/aibuildai/archives/track-a-v19-production-contract-failed-20260718T0841Z"
+  },
+  "budget_audit": {
+    "charged_inr_in_v1_9_ledger": "0.754080000",
+    "charged_or_reserved_inr_in_v1_9_ledger": "1.138080000",
+    "historical_committed_inr_before_v1_9": "8.523152000",
+    "historical_worst_case_committed_inr_after_v1_9": "9.661232000",
+    "v1_9_attempts_started": 18,
+    "v1_9_completed_attempts": 16,
+    "v1_9_reserved_attempts_at_stop": 2
+  },
+  "campaign": {
+    "campaign_id": "jsmb-8-track-a-v1.9-single-line-suite-normalization",
+    "completed_confirmatory_blocks": 0,
+    "dispatcher_jobs_launched": 24,
+    "dispatcher_jobs_stopped": 24,
+    "score_bearing_blocks_entered": 3,
+    "state": "invalidated_after_first_production_context_contract_failure"
+  },
+  "evidence": {
+    "failed_arm": "D",
+    "failed_task_id": "nomad2018-predict-transparent-conductors",
+    "failed_task_seed": 0,
+    "paid_attempts": 4,
+    "paid_attempts_in_recorded_stage_order": [
+      "black",
+      "red",
+      "red",
+      "black"
+    ],
+    "paid_attempts_with_valid_python_but_missing_loader_contract": 2,
+    "paid_attempts_with_invalid_python_syntax": 2,
+    "private_grades_seen": 0,
+    "provider_response_or_generated_code_persisted": false,
+    "released_physical_child_nodes_completed": 0,
+    "released_search_node_records": 5,
+    "released_paid_child_nodes_attempted": 4,
+    "task_rows_forwarded_by_control_adapter": true
+  },
+  "protocol_decision": {
+    "campaign_used_for_confirmatory_claims": false,
+    "failed_and_partial_outputs_retained": true,
+    "private_feedback_used": false,
+    "resume_permitted": false,
+    "score_optimization_authorized": false,
+    "successor_must_discard_outcome_bearing_released_prompts_before_provider_forwarding": true,
+    "successor_requires_fresh_campaign_output_ledger_snapshot_and_production_context_smoke": true,
+    "successor_requires_typed_plan_and_deterministic_loader_compiler": true
+  },
+  "reason": "The v1.9 four-call trivial loader-shape quorum passed, but the first real released DataMaster D arm exposed a stronger production contract failure: all four paid child proposals failed before a physical child loader run. The production prompt also forwarded public execution output, parent code, and task material to the provider. Free-form provider Python and the weak smoke are therefore invalidated as an engineering boundary before any completed confirmatory block or private grade.",
+  "schema_version": 1,
+  "structural_findings": {
+    "released_base_contract_requires": [
+      "MyDataLoader inherits BaseDataLoader",
+      "synchronous setup method",
+      "describe method",
+      "train_data and test_data populated with the frozen task schema"
+    ],
+    "v1_9_router_checked_only": [
+      "Python AST parsed",
+      "one top-level MyDataLoader class",
+      "a setup method was present"
+    ],
+    "v1_9_smoke_was_representative_of_production_context": false
+  },
+  "invalidation_sha256": "0a054a165a8a21ccccd74098b4956df34d9bd8f391990d5a61160b54a5585a72"
+}

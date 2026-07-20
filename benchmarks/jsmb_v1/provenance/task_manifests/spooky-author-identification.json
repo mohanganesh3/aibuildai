@@ -1,0 +1,80 @@
+{
+  "files": [
+    {
+      "bytes": 6281,
+      "path": "description.md",
+      "role": "rules",
+      "sha256": "35d7de46d74377f997bdc7f5859e36ca3311fb4ae2e37ab63491a9d7c72661bd"
+    },
+    {
+      "bytes": 121411,
+      "path": "sample_submission.csv",
+      "role": "sample_submission",
+      "sha256": "5a9d701524a2659476f62e30fa4e61ecfbeb754e0e9c11a8528a7486992ad1f6"
+    },
+    {
+      "bytes": 318476,
+      "path": "test.csv",
+      "role": "test",
+      "sha256": "3f68bfa593154a031ee549899f150ccdf2e7a5ed88083e4d9c3ea2fe2cd3dfd5"
+    },
+    {
+      "bytes": 2882346,
+      "path": "train.csv",
+      "role": "train",
+      "sha256": "87a02befe9c415b976486e4a59b96da0cc907b8645efbb7052256307715ecdbf"
+    }
+  ],
+  "manifest_sha256": "13321be09dbead8f4d0c4ff10aef16d92e350aaf41487c3f318746085a374500",
+  "metric_direction": "minimize",
+  "metric_name": "multiclass_log_loss",
+  "modality": "text",
+  "public_root": "spooky-author-identification/prepared/public",
+  "public_tree_sha256": "7edc8feae7e58fc6ab6700fe3a235bd950692251b114d03c475f638df7be5f70",
+  "rules_files": [
+    "description.md"
+  ],
+  "rules_sha256": "13908e7451b617db8457c6a1ca453d063bb4b7f46a926a033ba0672883d167da",
+  "sample": {
+    "archive_member": null,
+    "columns": [
+      "id",
+      "EAP",
+      "HPL",
+      "MWS"
+    ],
+    "csv_sha256": "5a9d701524a2659476f62e30fa4e61ecfbeb754e0e9c11a8528a7486992ad1f6",
+    "id_column": "id",
+    "id_order_sha256": "5d64f37c77814ebae6a66adaa66a1309c7c8285e5b5850319a96fb69c8279161",
+    "id_set_sha256": "9c324cca9a6a8053c7a4e8e729f2429bf99dd0e472af69bbba646048d4df12b0",
+    "row_count": 1958,
+    "source_path": "sample_submission.csv",
+    "target_columns": [
+      "EAP",
+      "HPL",
+      "MWS"
+    ]
+  },
+  "schema_version": 1,
+  "submission_family": "multiclass",
+  "task_frame_sha256": "55f5028d2e9951b48bb7bd50049afb288908a762817a84088d4c09a8d237aa71",
+  "task_id": "spooky-author-identification",
+  "task_spec_sha256": "362bd4410c47e3fea69a21d1d00abedfdc1a061c91f8b49c9be031eacec1fee7",
+  "test_csv_headers": [
+    {
+      "columns": [
+        "id",
+        "text"
+      ],
+      "columns_sha256": "f17e85644c0ec9d70c173b4a616833e805a2d7cf9d28751d8cd1bf170e061167",
+      "member": null,
+      "path": "test.csv"
+    }
+  ],
+  "test_inventory": [
+    "test.csv"
+  ],
+  "train_inventory": [
+    "train.csv"
+  ]
+}

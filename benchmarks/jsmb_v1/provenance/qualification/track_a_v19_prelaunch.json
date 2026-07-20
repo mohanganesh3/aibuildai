@@ -1,0 +1,321 @@
+{
+  "campaign_content_sha256": "9dbf1ba60a3662a019087b972b6da60d0c5134f4681f50032c4543357a297bb9",
+  "campaign_file_sha256": "a48a8f2b32f89bc58bf30dfab736a63da559964c41238cf72f7016c0bf0e0078",
+  "campaign_id": "jsmb-8-track-a-v1.9-single-line-suite-normalization",
+  "created_at_utc": "2026-07-18T08:37:15Z",
+  "datamaster_control_smoke": {
+    "attempts_delta": 4,
+    "committed_inr_after": "0.008528000",
+    "private_labels_used": false,
+    "protocol_errors": [],
+    "provider_response_or_generated_code_persisted": false,
+    "public_metric_read_by_wrapper": false,
+    "receipt_content_sha256": "b0aceec7044f9f5aee7c85a5d5f56ed35e0ff33273d2db07bd01d242bfd9e462",
+    "receipt_file_sha256": "f008203b88d0e76b9b1f27458e4d35852539178dd6bd4d9b5e51f647fef86eaf",
+    "smoke_id": "jsmb-datamaster-sarvam-loader-contract-smoke-v5-quorum4",
+    "status": "passed",
+    "task_rows_used": false
+  },
+  "dispatcher_launch": {
+    "all_cpu_only": true,
+    "all_eight_threads": true,
+    "all_memory_32_gib": true,
+    "job_count": 24,
+    "jobs": [
+      {
+        "cpu_affinity_at_receipt": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "invocation_sha256": "fdcf4ce2b6b347834a61e631b39f1d1045ba4115f88374a1e57c4ee946c5535b",
+        "job_id": "track-a-cpu-v12-aerial-cactus-identification-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "running",
+        "threads": 8,
+        "worker_slot_at_receipt": 1
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "f072d00f3ffb3fb587f2f731150ecef6d2fad6942c3c70a418ff865b10157bd8",
+        "job_id": "track-a-cpu-v12-aerial-cactus-identification-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "e89b4beb2c1ff3e0d7db69a6812943b0e6358764645131b4e89eeaefb86539fb",
+        "job_id": "track-a-cpu-v12-aerial-cactus-identification-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "5b257e96ef41e10a055be0261af00529472bc33331e5c41278602e9c8fa2bd1b",
+        "job_id": "track-a-cpu-v12-denoising-dirty-documents-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "df260d0e9186c3ec7a72d44219194edf4b96614a904b4e7e1aa5aa830ac3e02a",
+        "job_id": "track-a-cpu-v12-denoising-dirty-documents-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "47f42c7e551a75a73a8f811b58734d89c2c507a904e7552a3fdd123710dcd031",
+        "job_id": "track-a-cpu-v12-denoising-dirty-documents-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "42b021c079aadc8776101c941194fe2bae5ecaf340effcc97b403c72ebe29ab4",
+        "job_id": "track-a-cpu-v12-jigsaw-toxic-comment-classification-challenge-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "13d0b1c768dcedc44ff426765ad5edee455c3a28db7fa646661c6f6ed3a68380",
+        "job_id": "track-a-cpu-v12-jigsaw-toxic-comment-classification-challenge-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "d0e43fa1860422aca32eb98a3a590b0f236dadebb234bcb1f27d33b47b9021f7",
+        "job_id": "track-a-cpu-v12-jigsaw-toxic-comment-classification-challenge-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "invocation_sha256": "500e624b1bb56cc896731a5397cf140daa0a70e0f4b69bdecc8272db5ee35d42",
+        "job_id": "track-a-cpu-v12-leaf-classification-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "running",
+        "threads": 8,
+        "worker_slot_at_receipt": 2
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "d99a37a9a006eaa2bbe4818051236e128a0860cc87188d10702f3c8a0d8ebe85",
+        "job_id": "track-a-cpu-v12-leaf-classification-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "b234290ddc883222a89f60caf10c2ee9d20b6b443167a1d7e725e56f4376baba",
+        "job_id": "track-a-cpu-v12-leaf-classification-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "invocation_sha256": "02d5c4a24068d01461f5cb1a2acb2b9dd33065e689a26b22337604b91c17be09",
+        "job_id": "track-a-cpu-v12-nomad2018-predict-transparent-conductors-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "running",
+        "threads": 8,
+        "worker_slot_at_receipt": 0
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "93b2ca5275254446ff56e0305efcc4ee9d209e72bfc713b64caa3c6837085f3e",
+        "job_id": "track-a-cpu-v12-nomad2018-predict-transparent-conductors-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "bf3e7fafa429d9d1268dc5bc9ef1b12cd154901cdd217fccc07dbc8603284a3a",
+        "job_id": "track-a-cpu-v12-nomad2018-predict-transparent-conductors-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "0c6109742ab3feddf6c4351155fc968405190806094b7eb4f18a91a9e5d4df21",
+        "job_id": "track-a-cpu-v12-spooky-author-identification-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "64295746c90c9e846090aaeb5a17a1dadb21c144f308908b0595bacc84320163",
+        "job_id": "track-a-cpu-v12-spooky-author-identification-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "28556cb4a7caf2c209412f768cb4e5aba84ecb0752cf4ad67c7693b94f463324",
+        "job_id": "track-a-cpu-v12-spooky-author-identification-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "3e9d81781b7cd686275610eb7c53d2bf67a5de2d9d0042684acdb876a6982c07",
+        "job_id": "track-a-cpu-v12-text-normalization-challenge-english-language-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "c7a7d1cfc0ee36f22cc1ad0d591db975d4245ec5b46e8479c8db9c8d41686f12",
+        "job_id": "track-a-cpu-v12-text-normalization-challenge-english-language-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "2ac4c6de227c7f53c2dd7d3d83881e74997063fffe06ceeb6a3ae26462f3ccf5",
+        "job_id": "track-a-cpu-v12-text-normalization-challenge-english-language-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "3b992a7399ac0606092d779a907da72cfb776b71c23105912c4d71e9cecc7bf6",
+        "job_id": "track-a-cpu-v12-text-normalization-challenge-russian-language-s0",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "151a6b3775e61f25f22032c3ab9d92616639b525ce1a10ed9410e63cb0caa779",
+        "job_id": "track-a-cpu-v12-text-normalization-challenge-russian-language-s1",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      },
+      {
+        "cpu_affinity_at_receipt": null,
+        "invocation_sha256": "8111c9eb7e1d3dab940cf29140ee85cd7fcd5b965dd96b0eace5f070612a8151",
+        "job_id": "track-a-cpu-v12-text-normalization-challenge-russian-language-s2",
+        "memory_max_bytes": 34359738368,
+        "requested_gpu": "cpu",
+        "state_at_receipt": "queued",
+        "threads": 8,
+        "worker_slot_at_receipt": null
+      }
+    ],
+    "max_concurrent_jobs": 3
+  },
+  "full_suite": {
+    "errors": 0,
+    "failures": 0,
+    "junit_file_sha256": "908c46587fa986f84ec11ab18257f711b4cf037fee61470193a6a64c843433d6",
+    "skipped": 0,
+    "tests": 597
+  },
+  "invalidated_campaign_file_sha256": "35d9df54c5165d254f0938671382984cc9220d242590aabe5a92395733b35932",
+  "package_verifier": {
+    "checked_files": 63,
+    "evidence_root": "2cb7845c21e2d3d673d84b80521e6afb651e5627f937fd52e721763802b510e5",
+    "issues": [],
+    "ok": true,
+    "scope": "pre_qualification_receipt_evidence_root"
+  },
+  "private_grades_seen": 0,
+  "protocol_amendment_file_sha256": "5d8c69d62963c7822d092f4a7b65b8f5dffb0cdc1154f4d4f47c179fc055dccc",
+  "qualification_id": "jsmb-track-a-v19-prelaunch-v1",
+  "qualification_sha256": "4e874050bf1f14f2ceeb95cefc798b6c3dc8e68f533c1b2123c747439719468b",
+  "runtime_snapshot": {
+    "dependencies_sha256": "9ec1ed3eff36b620a89eb26f3ec19968b706dcee80bb4c06519fc7239431180b",
+    "environment_sha256": "182477c3a1e0ea47cd031a3861eca5aab6aa356bdcebc8776e33c249c25cb9e9",
+    "snapshot_file_sha256": "ed76d8f9cf0638dd804e3b271f511c3e739b6f8b037a629a38212e38472e49d8"
+  },
+  "schema_version": 1,
+  "score_bearing_result_used_for_repair": false
+}

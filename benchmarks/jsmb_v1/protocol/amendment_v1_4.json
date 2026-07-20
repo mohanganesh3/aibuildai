@@ -1,0 +1,97 @@
+{
+  "amendment_id": "jsmb-track-a-v1.4-sarvam-tool-log-isolation",
+  "changes": [
+    {
+      "boundary": "Sarvam/DataMaster paid proposal compatibility",
+      "change": "Replace control adapter v1 with datamaster_compatible_deterministic_control_adapter_v2. For each paid red/black proposal, preserve the released DataTree, UCT stage, prompt, node binding, MCP writer schema, loader boundary, and public evaluation, but expose only operate_submission_write_code and force that named function through Sarvam tool_choice. Record inbound and transformed request hashes. Any other tool, multiple call, malformed binding, missing MyDataLoader/setup contract, or oversized code still fails closed.",
+      "trigger": "All eight v1.3 paid red/black calls reached Sarvam successfully but were rejected locally because the original full tool set allowed iterative search/inspection choices while the one-call adapter accepted only an immediate loader write."
+    },
+    {
+      "boundary": "Sarvam response normalization",
+      "change": "After one safe, node-bound loader-write call is fully validated, remove optional assistant text/reasoning fields and normalize finish_reason to tool_calls before returning the response to the released agent. Persist only hashes and normalization booleans, never response content.",
+      "trigger": "Sarvam's documented API permits tool calls instead of or alongside text; two v1.3 JOINT proposals contained both and were rejected by the stricter v1 adapter."
+    },
+    {
+      "boundary": "DataMaster-compatible claim label",
+      "change": "Explicitly label paid red/black generation as a one-proposal DataMaster-compatible control adapter, not the released multi-turn search agent. Catalog discovery remains the separate outcome-blind, preverified catalog-seed bridge. Claims retain that the pinned released DataTreePlayground, UCT stage schedule, initial node, MCP loader writer, MyDataLoader.setup boundary, physical execution, and public grader path execute.",
+      "trigger": "The pinned released red/black prompts are iterative and search-oriented; forcing a single writer is a bounded compatibility adaptation and must not be described as an unmodified released-agent search."
+    },
+    {
+      "boundary": "Sequential in-process logging isolation",
+      "change": "Capture the caller's root logger handlers, filters, level, and disable threshold before each released tree; remove, flush, and close only handlers added by that invocation; restore caller-owned state in finally. Add a sequential-run regression proving a later tree cannot mutate the earlier tree's log.",
+      "trigger": "The v1.3 JOINT tree appended log records to D's already-closed log through a leaked released DataMaster root FileHandler. The arm-isolation guard correctly aborted the block."
+    },
+    {
+      "boundary": "Process environment isolation",
+      "change": "Install the scrubbed DataMaster child environment through a restoration context and restore the caller's complete environment even after failure.",
+      "trigger": "The prior in-process runner cleared and replaced os.environ without restoring it, creating avoidable cross-arm ambient state."
+    },
+    {
+      "boundary": "Failure-reserve accounting",
+      "change": "Retain the v1 and failed v2 Nomad seed-1 DataMaster ledgers, add a fresh 16-attempt/INR-4 active v3 profile, raise the DataMaster group cap from INR 484 to INR 488, and reduce unallocated contingency from INR 56 to INR 52. The global INR 900 cap is unchanged.",
+      "trigger": "The v1.3 adapter failure conservatively charged eight of sixteen v2 attempts (INR 1.536), leaving insufficient equal capacity for D, SEQ, and JOINT under the repaired protocol."
+    }
+  ],
+  "decision": {
+    "algorithm_or_hyperparameter_changed": false,
+    "arm_order_changed": false,
+    "candidate_set_changed": false,
+    "global_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "public_failure_used_to_repair_protocol_compatibility": true,
+    "rerun_requires_new_campaign_id_output_root_snapshot_and_profile": true,
+    "same_locked_tasks_agent_seeds_metrics_and_budgets_per_clean_block": true,
+    "task_replacement": false,
+    "v1_3_score_eligible": false
+  },
+  "failure_reserve": {
+    "active_retry_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v3",
+    "active_retry_profile_max_attempts": 16,
+    "active_retry_profile_max_inr": "4",
+    "budget_config_sha256": "fc1380284326c21612d9a8d1aab8c942f39ebcc1ce2cf84ff58dd53b80a250a0",
+    "datamaster_group_inr_after": "488",
+    "failed_v2_attempts_retained": 8,
+    "failed_v2_charged_inr_retained": "1.536000000",
+    "failed_v2_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v2",
+    "global_max_inr": "900",
+    "legacy_v1_profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v1",
+    "unallocated_contingency_inr_after": "52"
+  },
+  "frozen_at_utc": "2026-07-16T11:44:29Z",
+  "frozen_protocol_identities": {
+    "aopen_physical_bridge_version": "jsmb-aopen-physical-bridge-v2-output-domain",
+    "arm_order_salt": "jsmb-track-a-v3-public-transport-fix",
+    "campaign_id": "jsmb-8-track-a-v1.4-sarvam-tool-log-isolation",
+    "datamaster_control_adapter_id": "datamaster_compatible_deterministic_control_adapter_v2",
+    "output_domain_adapter_id": "jsmb-task-metric-output-domain-v1",
+    "paid_request_transform_id": "jsmb_sarvam_forced_loader_write_v1",
+    "production_composition_version": "jsmb-production-composition-v4-output-domain",
+    "track_a_version": "jsmb-track-a-v6-datamaster-control-isolation"
+  },
+  "private_grades_seen": 0,
+  "prelaunch_validation": {
+    "datamaster_v3_attempts_reserved_for_score_blind_tool_shape_smoke": 1,
+    "maximum_paid_smoke_calls": 1,
+    "minimum_calls_remaining_for_three_complete_block_trees": 12,
+    "private_labels_used": false,
+    "purpose": "Verify the documented Sarvam forced-tool response shape against the exact released DataMaster writer schema before scaling. The call is engineering overhead and is excluded from arm costs through historical-prefix delta accounting."
+  },
+  "public_information_seen_before_freeze": {
+    "v1_3_D_status": "failed",
+    "v1_3_JOINT_status": "aborted_before_closure",
+    "v1_3_M_metric": 0.06241350969061924,
+    "v1_3_M_status": "complete",
+    "v1_3_SEQ_status": "not_started",
+    "v1_3_B0_status": "not_started",
+    "v1_3_paid_datamaster_calls": 8
+  },
+  "schema_version": 1,
+  "scientific_scope": "Public protocol-compatibility and isolation repair after one disclosed, score-ineligible v1.3 block; before any private grading and before any score-eligible v1.4 run",
+  "source_artifacts": {
+    "amendment_v1_3_file_sha256": "acd8363b30ae299a0d14f341f9072353285218356f3e59e8d4d5974bada07bac",
+    "interruption_v1_3_file_sha256": "02dc14180dd12f0a91a8828201037d040d9b34a168a5918c3c5ed52d5fa7fd4b",
+    "sarvam_chat_completion_overview": "https://docs.sarvam.ai/api/api-guides-tutorials/chat-completion/overview"
+  },
+  "amendment_sha256": "dda409a296c2ebada8e15adfa90b121e6c622ec756b28e09224ce54964ca43c3"
+}

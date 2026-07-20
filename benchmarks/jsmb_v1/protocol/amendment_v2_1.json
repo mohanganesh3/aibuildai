@@ -1,0 +1,126 @@
+{
+  "amendment_id": "jsmb-track-a-v2.1-prelaunch-contract-hardening-and-source-use",
+  "changes": [
+    {
+      "boundary": "Provider request reconstruction",
+      "change": "Rebuild a fresh constant jsmb_select_data_plan tool and bounded task/stage/slot request inside the trusted adapter. Never copy inbound tool names, descriptions, prompts, rows, outcomes, paths, code, or released-agent history to Sarvam.",
+      "trigger": "Prelaunch adversarial review showed that outcome isolation must bind tool metadata as well as message content."
+    },
+    {
+      "boundary": "Single-attempt failure semantics",
+      "change": "Transport failure, non-2xx HTTP, non-JSON, wrong tool, malformed arguments, invalid schema, and truncation each consume exactly one attempt and compile an explicit typed abstention. They are never retried or semantically repaired; compiler/hash failures abort.",
+      "trigger": "Cost accounting and replay require every provider-side failure class to have one deterministic terminal meaning."
+    },
+    {
+      "boundary": "Physical and authenticated evidence",
+      "change": "Require self-hashed initial and per-call records, authenticated write receipts, exact request-hash cardinality, compiler semantic and assembly hashes, workspace containment, physical child-loader hashes, and selected-node bindings. Aggregate counters or claimed writes are insufficient.",
+      "trigger": "A professor-grade claim must be reconstructable from physical artifacts rather than trusted summaries."
+    },
+    {
+      "boundary": "Released-agent privacy",
+      "change": "Persist only bounded jsmb_* status fields from the released result. Hash then delete raw trajectories, transcripts, logs, Data Pool, Global Memory, and remaining memory-tree files; scan retained artifacts for the exact runtime credential and high-confidence secret shapes; fail closed and remove any offending artifact.",
+      "trigger": "Released DataMaster memory and logs can contain provider or dataset content that is unnecessary for numerical evidence."
+    },
+    {
+      "boundary": "Real admitted-source consumption",
+      "change": "Add one reviewed Spooky red-slot adapter, selected only through an enum, that reads the released Data Pool at runtime, verifies approval/licence/overlap/content/path hashes, appends compatible deduplicated text/author rows to training only, and emits a content-free self-hashed selected-node usage marker. Availability, loader literals, and score changes never count as use.",
+      "trigger": "Prelaunch audit found that an admitted external source could be catalogued without being consumed by the selected loader."
+    },
+    {
+      "boundary": "Released/DataMaster-compatible identity correction",
+      "change": "Retain released DataTreePlayground, node scoring/heap/UCT selection implementation, red and black agents up to the local authority seam, writer, BaseDataLoader assembly, physical execution, and public judge. The exact one-initial/two-red/two-black batch composition and disabled descendant expansion are a DataMaster-compatible control patch. No cross-stage execution order is claimed, and the joint system is not described as an unmodified released DataMaster run.",
+      "trigger": "The historical v2.0 wording overstated that tree logic was unchanged while a bounded stage-composition patch was present."
+    },
+    {
+      "boundary": "Durable resource ownership",
+      "change": "Launch three independent CPU run-worker jobs, each owning one dispatcher lease of eight logical CPUs and 32 GiB and one stable eight-block modulo-3 shard. A worker executes sequentially, cannot overlap its duplicate shard, and never retries a terminal scientific failure.",
+      "trigger": "A three-process run-all inside one dispatcher lease would make the cgroup and process-cost evidence inaccurate."
+    }
+  ],
+  "claim_boundary": {
+    "label": "A-open plus DataMaster-compatible typed-plan compiler and bounded released-tree adapter",
+    "not_claimed": [
+      "official AIBuildAI product behavior",
+      "released DataMaster free-form code-generation behavior",
+      "unmodified released DataMaster tree control",
+      "positive scientific superiority before measurement"
+    ],
+    "retained_released_components": [
+      "DataTreePlayground",
+      "released node score, heap, and UCT selection implementation",
+      "red and black agents up to the local authority seam",
+      "released MCP loader writer",
+      "released BaseDataLoader assembly",
+      "physical node execution",
+      "public validation parser"
+    ],
+    "datamaster_compatible_components": [
+      "exact global count frame of one initial, two red, and two black nodes",
+      "exact-batch stage composition with descendant expansion disabled",
+      "enum-only provider adapter and deterministic loader compiler",
+      "approved-source catalog seeding and selected-node use verifier"
+    ]
+  },
+  "decision": {
+    "algorithm_or_hyperparameter_changed_from_observed_scores": false,
+    "arm_order_changed": false,
+    "candidate_generation_authority_hardened": true,
+    "confirmatory_run_started_under_v2_0": false,
+    "cross_stage_execution_order_claimed": false,
+    "full_frame_rerun_required": true,
+    "global_project_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "released_stage_control_changed": true,
+    "released_uct_scoring_or_heap_logic_changed": false,
+    "score_bearing_task_metric_seed_split_or_budget_changed": false,
+    "task_replacement": false,
+    "v2_0_status": "superseded_prelaunch"
+  },
+  "frozen_at_utc": "2026-07-18T10:13:40Z",
+  "frozen_protocol_identities": {
+    "campaign_id": "jsmb-8-track-a-v2.1-source-use-contract-hardened",
+    "datamaster_control_adapter_id": "datamaster_compatible_typed_plan_control_adapter_v8",
+    "datamaster_loader_compiler_id": "jsmb-datamaster-loader-allowlist-v2",
+    "paid_request_transform_id": "jsmb_sarvam_outcome_blind_typed_loader_plan_v7",
+    "proposal_schema_id": "jsmb-datamaster-loader-proposal-v2",
+    "production_context_smoke_id": "jsmb-datamaster-production-context-smoke-v7-nomad-seed1",
+    "source_usage_marker_producer": "jsmb_compiled_spooky_source_adapter_v1",
+    "track_a_version": "jsmb-track-a-v13-source-use-contract-hardened"
+  },
+  "implementation_commitments": {
+    "budget_config_file_sha256": "7177d99f887f7605af092a5c6696fc99ddb7d11a777cbad585e04e4513f1f824",
+    "catalog_seed_source_file_sha256": "5b9f4e9b2b0ec21b9ef397f6e1aa6b2e02010a5c6d67ccea17c3c027556092af",
+    "compiler_source_file_sha256": "e700c4225c8f37934b20c35ad3723419b39ec136401c1c78bb6ab464dff6bcb5",
+    "datamaster_adapter_source_file_sha256": "ed84105fbaea56fc0ccc1305d9a86cacf17f3bd8eaa069a11977bf120dd4a6fd",
+    "provider_code_accepted": false,
+    "provider_request_or_response_content_persisted": false,
+    "router_source_file_sha256": "4bfeac15f0301799fdabe0b07e98977dca0c22cf3fcd6e9f83f16281372262d8",
+    "schema_is_enum_only": true,
+    "selected_source_use_requires_runtime_marker": true,
+    "writer_source_file_sha256": "5c96b379318225084792516aaaca6001b1a7f5ea550fdf5352130571105710d3"
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "aerial_seed_2_M_roc_auc": 0.9785047906074236,
+    "nomad_seed_1_B0_mean_columnwise_rmsle": 0.060526,
+    "nomad_seed_1_JOINT_mean_columnwise_rmsle": 0.06241350969061924,
+    "nomad_seed_1_M_mean_columnwise_rmsle": 0.06241350969061924,
+    "v1_9_partial_outputs_retained_as_engineering_failures_only": true
+  },
+  "resource_and_budget_lock": {
+    "historical_worst_case_committed_inr": "9.661232000",
+    "maximum_combined_inr": "899.661232000",
+    "maximum_concurrent_blocks": 3,
+    "memory_gib_per_block": 32,
+    "successor_global_max_inr": "890",
+    "threads_per_block": 8
+  },
+  "schema_version": 1,
+  "scientific_scope": "Pre-confirmatory contract correction only. All eight tasks, three agent seeds, five causal arms, public/private splits, metrics, arm randomization, A-open generation, U3 policy, private grading isolation, statistical tests, research gates, and the INR 900 project ceiling remain frozen.",
+  "source_artifacts": {
+    "amendment_v2_0_file_sha256": "59ca9b022ca14fdf7e386fe8f2c516dff3607a15205f5560b3060777be5b3180",
+    "invalidation_v1_9_file_sha256": "0b2323ab83b26549e096c82524086b75164e2e00dc7fe2ae54d6f7426107f946"
+  },
+  "amendment_sha256": "b29dfde2181d52a56de24daa9821c01490151282fcbaf1facd3eb9dcaaaa7855"
+}

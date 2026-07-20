@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "bytes": 4511,
+      "path": "description.md",
+      "role": "rules",
+      "sha256": "3877defc16e7a8c586d9a3e4166ca7e0591799302aea6e24d38b932654142e59"
+    },
+    {
+      "bytes": 17447279,
+      "path": "en_sample_submission_2.csv.zip",
+      "role": "sample_submission",
+      "sha256": "1f9544769587889300c2dea77c3ad915aa19196ddabeb25655d7fc66d7d3574a"
+    },
+    {
+      "bytes": 15460344,
+      "path": "en_test_2.csv.zip",
+      "role": "test",
+      "sha256": "4123006bd9f55ab08eea1c5ed466b0175a1f69140af8608a415e1d7c78ff7d1d"
+    },
+    {
+      "bytes": 291826057,
+      "path": "en_train.csv.zip",
+      "role": "train",
+      "sha256": "35adbb3765b3d3984bcaeb7b057488da8f8b7299f195d5ff7d8b7d0b3fa6390d"
+    }
+  ],
+  "manifest_sha256": "9379781f9b25717f72e91f8de921fe2a311dbd894d6622f8eaeca245c9771876",
+  "metric_direction": "maximize",
+  "metric_name": "token_accuracy",
+  "modality": "seq2seq",
+  "public_root": "text-normalization-challenge-english-language/prepared/public",
+  "public_tree_sha256": "bca910022df8f42dd0fdcbdbaaf2a06f8db95d4984a5b69940c687f268775a15",
+  "rules_files": [
+    "description.md"
+  ],
+  "rules_sha256": "59caa2e7c87b87a38bd20768129487564d68b73a395d0e3494a5a47c0fb9401a",
+  "sample": {
+    "archive_member": "en_sample_submission_2.csv",
+    "columns": [
+      "id",
+      "after"
+    ],
+    "csv_sha256": "bb72dd0dcf217bd2fccbc9dbbc6e5f9f2d5026d6c612dcce0655af93298c656a",
+    "id_column": "id",
+    "id_order_sha256": "60946cfa4051317e719529878a37a53cf9a87a5e7563cfb6c7cf7f632ca3e2b9",
+    "id_set_sha256": "efe14435be7b8039758833d2aa97273156da320615a616678356ca015fed3d83",
+    "row_count": 993465,
+    "source_path": "en_sample_submission_2.csv.zip",
+    "target_columns": [
+      "after"
+    ]
+  },
+  "schema_version": 1,
+  "submission_family": "seq2seq",
+  "task_frame_sha256": "55f5028d2e9951b48bb7bd50049afb288908a762817a84088d4c09a8d237aa71",
+  "task_id": "text-normalization-challenge-english-language",
+  "task_spec_sha256": "b2d93a3d78727557f1370a2b86a0423066b4e870c2790dc786d8724a35c9630e",
+  "test_csv_headers": [
+    {
+      "columns": [
+        "sentence_id",
+        "token_id",
+        "before"
+      ],
+      "columns_sha256": "3aa6bcb027edeaa00c403153dbbab553e21cea77edcca124b8841201fe384986",
+      "member": "en_test_2.csv",
+      "path": "en_test_2.csv.zip"
+    }
+  ],
+  "test_inventory": [
+    "en_test_2.csv.zip"
+  ],
+  "train_inventory": [
+    "en_train.csv.zip"
+  ]
+}

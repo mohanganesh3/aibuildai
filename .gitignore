@@ -35,3 +35,19 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Operational runtime artifacts (not curated evidence; excluded from the published package)
+.kaggle-venv/
+.jsmb_router_sync/
+.jsmb_gpu_locks/
+.jsmb_router_sync
+cache/
+gateway/ledger_v*/
+gateway/ledger.*/
+sync_backups/
+artifacts/
+
+# Internal working notes and private drafts (kept local, never published)
+CLAUDE.md
+RUNLOG.md
+reports/

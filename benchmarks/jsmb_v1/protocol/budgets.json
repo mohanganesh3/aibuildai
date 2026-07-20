@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "workers": {
+    "maximum": 3,
+    "cpu_threads_each": 8,
+    "memory_gb_each": 32,
+    "excluded_gpu": 0,
+    "eligible_gpus_after_score_blind_smoke": [1, 2, 3]
+  },
+  "track_a": {
+    "wall_seconds_per_system_task_seed": 5400,
+    "primary_cost": "process_cpu_or_gpu_time",
+    "shared_server_wall_time_is_secondary": true
+  },
+  "track_b": {
+    "wall_seconds_per_low_fidelity_cell": 1200,
+    "physical_fits": 480,
+    "logical_cells_per_task": 40,
+    "policy_purchase_budget": 16
+  },
+  "datamaster_profile": {
+    "maximum_rounds": 8,
+    "maximum_sarvam_calls": 16,
+    "maximum_wall_seconds": 5400,
+    "minimum_non_abstaining_tree": {"initial": 1, "red": 2, "black": 2},
+    "paid_calls_per_completed_tree": 4,
+    "mandatory_trees_from_D_and_SEQ": 2,
+    "maximum_additional_joint_trees": 2,
+    "successful_profile_paid_calls": [8, 12, 16],
+    "early_stopping_may_leave_budget_unspent": true
+  },
+  "sarvam": {
+    "model": "sarvam-105b",
+    "maximum_input_tokens_per_call": 32000,
+    "maximum_output_tokens_per_call": 4000,
+    "absolute_cap_inr": 900,
+    "original_allocations_inr": {"a_open": 240, "datamaster": 480, "priors_and_valuation": 120, "failure_reserve": 60},
+    "allocations_inr": {"a_open": 240, "datamaster": 497, "priors_and_valuation": 120, "failure_reserve": 43},
+    "failure_reserve_draws": [
+      {"amendment": "v1.3", "inr": 4},
+      {"amendment": "v1.4", "inr": 4},
+      {"amendment": "v1.5", "inr": 4},
+      {"amendment": "v1.6", "inr": 5}
+    ],
+    "admission": "fail_closed_before_call"
+  },
+  "workspace_gb": 100,
+  "private_grading_host": "Mac",
+  "gpu_execution_host": "college server"
+}

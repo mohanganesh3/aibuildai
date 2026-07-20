@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "identity_policy": {
+    "a_open": "Sarvam-powered constrained AIBuildAI-style implementation; never official AIBuildAI",
+    "released_datamaster": "pinned released tree/loader boundary",
+    "datamaster_compatible": "explicit fallback label when released execution is impossible"
+  },
+  "systems": [
+    {
+      "arm": "B0",
+      "name": "released initial algorithm on original data",
+      "model_search": false,
+      "data_search": false,
+      "joint_scheduler": false
+    },
+    {
+      "arm": "M",
+      "name": "A-open model search on original data",
+      "model_search": true,
+      "data_search": false,
+      "joint_scheduler": false
+    },
+    {
+      "arm": "D",
+      "name": "released DataMaster search with B0 frozen",
+      "model_search": false,
+      "data_search": true,
+      "joint_scheduler": false
+    },
+    {
+      "arm": "SEQ",
+      "name": "complete A-open then DataMaster on selected model",
+      "model_search": true,
+      "data_search": true,
+      "joint_scheduler": false
+    },
+    {
+      "arm": "JOINT",
+      "name": "A-open and DataMaster generators controlled jointly by U3",
+      "model_search": true,
+      "data_search": true,
+      "joint_scheduler": true,
+      "model_states": 5,
+      "model_state_producer": "a_open",
+      "anchor_candidate_id": "anchor",
+      "data_states": 2,
+      "released_b0_in_joint_lattice": false
+    }
+  ],
+  "official_product_row": {
+    "identity": "official_aibuildai",
+    "status": "censored_no_candidate",
+    "included_in_matched_inference": false
+  }
+}

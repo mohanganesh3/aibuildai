@@ -1,0 +1,51 @@
+{
+  "amendment_id": "jsmb-track-a-v1.1-public-transport-fix",
+  "changes": [
+    {
+      "boundary": "Sarvam response envelope parsing",
+      "change": "Permit only known standard wrapper fields when their values are null or empty; continue rejecting non-null reasoning, refusal, tool-call, logprob, or unknown payloads.",
+      "trigger": "A valid compiler-plan JSON response was rejected before model execution because the provider included standard null envelope fields."
+    },
+    {
+      "boundary": "A-open executable-content rejection",
+      "change": "Recognize Python imports only when they have executable import-statement syntax at a line or semicolon boundary; continue rejecting real import statements, dynamic execution, file access, URLs, shell commands, and arbitrary source.",
+      "trigger": "The same cached public response was rejected before model execution because ordinary objective prose containing 'from tabular data' matched an over-broad import-expression guard."
+    },
+    {
+      "boundary": "Outcome-blind public catalog discovery",
+      "change": "Record a server-originated cookie or equivalent response security violation as a fail-closed failure for that catalog and continue to the remaining allowlisted catalogs; caller/request/task-card integrity violations remain fatal.",
+      "trigger": "OpenML returned HTTP 200 with a Set-Cookie header, which correctly failed its source gate but incorrectly aborted all remaining catalogs."
+    }
+  ],
+  "decision": {
+    "budget_or_model_change": false,
+    "failed_v1_block_retained": true,
+    "hyperparameter_change": false,
+    "private_feedback_used": false,
+    "rerun_requires_new_campaign_id": true,
+    "shared_budget_ledgers_retain_prior_spend": true,
+    "task_or_seed_replacement": false
+  },
+  "failed_public_block": {
+    "agent_seed": 0,
+    "block_evidence_root": "1aab9b8a131887418259203b590f9e9dc64a173f2fd649eeceb8a4688e26fda5",
+    "campaign_id": "jsmb-8-track-a-v1",
+    "campaign_receipt_file_sha256": "fad785d58f748d79f40c54689f7fe3288c09dfda60109622166c21badab28000",
+    "campaign_receipt_sha256": "c1f579a2db4ab052d400f00d0d88e81f5e68f7cc8ee953e9a49d3f1f70f6b5e7",
+    "dispatcher_invocation_file_sha256": "572673600ac5feb2da9778b92da83374d47add7fe290cc6e44843a2c0c458bfb",
+    "successful_arms": [
+      "B0"
+    ],
+    "failed_arms": [
+      "D",
+      "JOINT",
+      "M",
+      "SEQ"
+    ],
+    "task_id": "nomad2018-predict-transparent-conductors"
+  },
+  "frozen_at_utc": "2026-07-16T09:40:42Z",
+  "private_grades_seen": 0,
+  "schema_version": 1,
+  "scientific_scope": "Public, score-blind infrastructure repair before any private grading or cross-task outcome review"
+}

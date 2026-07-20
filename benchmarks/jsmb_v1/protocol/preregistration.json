@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "protocol_id": "JSMB-8-v1",
+  "frozen_at": "2026-07-13T00:00:00Z",
+  "agent_seeds": [0, 1, 2],
+  "training_seeds": [17, 29, 43],
+  "official_pins": {
+    "mle_bench_commit": "507f92e1138bb6e40dac5c6ee7a6758e6424bf97",
+    "datamaster_commit": "bdecba346277bdad43c63e5003d4f9fe13689803",
+    "aibuildai_reference_commit": "7ec8b1df8523989b4bed682d34aa863e4c289ee5"
+  },
+  "track_a": {
+    "tasks": 8,
+    "confirmatory_tasks": 7,
+    "arms": 5,
+    "agent_seeds": 3,
+    "expected_closed_submissions": 120,
+    "randomize_arm_order_within_task_seed": true,
+    "separate_arm_memory": true,
+    "grade_once_after_close": true
+  },
+  "track_b": {
+    "tasks": ["jigsaw-toxic-comment-classification-challenge", "nomad2018-predict-transparent-conductors", "leaf-classification", "text-normalization-challenge-russian-language"],
+    "model_states": 5,
+    "data_states": ["original", "clean_deduplicate", "task_transform", "balance_composition", "augmentation", "external_source_1", "external_source_2", "noop_abstention"],
+    "training_seeds": 3,
+    "physical_fits": 480,
+    "policies": ["SEQ", "naive_alternating", "RAND-k", "additive_completion", "categorical_gp_ei", "U3"],
+    "exhaustive_oracle": "X",
+    "purchase_budget": 16,
+    "lattice_size": 40
+  },
+  "private_label_isolation": [
+    "stage competition archives before agents run",
+    "prepare public/private split only on Mac",
+    "send only prepared/public to GPU",
+    "run GPU agents without Kaggle credentials and with restricted egress",
+    "hash and close submission before Mac transfer",
+    "append one private grade without overwriting",
+    "never use private feedback to alter v1"
+  ],
+  "source_gates": [
+    "public catalog only",
+    "outcome-blind task card",
+    "clear licence",
+    "schema modality and label compatibility",
+    "no competition rehost",
+    "no solution file or test label",
+    "passing overlap audit",
+    "record every discovered rejected failed admitted used or abstained source"
+  ],
+  "claim_gates": {
+    "integration": "at least 20 of 21 confirmatory JOINT runs are autonomous valid submissions with algorithm and DataMaster manifests",
+    "released_tree": "released initial/red/black path executes or records legitimate abstention",
+    "data_effect": "D-B0 macro normalized gain positive and improvement on at least 4 of 7 confirmatory tasks",
+    "joint_effect": "JOINT-M positive, Holm-adjusted exact p<0.05, improvement on at least 5 of 7, at most one material degradation",
+    "joint_efficiency": "JOINT noninferior to SEQ within 0.10 normalized units, at least 20% regret-adjusted compute reduction, efficiency win on at least 5 of 7",
+    "warm_start": "within 0.10 equivalence and at least 20% compute saving on two tasks; otherwise unsupported",
+    "integrity": "zero private-label reads, unapproved sources, missing hashes, hidden failures, resume mismatches, secret leaks, or uncounted costs",
+    "reproducibility": "GitHub evidence package, verifier, report, brief, slides, and demo reproduce from one EVIDENCE_ROOT"
+  },
+  "reproducibility_artifacts": {
+    "report": "deliverables/jsmb_v1_report.pdf",
+    "brief": "deliverables/jsmb_v1_brief.pdf",
+    "slides": "deliverables/jsmb_v1_slides.pdf",
+    "demo": "demo/README.md"
+  },
+  "material_degradation_margin": 0.1,
+  "outcome_policy": "engineering completion and scientific superiority are reported separately; failed hypotheses remain failed"
+}

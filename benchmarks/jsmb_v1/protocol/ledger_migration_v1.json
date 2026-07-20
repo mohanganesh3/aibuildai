@@ -1,0 +1,23 @@
+{
+  "backup_path": "/home/mohanganesh/aibuildai/pilot/gateway/ledger.home_pre_var_tmp_20260716",
+  "destination_path": "/var/tmp/mohanganesh_jsmb/gateway/ledger_v1",
+  "file_count": 18,
+  "global_budget_reset": false,
+  "inactive_gateway_processes_verified": true,
+  "manifest_schema": "sha256-of-sorted-sha256sum-lines-for-all-non-lock-files-v1",
+  "manifest_sha256": "396e8e30a0ac6f55311abaabd23f1c00a2e78c2ceb9fe2d682a1a396dbd9f513",
+  "migration_method": "copy all files preserving metadata, compare pre/post manifests, atomically rename the destination, retain the source as a backup, then install a compatibility symlink",
+  "recorded_at_utc": "2026-07-16T10:47:37Z",
+  "reserved_attempts_preserved": [
+    {
+      "ledger_file_sha256_before_migration": "4e012ffece7565d27c17f22888afc953e7ef770e968925b54589ff476de5e35f",
+      "profile_id": "jsmb-datamaster-nomad2018-predict-transparent-conductors-seed-1-v1",
+      "reserved_inr": "0.192000000",
+      "status": "reserved"
+    }
+  ],
+  "schema_version": 1,
+  "source_path": "/home/mohanganesh/aibuildai/pilot/gateway/ledger",
+  "source_symlink_target": "/var/tmp/mohanganesh_jsmb/gateway/ledger_v1",
+  "receipt_sha256": "fa4a9b6982cd2c526533503e98c124b45148070ac5c3558db2f4d9d6d499622f"
+}

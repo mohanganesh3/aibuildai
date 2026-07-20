@@ -1,0 +1,39 @@
+{
+  "archive": {
+    "evidence_root_file_sha256": "bc890deb18dc55e7e803939b7656f7178e86c72ad3d9c2404d0561b77e17c4e3",
+    "persistent_path": "/home/mohanganesh/aibuildai/archives/track-a-cpu-v11-run-all-r1-stopped-20260718T072250Z"
+  },
+  "campaign": {
+    "campaign_id": "jsmb-8-track-a-v1.6-sarvam-control-transport",
+    "dispatcher_invocation_sha256": "d3f281fe5066801bdf6bbc8c8ff86c664f0c87753970518b08b14e7fe9337ca3",
+    "dispatcher_job_id": "track-a-cpu-v11-run-all-r1",
+    "finished_at_utc": "2026-07-18T07:22:50Z",
+    "return_code": -15,
+    "state": "operator_stopped_after_score_blind_runtime_qualification_failure"
+  },
+  "failure_evidence": {
+    "aerial_baseline_dependency": "torchvision was absent, so the released Aerial B0/D runtime could not import its declared dependency",
+    "aerial_loader_complexity": "full-fidelity ZIP member loading repeatedly scanned the central directory and asset inventory per image",
+    "datamaster_control": "HTTP-200 Sarvam proposals repeatedly lacked the required MyDataLoader.setup contract; one proposal was explicitly truncated",
+    "resource_isolation": "run-all placed three internal block workers inside one 8-CPU, 32-GiB, TasksMax=512 service instead of three isolated leases",
+    "thread_exhaustion": "later logs recorded OpenBLAS pthread EAGAIN, Python cannot-start-new-thread, and jemalloc background-thread failures"
+  },
+  "observed_before_invalidation": {
+    "arm_closures": 11,
+    "failed_arm_closures": 7,
+    "private_grades_seen": 0,
+    "successful_arm_closures": 4,
+    "terminal_successful_blocks": 0,
+    "total_planned_arms": 120
+  },
+  "protocol_decision": {
+    "campaign_used_for_confirmatory_claims": false,
+    "failures_retained": true,
+    "private_feedback_used": false,
+    "resume_permitted": false,
+    "score_optimization_authorized": false,
+    "successor_requires_fresh_campaign_output_ledger_snapshot_and_smoke": true
+  },
+  "schema_version": 1,
+  "invalidation_sha256": "89da03b5a0156f8cab8018b0b3682fd193a8166d29aac2f4fc21d9e3958b77f5"
+}

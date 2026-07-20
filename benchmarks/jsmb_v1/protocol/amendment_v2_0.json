@@ -1,0 +1,104 @@
+{
+  "amendment_id": "jsmb-track-a-v2.0-outcome-blind-typed-datamaster-compiler",
+  "changes": [
+    {
+      "boundary": "Provider authority",
+      "change": "Sarvam selects one enum-only task/stage/slot variant. It cannot emit Python, paths, node/workspace bindings, arbitrary parameters, task rows, or outcome fields. A finite reviewed deterministic compiler owns all executable loader source.",
+      "trigger": "All four paid v1.9 production-context child proposals failed the released executable loader contract."
+    },
+    {
+      "boundary": "Outcome isolation",
+      "change": "Discard the released red/black message history before provider forwarding. Send a fresh request containing only task, stage, slot, seed, immutable hashes, and the finite variant catalog.",
+      "trigger": "The v1.9 forwarded request included execution output, measured public metrics, task material, paths, and parent code."
+    },
+    {
+      "boundary": "Provider failure",
+      "change": "After exactly one paid attempt, malformed, truncated, wrong-tool, invalid-argument, or schema-invalid output compiles the exact pinned loader as an explicit generation_failure_abstention. There is no retry or semantic repair. Internal compiler or hash failures still abort.",
+      "trigger": "Provider formatting failure should remain visible without making the five-node released tree syntactically impossible."
+    },
+    {
+      "boundary": "Qualification",
+      "change": "Replace the trivial four-call class-shape smoke with a full released Nomad seed-1 production-context traversal: one initial node, two red nodes, two black nodes, four paid attempts, five physical executions, valid public submissions, typed compiler receipts, and no provider-visible rows or outcomes.",
+      "trigger": "The v1.9 trivial smoke passed while the first real production prompt failed."
+    },
+    {
+      "boundary": "Cost evidence",
+      "change": "Reconcile content-free DataMaster ledger usage before and after every tree, including failed trees; bind a self-hashed failure receipt and replay it without paid calls.",
+      "trigger": "The failed v1.9 D observation recorded zero Sarvam cost although four calls cost INR 0.442484."
+    },
+    {
+      "boundary": "Budget accounting",
+      "change": "Count every v1.9 charged or still-reserved request as historically committed and reduce the fresh successor hard cap to INR 890. The conservative project worst case is INR 899.661232, below the locked INR 900 ceiling.",
+      "trigger": "The stopped v1.9 ledger contains sixteen completed and two reserved attempts."
+    }
+  ],
+  "claim_boundary": {
+    "label": "DataMaster-compatible typed-plan compiler adapter",
+    "not_claimed": "Released DataMaster free-form code-generation behavior",
+    "retained_released_components": [
+      "DataTreePlayground",
+      "UCT search",
+      "global one-initial/two-red/two-black schedule",
+      "red and black agents up to the local authority seam",
+      "released MCP loader writer",
+      "released BaseDataLoader assembly",
+      "physical node execution",
+      "public validation parser"
+    ]
+  },
+  "decision": {
+    "algorithm_or_hyperparameter_changed_from_v1_9_outcomes": false,
+    "arm_order_changed": false,
+    "candidate_generation_protocol_changed": true,
+    "compiler_recipes_derived_from_prespecified_track_b_concepts": true,
+    "full_frame_rerun_required": true,
+    "global_project_budget_cap_changed": false,
+    "outcome_driven_score_optimization": false,
+    "private_feedback_used": false,
+    "released_datamaster_tree_or_uct_logic_changed": false,
+    "score_bearing_task_metric_seed_or_split_changed": false,
+    "task_replacement": false,
+    "v1_9_in_successor_confirmatory_denominator": false,
+    "v1_9_retained_as_engineering_failure": true
+  },
+  "frozen_at_utc": "2026-07-18T09:20:00Z",
+  "frozen_protocol_identities": {
+    "campaign_id": "jsmb-8-track-a-v2.0-typed-datamaster-plan-compiler",
+    "datamaster_control_adapter_id": "datamaster_compatible_typed_plan_control_adapter_v7",
+    "datamaster_loader_compiler_id": "jsmb-datamaster-loader-allowlist-v1",
+    "paid_request_transform_id": "jsmb_sarvam_outcome_blind_typed_loader_plan_v6",
+    "proposal_schema_id": "jsmb-datamaster-loader-proposal-v1",
+    "production_context_smoke_id": "jsmb-datamaster-production-context-smoke-v6-nomad-seed1",
+    "track_a_version": "jsmb-track-a-v12-typed-datamaster-plan-compiler"
+  },
+  "implementation_commitments": {
+    "budget_config_file_sha256": "7177d99f887f7605af092a5c6696fc99ddb7d11a777cbad585e04e4513f1f824",
+    "compiler_source_file_sha256": "ac4664e381c76148e56494f9ef45f0d9043def6b7d9a392b1bd376a30782cca8",
+    "provider_code_accepted": false,
+    "provider_response_or_compiled_code_persisted_in_router_evidence": false,
+    "schema_is_enum_only": true
+  },
+  "private_grades_seen": 0,
+  "public_information_seen_before_freeze": {
+    "aerial_seed_2_M_roc_auc": 0.9785047906074236,
+    "nomad_seed_1_B0_mean_columnwise_rmsle": 0.060526,
+    "nomad_seed_1_JOINT_mean_columnwise_rmsle": 0.06241350969061924,
+    "nomad_seed_1_M_mean_columnwise_rmsle": 0.06241350969061924,
+    "v1_9_partial_outputs_retained_but_not_used_to_choose_recipes": true
+  },
+  "resource_and_budget_lock": {
+    "historical_worst_case_committed_inr": "9.661232000",
+    "maximum_combined_inr": "899.661232000",
+    "maximum_concurrent_blocks": 3,
+    "memory_gib_per_block": 32,
+    "successor_global_max_inr": "890",
+    "threads_per_block": 8
+  },
+  "schema_version": 1,
+  "scientific_scope": "Pre-confirmatory engineering repair after a structurally invalid production-context boundary. All eight tasks, three agent seeds, five causal arms, public/private splits, metrics, arm randomization, A-open generation, U3 policy, private grading isolation, statistical tests, and scientific success gates remain frozen.",
+  "source_artifacts": {
+    "amendment_v1_9_file_sha256": "5d8c69d62963c7822d092f4a7b65b8f5dffb0cdc1154f4d4f47c179fc055dccc",
+    "invalidation_v1_9_file_sha256": "0b2323ab83b26549e096c82524086b75164e2e00dc7fe2ae54d6f7426107f946"
+  },
+  "amendment_sha256": "00ac1569c678ad362d7f2a8fdb493ebb63df08fc2dac3bf01fa155debd3df642"
+}
